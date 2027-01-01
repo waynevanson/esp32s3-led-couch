@@ -322,11 +322,11 @@ mod tests {
         assert_eq!(s.value.level(), 255);
 
         s.brightness = brightness(0);
-        s.brightness.adjust(detents(-1));
-        assert_eq!(s.brightness.level(), bright(0));
+        s.brightness.level.adjust(detents(-1));
+        assert_eq!(s.brightness.level, bright(0));
         s.brightness = brightness(255);
-        s.brightness.adjust(detents(1));
-        assert_eq!(s.brightness.level(), bright(255));
+        s.brightness.level.adjust(detents(1));
+        assert_eq!(s.brightness.level, bright(255));
     }
 
     #[test]
@@ -525,19 +525,19 @@ mod tests {
     #[test]
     fn brightness_push_toggles_and_restores() {
         let mut s = state();
-        let initial = s.brightness.level();
+        let initial = s.brightness.level;
         s.brightness.toggle();
-        assert!(!s.brightness.is_on());
+        assert!(!s.brightness.level.is_on());
         s.brightness.toggle();
-        assert_eq!(s.brightness.level(), initial);
+        assert_eq!(s.brightness.level, initial);
 
         s.brightness = brightness(0);
-        s.brightness.adjust(detents(2));
-        assert_eq!(s.brightness.level(), bright(16));
+        s.brightness.level.adjust(detents(2));
+        assert_eq!(s.brightness.level, bright(16));
         s.brightness.toggle();
-        assert_eq!(s.brightness.level(), bright(0));
+        assert_eq!(s.brightness.level, bright(0));
         s.brightness.toggle();
-        assert_eq!(s.brightness.level(), bright(16));
+        assert_eq!(s.brightness.level, bright(16));
     }
 
     #[test]

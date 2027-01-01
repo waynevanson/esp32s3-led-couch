@@ -126,7 +126,7 @@ fn main() -> ! {
 
         let brightness_steps = brightness_encoder.take_detents();
         if !brightness_steps.is_zero() {
-            state.brightness.adjust(brightness_steps);
+            state.brightness.level.adjust(brightness_steps);
             changed = true;
         }
 

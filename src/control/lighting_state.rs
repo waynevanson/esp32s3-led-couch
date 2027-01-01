@@ -46,12 +46,12 @@ impl LightingState {
 
     /// Render with explicit power/current constraints.
     pub(crate) fn render_with_limits(&self, limits: Limits) -> Rgbw {
-        if !self.brightness.is_on() || self.value.is_zero() {
+        if !self.brightness.level.is_on() || self.value.is_zero() {
             return Rgbw::default();
         }
 
         let rgb = oklch_to_rgb(self.hue, self.saturation, self.value);
-        let level = perceptual_brightness(self.brightness.level()) as u32;
+        let level = perceptual_brightness(self.brightness.level) as u32;
 
         // Move the achromatic part of the OKLCH colour to the dedicated
         // warm-white emitter and leave only chroma in the RGB channels. At
