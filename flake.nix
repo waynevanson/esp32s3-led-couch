@@ -27,6 +27,9 @@
             # Xtensa Rust toolchain (rustc, cargo, rust-src, clippy, rustfmt).
             esp.rust
 
+            # rust-analyzer for editors; it invokes the flake rustc/cargo/sysroot.
+            pkgs.rust-analyzer
+
             # Flashing + monitoring over the ESP32-S3 native USB Serial/JTAG.
             pkgs.espflash
             pkgs.probe-rs-tools
