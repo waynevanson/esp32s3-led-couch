@@ -131,7 +131,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 .
 ├── Cargo.toml / Cargo.lock           # Firmware binary + workspace
 ├── build.rs                          # linkall.x + nicer lld diagnostics
-├── flake.nix / flake.lock            # default, full and hardware dev shells
+├── flake.nix / flake.lock            # default (firmware) and hardware dev shells
 ├── src/bin/main.rs                   # ESP32-S3 firmware entry point
 ├── crates/led-couch-core/            # host-testable no_std logic
 │   └── src/{board,control,sk6812}.rs

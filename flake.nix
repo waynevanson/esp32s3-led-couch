@@ -39,20 +39,6 @@
           '';
         };
 
-        devShells.full = pkgs.mkShell {
-          name = "esp32s3-led-couch-full";
-          buildInputs = [
-            esp.rust
-            esp.llvm
-            esp.libllvm
-            pkgs.espflash
-            pkgs.probe-rs-tools
-          ];
-          shellHook = ''
-            export LIBCLANG_PATH="${esp.libllvm}/lib"
-          '';
-        };
-
         devShells.hardware = pkgs.mkShell {
           name = "esp32s3-led-couch-hardware";
           buildInputs = [
