@@ -6,8 +6,6 @@
     holding buffers for the duration of a data transfer."
 )]
 
-extern crate alloc;
-
 mod debounced_button;
 mod pulse_codes;
 mod rotary_encoder;
@@ -22,13 +20,10 @@ use esp_hal::{
     rmt::{PulseCode, Rmt, RmtConfig, TxConfig},
 };
 use esp_println::println;
-use esp32_s3_led_couch::{
-    board,
-    control::LightingState,
-    sk6812::{self, TimingTicks},
-};
+use esp32_s3_led_couch::{board, control::LightingState, sk6812::TimingTicks};
 use pulse_codes::PulseCodes;
 use rotary_encoder::setup_encoder;
+use static_cell::ConstStaticCell;
 
 // Panic handler + backtrace output over the USB Serial/JTAG (or UART).
 use esp_backtrace as _;
@@ -36,13 +31,13 @@ use esp_backtrace as _;
 // This creates the app descriptor required by the ESP-IDF bootloader.
 esp_bootloader_esp_idf::esp_app_desc!();
 
+// Static RMT frame buffer (300 LEDs = 38.4 KiB) in `.bss`. No heap allocator.
+static PULSES: ConstStaticCell<PulseCodes> = ConstStaticCell::new(PulseCodes::new());
+
 #[main]
 fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
-
-    // 64 KiB heap for the RMT pulse frame buffer (300 LEDs = 38.4 KiB).
-    esp_alloc::heap_allocator!(size: 64 * 1024);
 
     println!("ESP32-S3 LED couch controller");
     println!(
@@ -70,8 +65,7 @@ fn main() -> ! {
     // marker after the frame.
     let reset = PulseCode::new(Level::Low, timing.reset, Level::Low, 1);
 
-    let frame_len = sk6812::pulse_buffer_len(board::LEDS_PER_STRIP);
-    let mut pulses = PulseCodes::new(frame_len);
+    let pulses = PULSES.take();
 
     // --- Knobs ----------------------------------------------------------
     // A/B/SW GPIOs mirror board::{HUE,SATURATION,VALUE,BRIGHTNESS}_ENCODER.

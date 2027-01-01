@@ -98,8 +98,8 @@ python3 hardware/scripts/check_pins.py
   writing, `esp-hal-smartled 0.18.0` targets `esp-hal ~1.2`, so the firmware
   drives the RMT channel directly. The RMT tick rate is read from the
   peripheral and converted to `PulseCode` ticks at runtime (80 MHz default).
-- Frame buffer is 300 pixels × 32 bits + reset = 38.4 KiB, allocated on a
-  64 KiB heap (`esp-alloc`).
+- Frame buffer is 300 pixels × 32 bits + reset = 38.4 KiB in a static `.bss`
+  buffer (`static_cell`); the firmware has no heap allocator.
 - Both strip outputs share the same data signal, so one 300-pixel frame is
   sent per update and both 5 m strips show the same colours.
 - Estimated LED current model (full scale): R 12 mA, G 12 mA, B 18 mA,

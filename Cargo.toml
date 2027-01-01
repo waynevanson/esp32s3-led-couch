@@ -33,7 +33,8 @@ esp-backtrace = { version = "0.21.0", features = [
     "panic-handler",
     "println",
 ] }
-esp-alloc = { version = "0.12.0", features = ["esp32s3"] }
+# Static storage for the RMT frame buffer (no heap allocator).
+static_cell = "2.1.1"
 
 [profile.dev]
 # Rust debug is too slow on the microcontroller.

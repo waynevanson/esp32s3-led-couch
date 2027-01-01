@@ -1,22 +1,23 @@
 //! Owned RMT pulse buffer for one SK6812 frame.
 
-use alloc::vec::Vec;
 use esp_hal::{
     Blocking,
     rmt::{PulseCode, TxChannel},
 };
 use esp_println::println;
-use esp32_s3_led_couch::{control::Rgbw, sk6812};
+use esp32_s3_led_couch::{board, control::Rgbw, sk6812};
+
+/// Number of RMT pulses in one SK6812 frame: one pattern per LED plus the
+/// reset pulse.
+const FRAME_LEN: usize = sk6812::pulse_buffer_len(board::LEDS_PER_STRIP);
 
 /// Owned RMT pulse buffer for one SK6812 frame.
-pub(crate) struct PulseCodes(Vec<PulseCode>);
+pub(crate) struct PulseCodes([PulseCode; FRAME_LEN]);
 
 impl PulseCodes {
-    /// Allocate a buffer of `len` pulses initialized to RMT end markers.
-    pub(crate) fn new(len: usize) -> Self {
-        let mut codes = Vec::with_capacity(len);
-        codes.resize(len, PulseCode::end_marker());
-        Self(codes)
+    /// Create a frame buffer initialized to RMT end markers.
+    pub(crate) const fn new() -> Self {
+        Self([PulseCode::end_marker(); FRAME_LEN])
     }
 
     /// Fill the RMT pulse buffer with one frame for the SK6812 strip.
