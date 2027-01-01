@@ -210,7 +210,7 @@ pub fn estimated_current_ma(pixel: Rgbw, led_count: u32) -> u32 {
 /// Scale all channels down proportionally if the pixel would exceed the budget.
 fn limit_current(pixel: Rgbw, limits: Limits) -> Rgbw {
     if limits.max_current_ma == 0 || limits.led_count == 0 {
-        return Rgbw::OFF;
+        return Rgbw::default();
     }
 
     let total_scaled = per_led_scaled(pixel) * limits.led_count as u64;
@@ -447,11 +447,11 @@ mod tests {
     fn brightness_zero_is_off() {
         let mut s = state();
         s.brightness = 0;
-        assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::OFF);
+        assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::default());
 
         s.brightness = 255;
         s.value = 0;
-        assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::OFF);
+        assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::default());
     }
 
     #[test]
@@ -560,7 +560,7 @@ mod tests {
             led_count: LIMITS.led_count,
             max_current_ma: 0,
         };
-        assert_eq!(s.render_with_limits(limits), Rgbw::OFF);
+        assert_eq!(s.render_with_limits(limits), Rgbw::default());
     }
 
     #[test]

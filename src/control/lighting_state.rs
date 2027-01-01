@@ -94,7 +94,7 @@ impl LightingState {
     /// Render with explicit power/current constraints.
     pub(crate) fn render_with_limits(&self, limits: Limits) -> Rgbw {
         if self.brightness == 0 || self.value == 0 {
-            return Rgbw::OFF;
+            return Rgbw::default();
         }
 
         let rgb = oklch_to_rgb(self.hue, self.saturation, self.value);

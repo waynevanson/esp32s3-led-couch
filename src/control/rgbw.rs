@@ -8,12 +8,3 @@ pub struct Rgbw {
     pub b: u8,
     pub w: u8,
 }
-
-impl Rgbw {
-    pub const OFF: Self = Self {
-        r: 0,
-        g: 0,
-        b: 0,
-        w: 0,
-    };
-}
