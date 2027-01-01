@@ -102,7 +102,7 @@ fn main() -> ! {
     loop {
         let hue_steps = hue_encoder.take_detents();
         if !hue_steps.is_zero() {
-            state.hue.adjust(hue_steps);
+            state.hue.angle.adjust(hue_steps);
             changed = true;
         }
 
@@ -125,7 +125,7 @@ fn main() -> ! {
         }
 
         if hue_button.pressed() {
-            state.press_hue();
+            state.hue.cycle();
             changed = true;
         }
         if saturation_button.pressed() {

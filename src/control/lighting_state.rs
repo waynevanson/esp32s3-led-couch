@@ -1,16 +1,15 @@
 //! Knob-driven lighting state and OKLCH rendering.
 
 use super::{
-    BrightnessState, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE,
-    HUE_PRESETS, Hue, LIMITS, Limits, Rgbw, Saturation, Value, limit_current, oklch_to_rgb,
-    perceptual_brightness,
+    BrightnessState, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE, HueState,
+    LIMITS, Limits, Rgbw, Saturation, Value, limit_current, oklch_to_rgb, perceptual_brightness,
 };
 
 /// Everything the knobs control.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LightingState {
     /// 0..=359 degrees around the OKLCH hue wheel. Wraps infinitely.
-    pub hue: Hue,
+    pub hue: HueState,
     /// OKLCH chroma. 0 = desaturated (warm white via the W emitter),
     /// 255 = most chromatic in-gamut colour for the hue.
     pub saturation: Saturation,
@@ -18,24 +17,16 @@ pub struct LightingState {
     pub value: Value,
     /// Master brightness for both RGB and white. 0 is "off".
     pub brightness: BrightnessState,
-    preset_index: usize,
 }
 
 impl LightingState {
     pub const fn new() -> Self {
         Self {
-            hue: DEFAULT_HUE,
+            hue: HueState::new(DEFAULT_HUE),
             saturation: DEFAULT_SATURATION,
             value: DEFAULT_VALUE,
             brightness: BrightnessState::new(DEFAULT_BRIGHTNESS),
-            preset_index: 0,
         }
-    }
-
-    /// Hue push: cycle through a few useful colors.
-    pub fn press_hue(&mut self) {
-        self.hue = HUE_PRESETS[self.preset_index % HUE_PRESETS.len()];
-        self.preset_index = (self.preset_index + 1) % HUE_PRESETS.len();
     }
 
     /// Render the final RGBW channel values for the current state using the
@@ -50,7 +41,7 @@ impl LightingState {
             return Rgbw::default();
         }
 
-        let rgb = oklch_to_rgb(self.hue, self.saturation, self.value);
+        let rgb = oklch_to_rgb(self.hue.angle, self.saturation, self.value);
         let level = perceptual_brightness(self.brightness.level) as u32;
 
         // Move the achromatic part of the OKLCH colour to the dedicated

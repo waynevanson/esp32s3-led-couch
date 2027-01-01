@@ -13,6 +13,7 @@ mod brightness;
 mod brightness_state;
 mod detents;
 mod hue;
+mod hue_state;
 mod lighting_state;
 mod limits;
 mod rgbw;
@@ -23,6 +24,7 @@ pub use brightness::Brightness;
 pub use brightness_state::BrightnessState;
 pub use detents::Detents;
 pub use hue::Hue;
+pub use hue_state::HueState;
 pub use lighting_state::LightingState;
 pub use limits::Limits;
 pub use rgbw::Rgbw;
@@ -279,29 +281,29 @@ mod tests {
     #[test]
     fn hue_knob_is_endless_and_wraps() {
         let mut s = state();
-        s.hue = hue(350);
-        s.hue.adjust(detents(1)); // +18 deg -> 368 -> 8
-        assert_eq!(s.hue.degrees(), 8);
+        s.hue.angle = hue(350);
+        s.hue.angle.adjust(detents(1)); // +18 deg -> 368 -> 8
+        assert_eq!(s.hue.angle.degrees(), 8);
 
-        s.hue = hue(0);
-        s.hue.adjust(detents(-1)); // -18 -> 342
-        assert_eq!(s.hue.degrees(), 342);
+        s.hue.angle = hue(0);
+        s.hue.angle.adjust(detents(-1)); // -18 -> 342
+        assert_eq!(s.hue.angle.degrees(), 342);
 
-        s.hue = hue(10);
-        s.hue.adjust(detents(-1));
-        s.hue.adjust(detents(1));
-        assert_eq!(s.hue.degrees(), 10);
+        s.hue.angle = hue(10);
+        s.hue.angle.adjust(detents(-1));
+        s.hue.angle.adjust(detents(1));
+        assert_eq!(s.hue.angle.degrees(), 10);
     }
 
     #[test]
     fn hue_one_revolution_is_one_spectrum() {
         // EC11: 20 detents per revolution.
         let mut s = state();
-        s.hue = hue(0);
+        s.hue.angle = hue(0);
         for _ in 0..20 {
-            s.hue.adjust(detents(1));
+            s.hue.angle.adjust(detents(1));
         }
-        assert_eq!(s.hue.degrees(), 0);
+        assert_eq!(s.hue.angle.degrees(), 0);
     }
 
     #[test]
@@ -414,7 +416,7 @@ mod tests {
     #[test]
     fn render_uses_only_color_when_saturated() {
         let mut s = state();
-        s.hue = hue(142); // OKLCH green
+        s.hue.angle = hue(142); // OKLCH green
         s.saturation = sat(255);
         s.value = val(255);
         s.brightness = brightness(255);
@@ -446,7 +448,7 @@ mod tests {
     #[test]
     fn render_extracts_white_for_pastel_colors() {
         let mut s = state();
-        s.hue = hue(264); // OKLCH blue
+        s.hue.angle = hue(264); // OKLCH blue
         s.saturation = sat(128);
         s.value = val(255);
         s.brightness = brightness(255);
@@ -460,7 +462,7 @@ mod tests {
     #[test]
     fn value_scales_color_and_white() {
         let mut s = state();
-        s.hue = hue(142); // OKLCH green
+        s.hue.angle = hue(142); // OKLCH green
         s.saturation = sat(255);
         s.value = val(255);
         s.brightness = brightness(255);
@@ -503,7 +505,7 @@ mod tests {
     #[test]
     fn brightness_applies_to_color_and_white() {
         let mut s = state();
-        s.hue = hue(142);
+        s.hue.angle = hue(142);
         s.saturation = sat(255);
         s.value = val(255);
         s.brightness = brightness(255);
@@ -555,10 +557,10 @@ mod tests {
         s.value.toggle();
         assert_eq!(s.value, val(0));
 
-        s.press_hue();
-        assert_eq!(s.hue, HUE_PRESETS[0]);
-        s.press_hue();
-        assert_eq!(s.hue, HUE_PRESETS[1]);
+        s.hue.cycle();
+        assert_eq!(s.hue.angle, HUE_PRESETS[0]);
+        s.hue.cycle();
+        assert_eq!(s.hue.angle, HUE_PRESETS[1]);
     }
 
     #[test]
@@ -582,7 +584,7 @@ mod tests {
     #[test]
     fn current_limit_preserves_channel_ratios() {
         let mut s = state();
-        s.hue = hue(60); // OKLCH orange
+        s.hue.angle = hue(60); // OKLCH orange
         s.saturation = sat(255);
         s.value = val(255);
         s.brightness = brightness(255);
