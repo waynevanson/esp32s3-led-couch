@@ -53,6 +53,15 @@ automatically, hold the **BOOT** button (GPIO0) while plugging in USB. The
 console runs over the USB Serial/JTAG controller, so it does not collide with
 GPIO44 (which the carrier board uses for the hue encoder).
 
+### Editor setup
+
+The dev shell from `flake.nix` provides the ESP32-S3 Rust toolchain (`rustc`,
+`cargo`, `rust-src`); `.envrc` loads it with direnv. `.zed/settings.json`
+configures rust-analyzer to analyze for the `xtensa-esp32s3-none-elf` target
+so `src/main.rs` resolves the ESP hardware crates while leaving host
+`cargo test` runs untouched. Restart the language server once after opening the
+project for the settings to take effect.
+
 ### Pin constants and tuning
 
 - Library modules: `src/lib.rs`

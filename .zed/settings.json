@@ -1,0 +1,14 @@
+{
+	"lsp": {
+		"rust-analyzer": {
+			"settings": {
+				"cargo": {
+					"target": "xtensa-esp32s3-none-elf"
+				},
+				"cfg": {
+					"setTest": false
+				}
+			}
+		}
+	}
+}
