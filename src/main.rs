@@ -143,7 +143,7 @@ fn main() -> ! {
             changed = true;
         }
         if brightness_button.pressed() {
-            state.press_brightness();
+            state.brightness.toggle();
             changed = true;
         }
 

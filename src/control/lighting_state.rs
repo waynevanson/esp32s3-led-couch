@@ -1,8 +1,8 @@
 //! Knob-driven lighting state and OKLCH rendering.
 
 use super::{
-    Brightness, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE, HUE_PRESETS,
-    Hue, LIMITS, Limits, Rgbw, Saturation, Value, limit_current, oklch_to_rgb,
+    BrightnessState, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE,
+    HUE_PRESETS, Hue, LIMITS, Limits, Rgbw, Saturation, Value, limit_current, oklch_to_rgb,
     perceptual_brightness,
 };
 
@@ -17,8 +17,7 @@ pub struct LightingState {
     /// OKLCH lightness scale. 0 is black, 255 is full colour output.
     pub value: Value,
     /// Master brightness for both RGB and white. 0 is "off".
-    pub brightness: Brightness,
-    last_brightness: Brightness,
+    pub brightness: BrightnessState,
     preset_index: usize,
 }
 
@@ -28,8 +27,7 @@ impl LightingState {
             hue: DEFAULT_HUE,
             saturation: DEFAULT_SATURATION,
             value: DEFAULT_VALUE,
-            brightness: DEFAULT_BRIGHTNESS,
-            last_brightness: DEFAULT_BRIGHTNESS,
+            brightness: BrightnessState::new(DEFAULT_BRIGHTNESS),
             preset_index: 0,
         }
     }
@@ -38,16 +36,6 @@ impl LightingState {
     pub fn press_hue(&mut self) {
         self.hue = HUE_PRESETS[self.preset_index % HUE_PRESETS.len()];
         self.preset_index = (self.preset_index + 1) % HUE_PRESETS.len();
-    }
-
-    /// Brightness push: toggle the whole fixture on/off.
-    pub fn press_brightness(&mut self) {
-        if self.brightness.is_on() {
-            self.last_brightness = self.brightness;
-            self.brightness = Brightness::default();
-        } else {
-            self.brightness = self.last_brightness.max(Brightness::new(1));
-        }
     }
 
     /// Render the final RGBW channel values for the current state using the
@@ -63,7 +51,7 @@ impl LightingState {
         }
 
         let rgb = oklch_to_rgb(self.hue, self.saturation, self.value);
-        let level = perceptual_brightness(self.brightness) as u32;
+        let level = perceptual_brightness(self.brightness.level()) as u32;
 
         // Move the achromatic part of the OKLCH colour to the dedicated
         // warm-white emitter and leave only chroma in the RGB channels. At

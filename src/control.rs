@@ -10,6 +10,7 @@
 //! ESP32-S3 and under host unit tests.
 
 mod brightness;
+mod brightness_state;
 mod detents;
 mod hue;
 mod lighting_state;
@@ -19,6 +20,7 @@ mod saturation;
 mod value;
 
 pub use brightness::Brightness;
+pub use brightness_state::BrightnessState;
 pub use detents::Detents;
 pub use hue::Hue;
 pub use lighting_state::LightingState;
@@ -262,6 +264,10 @@ mod tests {
         Brightness::new(level)
     }
 
+    fn brightness(level: u8) -> BrightnessState {
+        BrightnessState::new(bright(level))
+    }
+
     fn detents(count: i32) -> Detents {
         Detents::new(count)
     }
@@ -315,12 +321,12 @@ mod tests {
         s.value.adjust(detents(1));
         assert_eq!(s.value.level(), 255);
 
-        s.brightness = bright(0);
+        s.brightness = brightness(0);
         s.brightness.adjust(detents(-1));
-        assert_eq!(s.brightness.level(), 0);
-        s.brightness = bright(255);
+        assert_eq!(s.brightness.level(), bright(0));
+        s.brightness = brightness(255);
         s.brightness.adjust(detents(1));
-        assert_eq!(s.brightness.level(), 255);
+        assert_eq!(s.brightness.level(), bright(255));
     }
 
     #[test]
@@ -411,7 +417,7 @@ mod tests {
         s.hue = hue(142); // OKLCH green
         s.saturation = sat(255);
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let out = s.render_with_limits(NO_LIMIT);
         assert_eq!(out.w, 0);
         assert_eq!(out.b, 0);
@@ -424,7 +430,7 @@ mod tests {
         let mut s = state();
         s.saturation = sat(0);
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let out = s.render_with_limits(NO_LIMIT);
         assert_eq!(
             out,
@@ -443,7 +449,7 @@ mod tests {
         s.hue = hue(264); // OKLCH blue
         s.saturation = sat(128);
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let out = s.render_with_limits(NO_LIMIT);
         assert!(out.w > 0);
         assert!(out.b > out.r);
@@ -457,7 +463,7 @@ mod tests {
         s.hue = hue(142); // OKLCH green
         s.saturation = sat(255);
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let full = s.render_with_limits(NO_LIMIT);
         s.value = val(128);
         let dim = s.render_with_limits(NO_LIMIT);
@@ -486,10 +492,10 @@ mod tests {
     #[test]
     fn brightness_zero_is_off() {
         let mut s = state();
-        s.brightness = bright(0);
+        s.brightness = brightness(0);
         assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::default());
 
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         s.value = val(0);
         assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::default());
     }
@@ -500,17 +506,17 @@ mod tests {
         s.hue = hue(142);
         s.saturation = sat(255);
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let full_color = s.render_with_limits(NO_LIMIT);
-        s.brightness = bright(64);
+        s.brightness = brightness(64);
         let dim_color = s.render_with_limits(NO_LIMIT);
         assert!(dim_color.g < full_color.g);
         assert!(dim_color.g > 0);
 
         s.saturation = sat(0);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let full_white = s.render_with_limits(NO_LIMIT);
-        s.brightness = bright(64);
+        s.brightness = brightness(64);
         let dim_white = s.render_with_limits(NO_LIMIT);
         assert!(dim_white.w < full_white.w);
         assert!(dim_white.w > 0);
@@ -519,22 +525,19 @@ mod tests {
     #[test]
     fn brightness_push_toggles_and_restores() {
         let mut s = state();
-        s.brightness = bright(0);
-        s.press_brightness();
-        assert!(s.brightness.is_on());
-        let restored = s.brightness;
-        s.press_brightness();
-        assert_eq!(s.brightness, bright(0));
-        s.press_brightness();
-        assert_eq!(s.brightness, restored);
+        let initial = s.brightness.level();
+        s.brightness.toggle();
+        assert!(!s.brightness.is_on());
+        s.brightness.toggle();
+        assert_eq!(s.brightness.level(), initial);
 
-        s.brightness = bright(0);
+        s.brightness = brightness(0);
         s.brightness.adjust(detents(2));
-        assert_eq!(s.brightness, bright(16));
-        s.press_brightness();
-        assert_eq!(s.brightness, bright(0));
-        s.press_brightness();
-        assert_eq!(s.brightness, bright(16));
+        assert_eq!(s.brightness.level(), bright(16));
+        s.brightness.toggle();
+        assert_eq!(s.brightness.level(), bright(0));
+        s.brightness.toggle();
+        assert_eq!(s.brightness.level(), bright(16));
     }
 
     #[test]
@@ -563,7 +566,7 @@ mod tests {
         let mut s = state();
         s.saturation = sat(0); // warm white via the W emitter
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let limits = LIMITS;
         let unlimited = s.render_with_limits(NO_LIMIT);
         assert!(estimated_current_ma(unlimited, limits.led_count) > limits.max_current_ma);
@@ -582,7 +585,7 @@ mod tests {
         s.hue = hue(60); // OKLCH orange
         s.saturation = sat(255);
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let limits = Limits {
             led_count: LIMITS.led_count,
             max_current_ma: 1_000,
@@ -616,7 +619,7 @@ mod tests {
         let mut s = state();
         s.saturation = sat(0);
         s.value = val(255);
-        s.brightness = bright(255);
+        s.brightness = brightness(255);
         let out = s.render();
         assert!(estimated_current_ma(out, LIMITS.led_count) <= LIMITS.max_current_ma);
         assert!(out.w > 0);

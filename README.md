@@ -159,6 +159,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 ├── src/control.rs                    # colour/current maths, constants, tests
 ├── src/control/
 │   ├── brightness.rs                 # Brightness struct
+│   ├── brightness_state.rs           # BrightnessState struct
 │   ├── detents.rs                    # Detents struct
 │   ├── hue.rs                        # Hue struct
 │   ├── lighting_state.rs             # LightingState struct
