@@ -386,7 +386,15 @@ mod tests {
         s.value = 255;
         s.brightness = 255;
         let out = s.render_with_limits(NO_LIMIT);
-        assert_eq!(out, Rgbw::new(0, 0, 0, 255));
+        assert_eq!(
+            out,
+            Rgbw {
+                r: 0,
+                g: 0,
+                b: 0,
+                w: 255
+            }
+        );
     }
 
     #[test]
@@ -422,7 +430,15 @@ mod tests {
         let full = s.render_with_limits(NO_LIMIT);
         s.value = 128;
         let dim = s.render_with_limits(NO_LIMIT);
-        assert_eq!(full, Rgbw::new(0, 0, 0, 255));
+        assert_eq!(
+            full,
+            Rgbw {
+                r: 0,
+                g: 0,
+                b: 0,
+                w: 255
+            }
+        );
         assert!(dim.w > 0);
         assert!(dim.w < full.w);
     }

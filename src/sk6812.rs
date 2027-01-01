@@ -58,7 +58,12 @@ mod tests {
 
     #[test]
     fn grbw_byte_order() {
-        let pixel = Rgbw::new(0x11, 0x22, 0x33, 0x44);
+        let pixel = Rgbw {
+            r: 0x11,
+            g: 0x22,
+            b: 0x33,
+            w: 0x44,
+        };
         assert_eq!(ordered_bytes(pixel), [0x22, 0x11, 0x33, 0x44]);
     }
 
