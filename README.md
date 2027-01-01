@@ -94,10 +94,10 @@ description, BOM, pinout and regeneration instructions in
 
 Summary:
 
-- 90 × 66 mm, 2-layer, 1.6 mm FR4 carrier PCB
+- 83 × 60.5 mm, 2-layer, 1.6 mm FR4 carrier PCB
 - Waveshare ESP32-S3-Zero module (2 × 9 pads, 2.54 mm pitch, 15.24 mm row
   spacing, USB-C at the bottom-edge notch)
-- 4 × EC11E rotary encoders with push switches
+- 4 × EC11E rotary encoders with push switches (19 mm shaft spacing)
 - 74AHCT125N 3.3 V → 5 V level shifter for SK6812 data (two buffered outputs
   through 330 Ω series resistors)
 - 5 V input terminal → 10 A ATO blade fuse → `+5V` copper pour →
@@ -119,7 +119,7 @@ kicad-cli pcb drc --format report --severity-all \
 kicad hardware/kicad/couch-controller.kicad_pro
 ```
 
-The generated schematic netlist matches `design.py` (24 nets) and the routed
+The generated schematic netlist matches `design.py` (22 nets) and the routed
 PCB passes DRC with 0 violations and 0 unconnected pads. See
 `hardware/README.md` for details.
 
@@ -144,8 +144,8 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 
 - Power injection and wire gauge for the 5 m strips; test real-world current
   draw and adjust the firmware budget.
-- Enclosure/panel design for the 20 mm knob spacing (shaft centres at 15, 35,
-  55 and 75 mm from the left board edge) and the USB-C service cutout
-  (x = 7..23 mm in the bottom edge).
+- Enclosure/panel design for the 19 mm knob spacing (shaft centres at 13.25,
+  32.25, 51.25 and 70.25 mm from the left board edge, y = 10 mm) and the USB-C
+  service cutout (x = 7.5..21.5 mm in the bottom edge).
 - Module pads 10 (GPIO43) and 13 (GPIO12) are intentionally unconnected, and
   the firmware leaves those GPIOs unused, if a peripheral is wanted later.

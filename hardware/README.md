@@ -26,38 +26,40 @@ hardware/scripts/
 
 ## Board summary
 
-- **Size / stackup:** 90 × 66 mm, 1.6 mm FR4, 2 copper layers (1 oz assumed),
+- **Size / stackup:** 83 × 60.5 mm, 1.6 mm FR4, 2 copper layers (1 oz assumed),
   1.5 mm copper-to-edge clearance for pours.
-- **Mounting:** 4 × M3 holes (3.2 mm) at (3.2, 36), (3.2, 61.5), (27.7, 38) and
-  (83.5, 49) mm.
-- **USB access:** 16 × 6 mm notch in the bottom edge (x = 7..23 mm,
-  y = 60..66 mm) in front of the ESP32-S3-Zero USB-C connector.
+- **Mounting:** 4 × M3 holes (3.2 mm) at (3.1, 36.0), (3.1, 55.5), (27.4, 34.5)
+  and (75.0, 44.5) mm.
+- **USB access:** 14 × 6 mm notch in the bottom edge (x = 7.5..21.5 mm,
+  y = 54.5..60.5 mm) in front of the ESP32-S3-Zero USB-C connector.
 - **Knob row:** 4 × EC11E rotary encoders with push switches, shaft centres at
-  x = 15, 35, 55, 75 mm and y = 11.5 mm (20 mm spacing).
+  x = 13.25, 32.25, 51.25, 70.25 mm and y = 10.0 mm (19 mm spacing).
 - **Connectors (bottom edge, 5.08 mm pitch Phoenix MKDS 1.5, wire entries
   facing the bottom edge):**
-  - J2 `STRIP 1`: 1 = +5V (40.23, 60.26), 2 = DATA 1 (35.15, 60.26),
-    3 = GND (30.07, 60.26) mm
-  - J3 `STRIP 2`: 1 = +5V (58.23, 60.26), 2 = DATA 2 (53.15, 60.26),
-    3 = GND (48.07, 60.26) mm
-  - J4 `5V AUX`: 1 = +5V (71.15, 60.26), 2 = GND (66.07, 60.26) mm
-  - J1 `5V IN`: 1 = 5V_IN (84.05, 60.26), 2 = GND (78.97, 60.26) mm
-  - F1: 10 A ATO blade fuse holder at (66.5, 49.0) mm; pin 1 = 5V_IN,
-    pin 2 = +5V
+  - J2 `STRIP 1`: 1 = +5V (37.835, 54.765), 2 = DATA 1 (32.755, 54.765),
+    3 = GND (27.675, 54.765) mm
+  - J3 `STRIP 2`: 1 = +5V (54.925, 54.765), 2 = DATA 2 (49.845, 54.765),
+    3 = GND (44.765, 54.765) mm
+  - J4 `5V AUX`: 1 = +5V (66.945, 54.765), 2 = GND (61.865, 54.765) mm
+  - J1 `5V IN`: 1 = 5V_IN (78.965, 54.765), 2 = GND (73.885, 54.765) mm
+  - F1: 10 A ATO blade fuse holder at (61.5, 45.5) mm; pin 1 = 5V_IN at
+    (61.5, 45.5), pin 2 = +5V at (52.3, 45.5)
 
 - **Power path:** J1 → 3.0 mm B.Cu 5V_IN trace → F1 (10 A) → `+5V` F.Cu copper
-  pour (x = 25..88.5 mm, y = 29..64.5 mm) → J2/J3/J4 pin 1. A short B.Cu +5V
-  bridge (0.8 mm) ties the pour regions through the C2/C3 via, U2 pin 14 and
-  F1 pin 2. Return path is a full B.Cu GND plane plus an F.Cu GND bus at
-  y = 27.5 mm under the encoder capacitors, tied to U2 pin 7 with stubs to the
-  GND pads of C2/C3/C4/C5/R4 and a via for C6.
+  pour (x = 23.8..81.5 mm, y = 26.5..59.0 mm) → J2/J3/J4 pin 1. A B.Cu +5V
+  bridge (0.8 mm) ties the pour regions through the C2/C3 via at
+  (25.05, 33.4), U2 pin 14 and F1 pin 2. Return path is a full B.Cu GND plane
+  plus an F.Cu GND bus at y = 25.5 mm under the encoder capacitors, tied to U2
+  pin 7 with stubs to the GND pads of C2/C3/C4/C5/R4, vias at y = 24.6 mm for
+  the encoder capacitors, and a via for C6 at (45.35, 46.0) mm.
 - **Level shifter:** U2 SN74AHCT125N (DIP-14). Buffers 1 and 2 both take
   `LED_DATA_3V3` (with 10 kΩ pulldown R4) and drive `LED1_DATA` / `LED2_DATA`
   through 330 Ω resistors R2 / R3. All four /OE pins are grounded; unused
   inputs 3A/4A are grounded; unused outputs 3Y/4Y are left open.
-- **Decoupling:** C1 1000 µF 16 V bulk at (82, 36.5) mm; C2 100 nF, C3 10 µF
-  and C4 100 nF in the row above U2; C5 100 nF at U2 VCC; C6 100 nF near the
-  fuse; R1 1 kΩ + D1 5 mm power LED between U1 and the strip terminals.
+- **Decoupling:** C1 1000 µF 16 V bulk at (64.5, 34.0) mm; C2 100 nF, C3 10 µF
+  and C4 100 nF in the row above U2 (y = 28 mm); C5 100 nF at U2 VCC; C6
+  100 nF near the fuse at (44.4, 44.6) mm; R1 1 kΩ + D1 5 mm power LED at
+  (26.5, 43.8) mm between U1 and the strip terminals.
 - **Routing:** signal traces nominal 0.35 mm, 3V3/GND buses/stubs 0.5 mm,
   +5V bridges/feeds 0.8 mm, 5V_IN 3.0 mm; vias 0.6 mm drill 0.3 mm.
   DRC: **0 violations, 0 unconnected pads**.
@@ -138,9 +140,9 @@ level shifter and wiring.
   if the estimate exceeds 8 A. Real strips vary — measure yours and adjust
   `CHANNEL_CURRENT_MA` in `src/control.rs` and
   `FIRMWARE_CURRENT_BUDGET_MA` in `src/board.rs`.
-- `+5V` is carried by an F.Cu pour over the right/bottom area of the board; GND
-  returns through the B.Cu plane. Keep the USB cable and SELV wiring away from
-  mains.
+- `+5V` is carried by an F.Cu pour over the middle/right/bottom area of the
+  board; GND returns through the B.Cu plane. Keep the USB cable and SELV wiring
+  away from mains.
 
 ## BOM
 
@@ -207,7 +209,10 @@ kicadsexpr` matches `design.py`: **MATCH 22 design nets, 22 netlist nets**.
 Notes on `gen_pcb.py`:
 
 - Placement, the `5V_IN`/`+5V` feeds, the SMD ground vias, the F.Cu GND bus and
-  the copper pours are generated deterministically from `design.py`.
+  the copper pours are generated deterministically from `design.py`. The
+  `+5V` pour polygon and the fixed power routes are tied to the current compact
+  placement, so update their coordinates in `gen_pcb.py` if `design.py`
+  placement changes.
 - `--route` exports a Specctra DSN, runs `freerouting`, imports the session
   and adds/refills the copper pours. The hand-routed power tracks are marked
   protected in the DSN so they survive the round-trip; freerouting's GND/+5V

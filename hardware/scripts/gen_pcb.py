@@ -45,21 +45,7 @@ VIA_DRILL = 0.30
 SIGNAL_TRACK_WIDTH_UM = 350
 
 # Reference designators whose silkscreen reference stays visible.
-SHOW_REF = {
-    "U1",
-    "U2",
-    "J1",
-    "J2",
-    "J3",
-    "J4",
-    "F1",
-    "C1",
-    "D1",
-    "SW1",
-    "SW2",
-    "SW3",
-    "SW4",
-}
+SHOW_REF = {"U1", "U2", "F1", "C1", "D1"}
 
 # Encoder filter capacitor refs, used for the ground-return vias.
 ENCODER_CAPS = {
@@ -215,19 +201,27 @@ def build_board():
 
     add_edge_cuts(board)
 
+    # Keep the rotated module / bulk-cap references clear of the board edge
+    # and the fuse body, and out of the USB cable notch.
+    for fp in board.GetFootprints():
+        if fp.GetReference() == "U1":
+            fp.Reference().SetPosition(V(14.5, 53.4))
+        elif fp.GetReference() == "C1":
+            fp.Reference().SetPosition(V(70.5, 34.0))
+
     # ---- Silkscreen labels --------------------------------------------
     for shaft_x, label in (
-        (15.0, "HUE"),
-        (35.0, "SAT"),
-        (55.0, "WHITE MIX"),
-        (75.0, "BRIGHT"),
+        (13.25, "HUE"),
+        (32.25, "SAT"),
+        (51.25, "WHITE MIX"),
+        (70.25, "BRIGHT"),
     ):
-        add_text(board, label, shaft_x, 2.2, size=1.0)
-    add_text(board, "STRIP 1", 35.2, 53.6, size=0.8)
-    add_text(board, "STRIP 2", 53.2, 53.6, size=0.8)
-    add_text(board, "5V AUX", 69.2, 53.6, size=0.8)
-    add_text(board, "5V IN", 82.0, 53.6, size=0.8)
-    add_text(board, "ESP32-S3-ZERO", 15.0, 32.7, size=0.8)
+        add_text(board, label, shaft_x, 1.35, size=1.0)
+    add_text(board, "STRIP 1", 32.75, 48.8, size=0.8)
+    add_text(board, "STRIP 2", 49.84, 48.8, size=0.8)
+    add_text(board, "5V AUX", 64.40, 48.8, size=0.8)
+    add_text(board, "5V IN", 76.42, 48.8, size=0.8)
+    add_text(board, "ESP32-S3-ZERO", 14.5, 27.45, size=0.8)
 
     return board, nets, pads
 
@@ -272,17 +266,17 @@ def route_fixed_power(board, nets, pads):
     # cluster, the U2/C5 cluster and the F1/output cluster together with a
     # short B.Cu chain through THT pads and one via.
     c2_5v = pad_xy("C2", "1")
-    via5_xy = (c2_5v[0], 32.8)
+    via5_xy = (c2_5v[0], 33.4)
     add_track(board, v5, c2_5v, via5_xy, design.TRACK_5V, pcbnew.F_Cu)
     add_via(board, v5, *via5_xy)
     u2_vcc = pad_xy("U2", "14")
     f1_out = pad_xy("F1", "2")
-    # Detour left of mounting hole H3 at (27.7, 38.0), then along the clear
-    # channel between U2 and the power LED / terminals.
-    add_track(board, v5, via5_xy, (24.9, 32.8), design.TRACK_5V, pcbnew.B_Cu)
-    add_track(board, v5, (24.9, 32.8), (24.9, 44.5), design.TRACK_5V, pcbnew.B_Cu)
-    add_track(board, v5, (24.9, 44.5), (u2_vcc[0], 44.5), design.TRACK_5V, pcbnew.B_Cu)
-    add_track(board, v5, (u2_vcc[0], 44.5), u2_vcc, design.TRACK_5V, pcbnew.B_Cu)
+    # Detour left of mounting hole H3 at (27.4, 34.5), between the ESP32
+    # module and the power LED, then under the SMD parts to the fuse output.
+    add_track(board, v5, via5_xy, (24.1, 33.4), design.TRACK_5V, pcbnew.B_Cu)
+    add_track(board, v5, (24.1, 33.4), (24.1, 47.3), design.TRACK_5V, pcbnew.B_Cu)
+    add_track(board, v5, (24.1, 47.3), (u2_vcc[0], 47.3), design.TRACK_5V, pcbnew.B_Cu)
+    add_track(board, v5, (u2_vcc[0], 47.3), f1_out, design.TRACK_5V, pcbnew.B_Cu)
     add_track(board, v5, u2_vcc, f1_out, design.TRACK_5V, pcbnew.B_Cu)
 
     # ---- Ground return ------------------------------------------------
@@ -290,7 +284,7 @@ def route_fixed_power(board, nets, pads):
 
     # Encoder filter capacitors: a common F.Cu ground bus below the whole
     # capacitor row, tied to a via at each capacitor and to U2 pin 7 (GND).
-    bus_y = 27.5
+    bus_y = 25.5
     cap_gnd_x = []
     for enc in ("HUE", "SAT", "WHITE", "BRIGHT"):
         for c_ref in ENCODER_CAPS[enc]:
@@ -317,8 +311,8 @@ def route_fixed_power(board, nets, pads):
 
     # C6 is below the bus: give its GND pad a via to the B.Cu plane.
     c6x, c6y = pad_xy("C6", "2")
-    add_track(board, gnd, (c6x, c6y), (c6x, c6y + 1.6), design.TRACK_3V3, pcbnew.F_Cu)
-    add_via(board, gnd, c6x, c6y + 1.6)
+    add_track(board, gnd, (c6x, c6y), (c6x, c6y + 1.4), design.TRACK_3V3, pcbnew.F_Cu)
+    add_via(board, gnd, c6x, c6y + 1.4)
 
 
 def set_dsn_track_width(dsn_path: Path, width_um: int) -> None:
@@ -345,10 +339,10 @@ def add_zones(board, nets):
     zone_5v.AddPolygon(
         poly(
             [
-                (25.0, 29.0),
-                (design.BOARD_WIDTH - 1.5, 29.0),
+                (23.8, 26.5),
+                (design.BOARD_WIDTH - 1.5, 26.5),
                 (design.BOARD_WIDTH - 1.5, design.BOARD_HEIGHT - 1.5),
-                (25.0, design.BOARD_HEIGHT - 1.5),
+                (23.8, design.BOARD_HEIGHT - 1.5),
             ]
         )
     )
