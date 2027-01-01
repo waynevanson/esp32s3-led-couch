@@ -30,30 +30,23 @@
             # Flashing + monitoring over the ESP32-S3 native USB Serial/JTAG.
             pkgs.espflash
             pkgs.probe-rs-tools
+
+            # Hardware design: KiCad, Python and freerouting.
+            pkgs.kicad
+            pkgs.python3
+            pkgs.freerouting
           ];
           shellHook = ''
             echo "ESP32-S3 LED couch dev shell"
             echo "  host logic tests: cargo test -p led-couch-core --target x86_64-unknown-linux-gnu"
             echo "  firmware build:   cargo build --release"
             echo "  flash + monitor:  cargo run --release"
-          '';
-        };
-
-        devShells.hardware = pkgs.mkShell {
-          name = "esp32s3-led-couch-hardware";
-          buildInputs = [
-            pkgs.kicad
-            pkgs.python3
-            pkgs.freerouting
-          ];
-          shellHook = ''
-            echo "ESP32-S3 LED couch hardware shell"
-            echo "  pins:      python3 hardware/scripts/check_pins.py"
-            echo "  schematic: python3 hardware/scripts/gen_sch.py"
-            echo "  netlist:   python3 hardware/scripts/check_netlist.py"
-            echo "  pcb:       sh hardware/scripts/with_kicad_python.sh hardware/scripts/gen_pcb.py --route"
-            echo "  drc:       kicad-cli pcb drc --format report -o drc.rpt hardware/kicad/couch-controller.kicad_pcb"
-            echo "  open kicad: kicad hardware/kicad/couch-controller.kicad_pro"
+            echo "  hardware pins:    python3 hardware/scripts/check_pins.py"
+            echo "  schematic:        python3 hardware/scripts/gen_sch.py"
+            echo "  netlist:          python3 hardware/scripts/check_netlist.py"
+            echo "  pcb:              sh hardware/scripts/with_kicad_python.sh hardware/scripts/gen_pcb.py --route"
+            echo "  drc:              kicad-cli pcb drc --format report -o drc.rpt hardware/kicad/couch-controller.kicad_pcb"
+            echo "  open kicad:       kicad hardware/kicad/couch-controller.kicad_pro"
           '';
         };
       }

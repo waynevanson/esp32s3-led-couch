@@ -169,11 +169,11 @@ onboard pull-ups before connecting it to the 3.3 V header.
 ## Regenerating the KiCad project
 
 The schematic and PCB are generated from `hardware/scripts/design.py` so
-component data, nets and placement stay in sync. Use the Nix hardware shell
-(KiCad 10 + Python + freerouting):
+component data, nets and placement stay in sync. Use the Nix dev shell
+(KiCad 10 + Python + freerouting are included alongside the firmware tools):
 
 ```sh
-nix develop .#hardware
+nix develop
 
 # 1. Verify firmware GPIO constants still match design.py
 python3 hardware/scripts/check_pins.py

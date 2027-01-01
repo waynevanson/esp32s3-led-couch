@@ -107,10 +107,10 @@ Summary:
   the VL53L0X sensors
 - 4 × M3 mounting holes
 
-Hardware tooling shell:
+Hardware tooling (same dev shell):
 
 ```sh
-nix develop .#hardware
+nix develop
 
 python3 hardware/scripts/check_pins.py
 python3 hardware/scripts/gen_sch.py
@@ -131,7 +131,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 .
 ├── Cargo.toml / Cargo.lock           # Firmware binary + workspace
 ├── build.rs                          # linkall.x + nicer lld diagnostics
-├── flake.nix / flake.lock            # default (firmware) and hardware dev shells
+├── flake.nix / flake.lock            # single dev shell (firmware + hardware tools)
 ├── src/bin/main.rs                   # ESP32-S3 firmware entry point
 ├── crates/led-couch-core/            # host-testable no_std logic
 │   └── src/{board,control,sk6812}.rs
