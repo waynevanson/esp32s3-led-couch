@@ -44,8 +44,7 @@ hardware/scripts/
   - J1 `5V IN`: 1 = 5V_IN (84.05, 60.26), 2 = GND (78.97, 60.26) mm
   - F1: 10 A ATO blade fuse holder at (66.5, 49.0) mm; pin 1 = 5V_IN,
     pin 2 = +5V
-- **I2C header (left edge):** J5 `I2C TOF` 1×04 2.54 mm header at (2.8, 46) mm:
-  1 = +3V3, 2 = GND, 3 = SDA (GPIO12), 4 = SCL (GPIO43).
+
 - **Power path:** J1 → 3.0 mm B.Cu 5V_IN trace → F1 (10 A) → `+5V` F.Cu copper
   pour (x = 25..88.5 mm, y = 29..64.5 mm) → J2/J3/J4 pin 1. A short B.Cu +5V
   bridge (0.8 mm) ties the pour regions through the C2/C3 via, U2 pin 14 and
@@ -74,17 +73,17 @@ the top of the module).
 | --: | ---------- | ---: | ------------ | ------------------------------------------------ |
 |   1 | 5V         |    — | +5V          | 5 V input from the fused carrier rail            |
 |   2 | GND        |    — | GND          | Ground                                           |
-|   3 | 3V3        |    — | +3V3         | Module LDO output; encoder/I2C pull-ups          |
+|   3 | 3V3        |    — | +3V3         | Module LDO output; encoder pull-ups              |
 |   4 | IO1        |    1 | BRIGHT_SW    | Brightness knob push switch                      |
 |   5 | IO2        |    2 | BRIGHT_B     | Brightness knob B                                |
 |   6 | IO3        |    3 | BRIGHT_A     | Brightness knob A                                |
 |   7 | IO4        |    4 | WHITE_SW     | White-mix knob push switch                       |
 |   8 | IO5        |    5 | WHITE_B      | White-mix knob B                                 |
 |   9 | IO6        |    6 | WHITE_A      | White-mix knob A                                 |
-|  10 | IO43       |   43 | I2C_SCL      | J5 pin 4 (also UART0 TX — keep UART0 disabled)   |
+|  10 | IO43       |   43 | —            | Unconnected (UART0 TX — keep UART0 disabled)     |
 |  11 | IO44       |   44 | HUE_A        | Hue knob A (also UART0 RX — keep UART0 disabled) |
 |  12 | IO13       |   13 | LED_DATA_3V3 | SK6812 data into U2 pin 2/5 (RMT)                |
-|  13 | IO12       |   12 | I2C_SDA      | J5 pin 3                                         |
+|  13 | IO12       |   12 | —            | Unconnected                                      |
 |  14 | IO11       |   11 | HUE_B        | Hue knob B                                       |
 |  15 | IO10       |   10 | HUE_SW       | Hue knob push switch                             |
 |  16 | IO9        |    9 | SAT_A        | Saturation knob A                                |
@@ -92,10 +91,11 @@ the top of the module).
 |  18 | IO7        |    7 | SAT_SW       | Saturation knob push switch                      |
 
 **Important:** GPIO43 and GPIO44 are the ESP32-S3 UART0 TX/RX pins. The carrier
-uses them for I2C SCL and the hue encoder A input. The firmware therefore
-keeps `esp-println` on the USB Serial/JTAG controller (`jtag-serial` feature)
-and must not enable UART0. Flashing and the console go over the native USB-C
-port (GPIO19/20), which is why the module has no USB-UART bridge.
+leaves GPIO43 unconnected and uses GPIO44 for the hue encoder A input. The
+firmware therefore keeps `esp-println` on the USB Serial/JTAG controller
+(`jtag-serial` feature) and must not enable UART0 on GPIO44. Flashing and the
+console go over the native USB-C port (GPIO19/20), which is why the module has
+no USB-UART bridge.
 
 ## Knobs and encoders
 
@@ -138,40 +138,32 @@ level shifter and wiring.
   if the estimate exceeds 8 A. Real strips vary — measure yours and adjust
   `CHANNEL_CURRENT_MA` in `src/control.rs` and
   `FIRMWARE_CURRENT_BUDGET_MA` in `src/board.rs`.
-- `+5V` is carried by an F.Cu pour on the right side of the board; GND returns
-  through the B.Cu plane. Keep the USB cable and SELV wiring away from mains.
-
-## I2C / VL53L0X header
-
-J5 provides 3V3, GND, SDA and SCL with 4.7 kΩ pull-ups (R17/R18). It is
-reserved for the five VL53L0X GY-530 ToF sensors used in the next step. All
-VL53L0X devices default to address 0x29, so addressing five sensors will
-require XSHUT control or an I2C multiplexer (e.g. TCA9548A); the current
-board does not route XSHUT lines. Verify your GY-530 module's VIN range and
-onboard pull-ups before connecting it to the 3.3 V header.
+- `+5V` is carried by an F.Cu pour over the right/bottom area of the board; GND
+  returns through the B.Cu plane. Keep the USB cable and SELV wiring away from
+  mains.
 
 ## BOM
 
-| Refs           | Value                             | Footprint                                                     | Notes                                             |
-| -------------- | --------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- |
-| U1             | ESP32-S3-Zero                     | custom 2×9 THT pads, 2.54 mm pitch, 15.24 mm rows             | Waveshare ESP32-S3-Zero (ESP32-S3FH4R2)           |
-| U2             | SN74AHCT125N                      | Package_DIP:DIP-14_W7.62mm                                    | 3.3 V → 5 V level shifter                         |
-| SW1–SW4        | EC11E                             | Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm | EC11E15244G1, with push switch                    |
-| R5–R16         | 10 kΩ                             | R_0805_2012Metric                                             | Encoder A/B/SW pull-ups                           |
-| R2, R3         | 330 Ω                             | R_0805_2012Metric                                             | Strip data series resistors                       |
-| R4             | 10 kΩ                             | R_0805_2012Metric                                             | LED data pulldown                                 |
-| R17, R18       | 4.7 kΩ                            | R_0805_2012Metric                                             | I2C pull-ups                                      |
-| R1             | 1 kΩ                              | R_0805_2012Metric                                             | Power LED series resistor                         |
-| C7–C18         | 10 nF (A/B), 100 nF (SW)          | C_0805_2012Metric                                             | Encoder filter capacitors (8 × 10 nF, 4 × 100 nF) |
-| C1             | 1000 µF 16 V                      | CP_Radial_D12.5mm_P5.00mm                                     | Bulk 5 V reservoir                                |
-| C2, C4, C5, C6 | 100 nF                            | C_0805_2012Metric                                             | 5 V / 3V3 / U2 decoupling                         |
-| C3             | 10 µF                             | C_0805_2012Metric                                             | 5 V decoupling near ESP32                         |
-| D1             | 5 mm LED (red)                    | LED_D5.0mm                                                    | 5 V power indicator                               |
-| F1             | 10 A ATO blade fuse holder + fuse | Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin                  | Protects the 5 V rail                             |
-| J1, J4         | MKDS 1,5/2-5,08                   | TerminalBlock_Phoenix …1x02                                   | 5V IN, 5V AUX                                     |
-| J2, J3         | MKDS 1,5/3-5,08                   | TerminalBlock_Phoenix …1x03                                   | STRIP 1, STRIP 2                                  |
-| J5             | 1×04 2.54 mm pin header           | PinHeader_1x04_P2.54mm_Vertical                               | I2C ToF header                                    |
-| H1–H4          | M3 mounting hole                  | MountingHole_3.2mm_M3                                         | 3.2 mm drill                                      |
+| Refs    | Value         | Footprint                                                     | Notes                                   |
+| ------- | ------------- | ------------------------------------------------------------- | --------------------------------------- |
+| U1      | ESP32-S3-Zero | custom 2×9 THT pads, 2.54 mm pitch, 15.24 mm rows             | Waveshare ESP32-S3-Zero (ESP32-S3FH4R2) |
+| U2      | SN74AHCT125N  | Package_DIP:DIP-14_W7.62mm                                    | 3.3 V → 5 V level shifter               |
+| SW1–SW4 | EC11E         | Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm | EC11E15244G1, with push switch          |
+| R5–R16  | 10 kΩ         | R_0805_2012Metric                                             | Encoder A/B/SW pull-ups                 |
+| R2, R3  | 330 Ω         | R_0805_2012Metric                                             | Strip data series resistors             |
+| R4      | 10 kΩ         | R_0805_2012Metric                                             | LED data pulldown                       |
+
+| R1 | 1 kΩ | R_0805_2012Metric | Power LED series resistor |
+| C7–C18 | 10 nF (A/B), 100 nF (SW) | C_0805_2012Metric | Encoder filter capacitors (8 × 10 nF, 4 × 100 nF) |
+| C1 | 1000 µF 16 V | CP_Radial_D12.5mm_P5.00mm | Bulk 5 V reservoir |
+| C2, C4, C5, C6 | 100 nF | C_0805_2012Metric | 5 V / 3V3 / U2 decoupling |
+| C3 | 10 µF | C_0805_2012Metric | 5 V decoupling near ESP32 |
+| D1 | 5 mm LED (red) | LED_D5.0mm | 5 V power indicator |
+| F1 | 10 A ATO blade fuse holder + fuse | Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin | Protects the 5 V rail |
+| J1, J4 | MKDS 1,5/2-5,08 | TerminalBlock_Phoenix …1x02 | 5V IN, 5V AUX |
+| J2, J3 | MKDS 1,5/3-5,08 | TerminalBlock_Phoenix …1x03 | STRIP 1, STRIP 2 |
+
+| H1–H4 | M3 mounting hole | MountingHole_3.2mm_M3 | 3.2 mm drill |
 
 ## Regenerating the KiCad project
 
@@ -205,7 +197,7 @@ kicad hardware/kicad/couch-controller.kicad_pro
 Verification status for the committed board:
 
 - Schematic netlist exported with `kicad-cli sch export netlist --format
-kicadsexpr` matches `design.py`: **MATCH 24 design nets, 24 netlist nets**.
+kicadsexpr` matches `design.py`: **MATCH 22 design nets, 22 netlist nets**.
 - `kicad-cli pcb drc`: **0 violations, 0 unconnected pads**.
 - `kicad-cli sch erc`: only environment library-table lookup warnings
   (`lib_symbol_issues` / `footprint_link_issues`) because the Nix KiCad

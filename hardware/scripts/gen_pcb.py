@@ -52,7 +52,6 @@ SHOW_REF = {
     "J2",
     "J3",
     "J4",
-    "J5",
     "F1",
     "C1",
     "D1",
@@ -228,7 +227,6 @@ def build_board():
     add_text(board, "STRIP 2", 53.2, 53.6, size=0.8)
     add_text(board, "5V AUX", 69.2, 53.6, size=0.8)
     add_text(board, "5V IN", 82.0, 53.6, size=0.8)
-    add_text(board, "I2C", 2.8, 42.5, size=0.8)
     add_text(board, "ESP32-S3-ZERO", 15.0, 32.7, size=0.8)
 
     return board, nets, pads

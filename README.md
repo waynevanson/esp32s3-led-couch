@@ -3,8 +3,7 @@
 Embedded lighting controller for an SK6812 RGBW LED couch. Step 1 is a
 four-knob control deck that drives two 5 m / 300-LED SK6812 RGBW strips from a
 5 V 10 A supply. The carrier board for a Waveshare ESP32-S3-Zero lives in
-[`hardware/`](hardware/README.md), and the I2C header is reserved for the
-VL53L0X ToF sensors in a later step.
+[`hardware/`](hardware/README.md).
 
 ![Routed board, top view](hardware/preview-top.png)
 
@@ -49,7 +48,7 @@ cargo flash
 The ESP32-S3-Zero has no USB-to-UART chip. If flashing does not start
 automatically, hold the **BOOT** button (GPIO0) while plugging in USB. The
 console runs over the USB Serial/JTAG controller, so it does not collide with
-GPIO43/GPIO44 (which the carrier board uses for I2C and the hue encoder).
+GPIO44 (which the carrier board uses for the hue encoder).
 
 ### Pin constants and tuning
 
@@ -104,8 +103,6 @@ Summary:
 - 5 V input terminal → 10 A ATO blade fuse → `+5V` copper pour →
   STRIP 1, STRIP 2 and 5V AUX terminals
 - 1000 µF bulk capacitor, 10 µF + 100 nF decoupling, 5 V power LED
-- 1 × 4-pin I2C header (`3V3`, `GND`, `SDA`, `SCL`) with 4.7 kΩ pull-ups for
-  the VL53L0X sensors
 - 4 × M3 mounting holes
 
 Hardware tooling (same dev shell):
@@ -145,13 +142,10 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 
 ## Next steps
 
-- **Step 2: VL53L0X ToF sensors.** J5 exposes 3.3 V, GND and the shared I2C bus
-  (SDA = GPIO12, SCL = GPIO43). All 5 × GY-530 modules default to I2C address
-  0x29, so multiple sensors will need XSHUT sequencing or an I2C mux
-  (e.g. TCA9548A). Check whether your GY-530 module wants 3.3 V or 5 V on VIN
-  and whether it has onboard pull-ups before connecting.
 - Power injection and wire gauge for the 5 m strips; test real-world current
   draw and adjust the firmware budget.
 - Enclosure/panel design for the 20 mm knob spacing (shaft centres at 15, 35,
   55 and 75 mm from the left board edge) and the USB-C service cutout
   (x = 7..23 mm in the bottom edge).
+- Module pads 10 (GPIO43) and 13 (GPIO12) are intentionally unconnected, and
+  the firmware leaves those GPIOs unused, if a peripheral is wanted later.

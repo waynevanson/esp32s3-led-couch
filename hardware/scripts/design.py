@@ -58,13 +58,11 @@ def add(comp: Component) -> Component:
 
 
 def net_class(net: str) -> str:
-    """Return 'power', 'power_in', 'i2c', or 'signal' for docs/routing."""
+    """Return 'power', 'power_3v3', or 'signal' for docs/routing."""
     if net in ("+5V", "GND", "5V_IN"):
         return "power"
     if net == "+3V3":
         return "power_3v3"
-    if net.startswith("I2C"):
-        return "i2c"
     return "signal"
 
 
@@ -98,10 +96,10 @@ add(
             "7": "WHITE_SW",
             "8": "WHITE_B",
             "9": "WHITE_A",
-            "10": "I2C_SCL",
+            "10": "NC",
             "11": "HUE_A",
             "12": "LED_DATA_3V3",
-            "13": "I2C_SDA",
+            "13": "NC",
             "14": "HUE_B",
             "15": "HUE_SW",
             "16": "SAT_A",
@@ -334,22 +332,6 @@ add(
     )
 )
 
-add(
-    Component(
-        ref="J5",
-        value="I2C TOF",
-        symbol="Connector:Conn_01x04_Pin",
-        footprint="Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-        description="I2C expansion header for VL53L0X sensors: 1=+3V3, 2=GND, 3=SDA, 4=SCL",
-        pins={"1": "+3V3", "2": "GND", "3": "I2C_SDA", "4": "I2C_SCL"},
-        sch_x=340.0,
-        sch_y=125.0,
-        pcb_x=2.8,
-        pcb_y=46.0,
-        pcb_rot=0.0,
-    )
-)
-
 # ---------------------------------------------------------------------------
 # LED data level shifter support
 # ---------------------------------------------------------------------------
@@ -397,42 +379,6 @@ add(
         sch_x=250.0,
         sch_y=170.0,
         pcb_x=43.0,
-        pcb_y=30.5,
-        pcb_rot=0.0,
-    )
-)
-
-# ---------------------------------------------------------------------------
-# I2C pull-ups
-# ---------------------------------------------------------------------------
-
-add(
-    Component(
-        ref="R17",
-        value="4.7k",
-        symbol="Device:R",
-        footprint="Resistor_SMD:R_0805_2012Metric",
-        description="I2C SDA pull-up to +3V3",
-        pins={"1": "+3V3", "2": "I2C_SDA"},
-        sch_x=370.0,
-        sch_y=115.0,
-        pcb_x=7.0,
-        pcb_y=30.5,
-        pcb_rot=0.0,
-    )
-)
-
-add(
-    Component(
-        ref="R18",
-        value="4.7k",
-        symbol="Device:R",
-        footprint="Resistor_SMD:R_0805_2012Metric",
-        description="I2C SCL pull-up to +3V3",
-        pins={"1": "+3V3", "2": "I2C_SCL"},
-        sch_x=370.0,
-        sch_y=140.0,
-        pcb_x=11.5,
         pcb_y=30.5,
         pcb_rot=0.0,
     )

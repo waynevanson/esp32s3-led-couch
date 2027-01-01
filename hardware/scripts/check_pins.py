@@ -40,7 +40,7 @@ U1 = design.by_ref("U1")
 NET_TO_GPIO = {
     net: PAD_TO_GPIO[int(pin)]
     for pin, net in U1.pins.items()
-    if int(pin) in PAD_TO_GPIO
+    if int(pin) in PAD_TO_GPIO and net != "NC"
 }
 
 EXPECTED = {
@@ -65,8 +65,6 @@ EXPECTED = {
         NET_TO_GPIO["BRIGHT_SW"],
     ),
     "LED_DATA_GPIO": NET_TO_GPIO["LED_DATA_3V3"],
-    "I2C_SDA_GPIO": NET_TO_GPIO["I2C_SDA"],
-    "I2C_SCL_GPIO": NET_TO_GPIO["I2C_SCL"],
 }
 
 BOARD_RS = ROOT / "src" / "board.rs"
@@ -75,11 +73,11 @@ text = BOARD_RS.read_text(encoding="utf-8")
 found: dict[str, object] = {}
 for match in re.finditer(
     r"pub const (HUE|SATURATION|WHITE|BRIGHTNESS)_ENCODER: EncoderPins\s*=\s*"
-    r"EncoderPins\s*\{\s*a:\s*(\d+),\s*b:\s*(\d+),\s*sw:\s*(\d+)\s*\};",
+    r"EncoderPins\s*\{\s*a:\s*(\d+),\s*b:\s*(\d+),\s*sw:\s*(\d+),?\s*\};",
     text,
 ):
     found[f"{match.group(1)}_ENCODER"] = tuple(int(match.group(i)) for i in (2, 3, 4))
-for name in ("LED_DATA_GPIO", "I2C_SDA_GPIO", "I2C_SCL_GPIO"):
+for name in ("LED_DATA_GPIO",):
     match = re.search(rf"pub const {name}: u8 = (\d+);", text)
     if match:
         found[name] = int(match.group(1))
