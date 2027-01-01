@@ -9,9 +9,9 @@
 extern crate alloc;
 
 mod debounced_button;
+mod pulse_codes;
 mod rotary_encoder;
 
-use alloc::vec::Vec;
 use debounced_button::DebouncedButton;
 use esp_hal::{
     Blocking,
@@ -28,6 +28,7 @@ use esp32_s3_led_couch::{
     control::{LightingState, Limits, Rgbw},
     sk6812::{self, TimingTicks},
 };
+use pulse_codes::PulseCodes;
 use rotary_encoder::setup_encoder;
 
 // Panic handler + backtrace output over the USB Serial/JTAG (or UART).
@@ -41,12 +42,13 @@ esp_bootloader_esp_idf::esp_app_desc!();
 /// Both physical strip outputs are driven from the same data line, so this
 /// sends `board::LEDS_PER_STRIP` pixels once.
 fn encode_frame(
-    pulses: &mut [PulseCode],
+    pulses: &mut PulseCodes,
     pixel: Rgbw,
     zero: PulseCode,
     one: PulseCode,
     reset: PulseCode,
 ) {
+    let pulses = pulses.as_mut_slice();
     let bytes = sk6812::ordered_bytes(pixel);
     let mut index = 0;
 
@@ -64,14 +66,14 @@ fn encode_frame(
 
 fn send_frame(
     tx: &mut TxChannel<'_, Blocking>,
-    pulses: &mut [PulseCode],
+    pulses: &mut PulseCodes,
     pixel: Rgbw,
     zero: PulseCode,
     one: PulseCode,
     reset: PulseCode,
 ) {
     encode_frame(pulses, pixel, zero, one, reset);
-    if let Err(error) = tx.transmit(pulses) {
+    if let Err(error) = tx.transmit(pulses.as_mut_slice()) {
         println!("RMT transmit error: {:?}", error);
     }
 }
@@ -111,8 +113,7 @@ fn main() -> ! {
     let reset = PulseCode::new(Level::Low, timing.reset, Level::Low, 1);
 
     let frame_len = sk6812::pulse_buffer_len(board::LEDS_PER_STRIP);
-    let mut pulses: Vec<PulseCode> = Vec::with_capacity(frame_len);
-    pulses.resize(frame_len, PulseCode::end_marker());
+    let mut pulses = PulseCodes::new(frame_len);
 
     // --- Knobs ----------------------------------------------------------
     // A/B/SW GPIOs mirror board::{HUE,SATURATION,VALUE,BRIGHTNESS}_ENCODER.
