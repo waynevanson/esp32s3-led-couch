@@ -9,8 +9,9 @@ controller:
 
 - `src/lib.rs` + `src/control/`, `src/sk6812.rs`, `src/board.rs`,
   `src/encoder_pins.rs`: `no_std` library, unit tested on the host.
-- `src/main.rs`, `src/pulse_codes.rs`, `src/rotary_encoder.rs`,
-  `src/debounced_button.rs`: firmware binary for `xtensa-esp32s3-none-elf`.
+- `src/main.rs`, `src/pulse_codes.rs`, `src/pulse_patterns.rs`,
+  `src/rotary_encoder.rs`, `src/debounced_button.rs`: firmware binary for
+  `xtensa-esp32s3-none-elf`.
 - `hardware/`: KiCad project and Python generators; `hardware/scripts/design.py`
   is the single source of truth for pins, nets and the board layout.
 
@@ -69,7 +70,7 @@ Notes:
   for host builds and conflicts with the prebuilt host `std` because
   `palette`/`palette_math` are `no_std`, breaking `cargo test`.
 - `palette` is a regular dependency with `default-features = false,
-  features = ["libm"]`. Do not enable its `std` or `alloc` features: the
+features = ["libm"]`. Do not enable its `std` or `alloc` features: the
   library and firmware must stay `no_std` with no allocator.
 - The firmware intentionally has **no global allocator**. The RMT frame buffer
   is a fixed `[PulseCode; FRAME_LEN]` in a static `ConstStaticCell` placed in
@@ -93,8 +94,8 @@ Notes:
   - `state.saturation.adjust(detents)`, `state.saturation.toggle()`
   - `state.value.adjust(detents)`, `state.value.toggle()`
   - `state.brightness.level.adjust(detents)`, `state.brightness.toggle()`
-  Do not add single-field forwarding methods to `LightingState`.
-  `BrightnessState.last_level` and `HueState.preset_index` stay private.
+    Do not add single-field forwarding methods to `LightingState`.
+    `BrightnessState.last_level` and `HueState.preset_index` stay private.
 - Color pipeline is **OKLCH**, not HSV. `src/control.rs` has
   `oklch_color`/`oklch_to_rgb` (palette crate, sRGB gamut cusp search,
   white→cusp saturation blend, gamut clamping). Keep hue exact, stay in the

@@ -7,6 +7,8 @@ use esp_hal::{
 use esp_println::println;
 use esp32_s3_led_couch::{board, control::Rgbw, sk6812};
 
+use crate::pulse_patterns::PulsePatterns;
+
 /// Number of RMT pulses in one SK6812 frame: one pattern per LED plus the
 /// reset pulse.
 const FRAME_LEN: usize = sk6812::pulse_buffer_len(board::LEDS_PER_STRIP);
@@ -24,19 +26,13 @@ impl PulseCodes {
     ///
     /// Both physical strip outputs are driven from the same data line, so this
     /// sends `board::LEDS_PER_STRIP` pixels once.
-    pub(crate) fn encode_frame(
-        &mut self,
-        pixel: Rgbw,
-        zero: PulseCode,
-        one: PulseCode,
-        reset: PulseCode,
-    ) {
+    pub(crate) fn encode_frame(&mut self, pixel: Rgbw, patterns: &PulsePatterns) {
         let bytes = sk6812::ordered_bytes(pixel);
-        let mut led = [zero; sk6812::PULSES_PER_LED];
+        let mut led = [patterns.zero; sk6812::PULSES_PER_LED];
         let mut index = 0;
         for byte in bytes {
             for bit in sk6812::bits_msb_first(byte) {
-                led[index] = if bit { one } else { zero };
+                led[index] = if bit { patterns.one } else { patterns.zero };
                 index += 1;
             }
         }
@@ -48,18 +44,16 @@ impl PulseCodes {
         for chunk in chunks {
             *chunk = led;
         }
-        pulses[frame_end] = reset;
+        pulses[frame_end] = patterns.reset;
     }
 
     pub(crate) fn send_frame(
         &mut self,
         tx: &mut TxChannel<'_, Blocking>,
         pixel: Rgbw,
-        zero: PulseCode,
-        one: PulseCode,
-        reset: PulseCode,
+        patterns: &PulsePatterns,
     ) {
-        self.encode_frame(pixel, zero, one, reset);
+        self.encode_frame(pixel, patterns);
         if let Err(error) = tx.transmit(self.as_mut_slice()) {
             println!("RMT transmit error: {:?}", error);
         }

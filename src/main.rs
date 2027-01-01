@@ -8,20 +8,21 @@
 
 mod debounced_button;
 mod pulse_codes;
+mod pulse_patterns;
 mod rotary_encoder;
 
 use debounced_button::DebouncedButton;
 use esp_hal::{
     clock::CpuClock,
     delay::Delay,
-    gpio::Level,
     main,
     pcnt::Unit,
-    rmt::{PulseCode, Rmt, RmtConfig, TxConfig},
+    rmt::{Rmt, RmtConfig, TxConfig},
 };
 use esp_println::println;
 use esp32_s3_led_couch::{board, control::LightingState, sk6812::TimingTicks};
 use pulse_codes::PulseCodes;
+use pulse_patterns::PulsePatterns;
 use rotary_encoder::setup_encoder;
 use static_cell::ConstStaticCell;
 
@@ -58,12 +59,7 @@ fn main() -> ! {
     let tick_hz = tx.tick_rate().as_hz();
     println!("RMT tick rate: {} Hz", tick_hz);
     let timing = TimingTicks::from_tick_rate(tick_hz).expect("RMT tick rate cannot encode SK6812");
-    let zero = PulseCode::new(Level::High, timing.t0h, Level::Low, timing.t0l);
-    let one = PulseCode::new(Level::High, timing.t1h, Level::Low, timing.t1l);
-    // Long low reset interval. The second phase is one tick (not zero) so this
-    // is not mistaken for an RMT end marker; the driver appends its own end
-    // marker after the frame.
-    let reset = PulseCode::new(Level::Low, timing.reset, Level::Low, 1);
+    let patterns = PulsePatterns::new(timing);
 
     let pulses = PULSES.take();
 
@@ -143,7 +139,7 @@ fn main() -> ! {
 
         if changed {
             let pixel = state.render();
-            pulses.send_frame(&mut tx, pixel, zero, one, reset);
+            pulses.send_frame(&mut tx, pixel, &patterns);
             changed = false;
         }
 

@@ -174,6 +174,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 ├── src/rotary_encoder.rs             # RotaryEncoder + PCNT setup
 ├── src/debounced_button.rs           # DebouncedButton
 ├── src/pulse_codes.rs                # PulseCodes RMT frame buffer
+├── src/pulse_patterns.rs             # PulsePatterns RMT bit and reset pulse codes
 ├── src/main.rs                       # ESP32-S3 firmware entry point
 └── hardware/
     ├── README.md                     # board description, BOM, pinout
