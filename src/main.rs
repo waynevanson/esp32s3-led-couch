@@ -107,25 +107,25 @@ fn main() -> ! {
     let mut changed = true;
     loop {
         let hue_steps = hue_encoder.take_detents();
-        if hue_steps != 0 {
+        if !hue_steps.is_zero() {
             state.adjust_hue(hue_steps);
             changed = true;
         }
 
         let saturation_steps = saturation_encoder.take_detents();
-        if saturation_steps != 0 {
+        if !saturation_steps.is_zero() {
             state.adjust_saturation(saturation_steps);
             changed = true;
         }
 
         let value_steps = value_encoder.take_detents();
-        if value_steps != 0 {
+        if !value_steps.is_zero() {
             state.adjust_value(value_steps);
             changed = true;
         }
 
         let brightness_steps = brightness_encoder.take_detents();
-        if brightness_steps != 0 {
+        if !brightness_steps.is_zero() {
             state.adjust_brightness(brightness_steps);
             changed = true;
         }

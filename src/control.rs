@@ -9,38 +9,46 @@
 //! current-limit maths is integer-only so the exact same code runs on the
 //! ESP32-S3 and under host unit tests.
 
+mod brightness;
+mod detents;
+mod hue;
 mod lighting_state;
 mod limits;
 mod rgbw;
+mod saturation;
+mod value;
 
+pub use brightness::Brightness;
+pub use detents::Detents;
+pub use hue::Hue;
 pub use lighting_state::LightingState;
 pub use limits::Limits;
 pub use rgbw::Rgbw;
+pub use saturation::Saturation;
+pub use value::Value;
 
 use palette::{
     FromColor, GetHue, LinSrgb, Oklab, OklabHue, Oklch, Srgb, angle::UnsignedAngle,
     convert::FromColorUnclamped,
 };
 
-/// Number of discrete hue positions (degrees).
-pub const HUE_RANGE: u16 = 360;
-/// Hue change per encoder detent. An EC11 has 20 detents per revolution, so
-/// one full turn is one full trip around the OKLCH hue wheel.
-pub const HUE_STEP_DEGREES: i32 = 18;
-/// Saturation / value / brightness changes per encoder detent.
-pub const SATURATION_STEP: i32 = 8;
-pub const VALUE_STEP: i32 = 8;
-pub const BRIGHTNESS_STEP: i32 = 8;
-
 /// Defaults after reset.
-pub const DEFAULT_HUE: u16 = 30;
-pub const DEFAULT_SATURATION: u8 = 255;
-pub const DEFAULT_VALUE: u8 = 255;
-pub const DEFAULT_BRIGHTNESS: u8 = 64;
+pub const DEFAULT_HUE: Hue = Hue::new(30);
+pub const DEFAULT_SATURATION: Saturation = Saturation::new(255);
+pub const DEFAULT_VALUE: Value = Value::new(255);
+pub const DEFAULT_BRIGHTNESS: Brightness = Brightness::new(64);
 
 /// Hue values cycled by pressing the hue knob, in OKLCH degrees
 /// (red, orange, yellow, green, cyan, blue, violet).
-pub const HUE_PRESETS: [u16; 7] = [29, 60, 110, 142, 195, 264, 300];
+pub const HUE_PRESETS: [Hue; 7] = [
+    Hue::new(29),
+    Hue::new(60),
+    Hue::new(110),
+    Hue::new(142),
+    Hue::new(195),
+    Hue::new(264),
+    Hue::new(300),
+];
 
 /// Power/current constraints for the carrier board and both SK6812 strips.
 pub const LIMITS: Limits = Limits {
@@ -54,8 +62,8 @@ pub const LIMITS: Limits = Limits {
 /// adjust if you want to use more of the supply.
 pub const CHANNEL_CURRENT_MA: [u32; 4] = [12, 12, 18, 18]; // R, G, B, W
 
-fn step_u8(value: u8, detents: i32, step: i32) -> u8 {
-    let next = (value as i32).saturating_add(detents.saturating_mul(step));
+fn step_u8(value: u8, detents: Detents, step: i32) -> u8 {
+    let next = (value as i32).saturating_add(detents.count().saturating_mul(step));
     next.clamp(0, 255) as u8
 }
 
@@ -164,11 +172,11 @@ fn max_gamut_chroma(lightness: f32, hue: f32, upper: f32) -> f32 {
 /// for the hue (`255`), following the sRGB gamut boundary where the straight
 /// white-cusp line would leave it. Value scales OKLCH lightness and chroma,
 /// with `0` giving black.
-pub fn oklch_color(hue: u16, saturation: u8, value: u8) -> Oklch<f32> {
-    let hue = (hue % HUE_RANGE) as f32;
+pub fn oklch_color(hue: Hue, saturation: Saturation, value: Value) -> Oklch<f32> {
+    let hue = hue.degrees() as f32;
     let (cusp_l, cusp_c) = gamut_cusp(hue);
-    let s = saturation as f32 / 255.0;
-    let v = value as f32 / 255.0;
+    let s = saturation.level() as f32 / 255.0;
+    let v = value.level() as f32 / 255.0;
     let lightness = 1.0 + s * (cusp_l - 1.0);
     let chroma = cusp_c * s;
     let chroma = if chroma > 0.0 {
@@ -180,18 +188,18 @@ pub fn oklch_color(hue: u16, saturation: u8, value: u8) -> Oklch<f32> {
 }
 
 /// Convert the hue, saturation and value knobs to sRGB through OKLCH.
-pub fn oklch_to_rgb(hue: u16, saturation: u8, value: u8) -> Srgb<u8> {
+pub fn oklch_to_rgb(hue: Hue, saturation: Saturation, value: Value) -> Srgb<u8> {
     let rgb: Srgb<f32> = Srgb::from_color(oklch_color(hue, saturation, value));
     rgb.into_format()
 }
 
 /// Perceptual brightness curve (gamma ~2.0) so dimming looks smooth.
-pub fn perceptual_brightness(brightness: u8) -> u32 {
-    if brightness == 0 {
+pub fn perceptual_brightness(brightness: Brightness) -> u8 {
+    if !brightness.is_on() {
         return 0;
     }
-    let b = brightness as u32;
-    ((b * b + 127) / 255).max(1)
+    let b = brightness.level() as u32;
+    ((b * b + 127) / 255).max(1) as u8
 }
 
 /// Per-pixel current contribution scaled by 255, in milliamp/255 units.
@@ -238,6 +246,26 @@ mod tests {
         max_current_ma: 1_000_000,
     };
 
+    fn hue(degrees: u16) -> Hue {
+        Hue::new(degrees)
+    }
+
+    fn sat(level: u8) -> Saturation {
+        Saturation::new(level)
+    }
+
+    fn val(level: u8) -> Value {
+        Value::new(level)
+    }
+
+    fn bright(level: u8) -> Brightness {
+        Brightness::new(level)
+    }
+
+    fn detents(count: i32) -> Detents {
+        Detents::new(count)
+    }
+
     fn state() -> LightingState {
         LightingState::new()
     }
@@ -245,68 +273,74 @@ mod tests {
     #[test]
     fn hue_knob_is_endless_and_wraps() {
         let mut s = state();
-        s.hue = 350;
-        s.adjust_hue(1); // +18 deg -> 368 -> 8
-        assert_eq!(s.hue, 8);
+        s.hue = hue(350);
+        s.adjust_hue(detents(1)); // +18 deg -> 368 -> 8
+        assert_eq!(s.hue.degrees(), 8);
 
-        s.hue = 0;
-        s.adjust_hue(-1); // -18 -> 342
-        assert_eq!(s.hue, 342);
+        s.hue = hue(0);
+        s.adjust_hue(detents(-1)); // -18 -> 342
+        assert_eq!(s.hue.degrees(), 342);
 
-        s.hue = 10;
-        s.adjust_hue(-1);
-        s.adjust_hue(1);
-        assert_eq!(s.hue, 10);
+        s.hue = hue(10);
+        s.adjust_hue(detents(-1));
+        s.adjust_hue(detents(1));
+        assert_eq!(s.hue.degrees(), 10);
     }
 
     #[test]
     fn hue_one_revolution_is_one_spectrum() {
         // EC11: 20 detents per revolution.
         let mut s = state();
-        s.hue = 0;
+        s.hue = hue(0);
         for _ in 0..20 {
-            s.adjust_hue(1);
+            s.adjust_hue(detents(1));
         }
-        assert_eq!(s.hue, 0);
+        assert_eq!(s.hue.degrees(), 0);
     }
 
     #[test]
     fn other_knobs_clamp() {
         let mut s = state();
-        s.saturation = 250;
-        s.adjust_saturation(10);
-        assert_eq!(s.saturation, 255);
-        s.saturation = 5;
-        s.adjust_saturation(-10);
-        assert_eq!(s.saturation, 0);
+        s.saturation = sat(250);
+        s.adjust_saturation(detents(10));
+        assert_eq!(s.saturation.level(), 255);
+        s.saturation = sat(5);
+        s.adjust_saturation(detents(-10));
+        assert_eq!(s.saturation.level(), 0);
 
-        s.value = 0;
-        s.adjust_value(-1);
-        assert_eq!(s.value, 0);
-        s.value = 255;
-        s.adjust_value(1);
-        assert_eq!(s.value, 255);
+        s.value = val(0);
+        s.adjust_value(detents(-1));
+        assert_eq!(s.value.level(), 0);
+        s.value = val(255);
+        s.adjust_value(detents(1));
+        assert_eq!(s.value.level(), 255);
 
-        s.brightness = 0;
-        s.adjust_brightness(-1);
-        assert_eq!(s.brightness, 0);
-        s.brightness = 255;
-        s.adjust_brightness(1);
-        assert_eq!(s.brightness, 255);
+        s.brightness = bright(0);
+        s.adjust_brightness(detents(-1));
+        assert_eq!(s.brightness.level(), 0);
+        s.brightness = bright(255);
+        s.adjust_brightness(detents(1));
+        assert_eq!(s.brightness.level(), 255);
+    }
+
+    #[test]
+    fn hue_wraps_in_constructor() {
+        assert_eq!(hue(360).degrees(), 0);
+        assert_eq!(hue(725).degrees(), 5);
     }
 
     #[test]
     fn oklch_full_colour_keeps_the_requested_hue() {
-        for hue in 0..HUE_RANGE {
-            let cusp = oklch_color(hue, 255, 255);
+        for degrees in 0..Hue::RANGE {
+            let cusp = oklch_color(hue(degrees), sat(255), val(255));
             let raw: Srgb<f32> = Srgb::from_color_unclamped(cusp);
             let lab: Oklab<f32> = Oklab::from_color_unclamped(raw);
             let lch = Oklch::from_color_unclamped(lab);
-            let error = (lch.hue.into_positive_degrees() - hue as f32).abs();
+            let error = (lch.hue.into_positive_degrees() - degrees as f32).abs();
             let error = error.min(360.0 - error);
             assert!(
                 error < 0.1,
-                "hue {hue} became {:.2}",
+                "hue {degrees} became {:.2}",
                 lch.hue.into_positive_degrees()
             );
         }
@@ -314,16 +348,19 @@ mod tests {
 
     #[test]
     fn oklch_knobs_stay_in_srgb_gamut() {
-        for hue in 0..HUE_RANGE {
+        for degrees in 0..Hue::RANGE {
             for saturation in [0u8, 32, 64, 128, 192, 255] {
                 for value in [32u8, 128, 255] {
-                    let raw: Srgb<f32> =
-                        Srgb::from_color_unclamped(oklch_color(hue, saturation, value));
+                    let raw: Srgb<f32> = Srgb::from_color_unclamped(oklch_color(
+                        hue(degrees),
+                        sat(saturation),
+                        val(value),
+                    ));
                     let min = raw.red.min(raw.green).min(raw.blue);
                     let max = raw.red.max(raw.green).max(raw.blue);
                     assert!(
                         min >= -1e-3 && max <= 1.0 + 1e-3,
-                        "hue {hue}, saturation {saturation}, value {value} left the sRGB gamut"
+                        "hue {degrees}, saturation {saturation}, value {value} left the sRGB gamut"
                     );
                 }
             }
@@ -332,31 +369,34 @@ mod tests {
 
     #[test]
     fn full_saturation_hits_the_srgb_gamut_cusp() {
-        for hue in 0..HUE_RANGE {
-            let rgb = oklch_to_rgb(hue, 255, 255);
+        for degrees in 0..Hue::RANGE {
+            let rgb = oklch_to_rgb(hue(degrees), sat(255), val(255));
             let max = rgb.red.max(rgb.green).max(rgb.blue);
             let min = rgb.red.min(rgb.green).min(rgb.blue);
-            assert_eq!(max, 255, "hue {hue} should reach the gamut boundary");
-            assert!(min <= 8, "hue {hue} should stay chromatic: {rgb:?}");
+            assert_eq!(max, 255, "hue {degrees} should reach the gamut boundary");
+            assert!(min <= 8, "hue {degrees} should stay chromatic: {rgb:?}");
         }
     }
 
     #[test]
     fn zero_saturation_is_white() {
-        for hue in [0, 29, 123, 264, 359] {
-            assert_eq!(oklch_to_rgb(hue, 0, 255), Srgb::new(255, 255, 255));
+        for degrees in [0, 29, 123, 264, 359] {
+            assert_eq!(
+                oklch_to_rgb(hue(degrees), sat(0), val(255)),
+                Srgb::new(255, 255, 255)
+            );
         }
     }
 
     #[test]
     fn zero_value_is_black() {
-        assert_eq!(oklch_to_rgb(123, 255, 0), Srgb::new(0, 0, 0));
+        assert_eq!(oklch_to_rgb(hue(123), sat(255), val(0)), Srgb::new(0, 0, 0));
     }
 
     #[test]
     fn half_saturation_is_pastel() {
-        let full = oklch_to_rgb(264, 255, 255); // blue
-        let pastel = oklch_to_rgb(264, 128, 255);
+        let full = oklch_to_rgb(hue(264), sat(255), val(255)); // blue
+        let pastel = oklch_to_rgb(hue(264), sat(128), val(255));
         assert!(pastel.red >= full.red);
         assert!(pastel.green >= full.green);
         assert!(pastel.blue >= full.blue);
@@ -368,10 +408,10 @@ mod tests {
     #[test]
     fn render_uses_only_color_when_saturated() {
         let mut s = state();
-        s.hue = 142; // OKLCH green
-        s.saturation = 255;
-        s.value = 255;
-        s.brightness = 255;
+        s.hue = hue(142); // OKLCH green
+        s.saturation = sat(255);
+        s.value = val(255);
+        s.brightness = bright(255);
         let out = s.render_with_limits(NO_LIMIT);
         assert_eq!(out.w, 0);
         assert_eq!(out.b, 0);
@@ -382,9 +422,9 @@ mod tests {
     #[test]
     fn render_uses_white_emitter_when_desaturated() {
         let mut s = state();
-        s.saturation = 0;
-        s.value = 255;
-        s.brightness = 255;
+        s.saturation = sat(0);
+        s.value = val(255);
+        s.brightness = bright(255);
         let out = s.render_with_limits(NO_LIMIT);
         assert_eq!(
             out,
@@ -400,10 +440,10 @@ mod tests {
     #[test]
     fn render_extracts_white_for_pastel_colors() {
         let mut s = state();
-        s.hue = 264; // OKLCH blue
-        s.saturation = 128;
-        s.value = 255;
-        s.brightness = 255;
+        s.hue = hue(264); // OKLCH blue
+        s.saturation = sat(128);
+        s.value = val(255);
+        s.brightness = bright(255);
         let out = s.render_with_limits(NO_LIMIT);
         assert!(out.w > 0);
         assert!(out.b > out.r);
@@ -414,21 +454,21 @@ mod tests {
     #[test]
     fn value_scales_color_and_white() {
         let mut s = state();
-        s.hue = 142; // OKLCH green
-        s.saturation = 255;
-        s.value = 255;
-        s.brightness = 255;
+        s.hue = hue(142); // OKLCH green
+        s.saturation = sat(255);
+        s.value = val(255);
+        s.brightness = bright(255);
         let full = s.render_with_limits(NO_LIMIT);
-        s.value = 128;
+        s.value = val(128);
         let dim = s.render_with_limits(NO_LIMIT);
         assert_eq!(full.g, 255);
         assert!(dim.g > 0);
         assert!(dim.g < full.g);
 
-        s.saturation = 0;
-        s.value = 255;
+        s.saturation = sat(0);
+        s.value = val(255);
         let full = s.render_with_limits(NO_LIMIT);
-        s.value = 128;
+        s.value = val(128);
         let dim = s.render_with_limits(NO_LIMIT);
         assert_eq!(
             full,
@@ -446,31 +486,31 @@ mod tests {
     #[test]
     fn brightness_zero_is_off() {
         let mut s = state();
-        s.brightness = 0;
+        s.brightness = bright(0);
         assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::default());
 
-        s.brightness = 255;
-        s.value = 0;
+        s.brightness = bright(255);
+        s.value = val(0);
         assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::default());
     }
 
     #[test]
     fn brightness_applies_to_color_and_white() {
         let mut s = state();
-        s.hue = 142;
-        s.saturation = 255;
-        s.value = 255;
-        s.brightness = 255;
+        s.hue = hue(142);
+        s.saturation = sat(255);
+        s.value = val(255);
+        s.brightness = bright(255);
         let full_color = s.render_with_limits(NO_LIMIT);
-        s.brightness = 64;
+        s.brightness = bright(64);
         let dim_color = s.render_with_limits(NO_LIMIT);
         assert!(dim_color.g < full_color.g);
         assert!(dim_color.g > 0);
 
-        s.saturation = 0;
-        s.brightness = 255;
+        s.saturation = sat(0);
+        s.brightness = bright(255);
         let full_white = s.render_with_limits(NO_LIMIT);
-        s.brightness = 64;
+        s.brightness = bright(64);
         let dim_white = s.render_with_limits(NO_LIMIT);
         assert!(dim_white.w < full_white.w);
         assert!(dim_white.w > 0);
@@ -479,12 +519,12 @@ mod tests {
     #[test]
     fn brightness_push_toggles_and_restores() {
         let mut s = state();
-        s.brightness = 0;
+        s.brightness = bright(0);
         s.press_brightness();
-        assert!(s.brightness > 0);
+        assert!(s.brightness.is_on());
         let restored = s.brightness;
         s.press_brightness();
-        assert_eq!(s.brightness, 0);
+        assert_eq!(s.brightness, bright(0));
         s.press_brightness();
         assert_eq!(s.brightness, restored);
     }
@@ -492,17 +532,17 @@ mod tests {
     #[test]
     fn buttons_toggle_and_cycle() {
         let mut s = state();
-        s.saturation = 255;
+        s.saturation = sat(255);
         s.press_saturation();
-        assert_eq!(s.saturation, 0);
+        assert_eq!(s.saturation, sat(0));
         s.press_saturation();
-        assert_eq!(s.saturation, 255);
+        assert_eq!(s.saturation, sat(255));
 
-        s.value = 0;
+        s.value = val(0);
         s.press_value();
-        assert_eq!(s.value, 255);
+        assert_eq!(s.value, val(255));
         s.press_value();
-        assert_eq!(s.value, 0);
+        assert_eq!(s.value, val(0));
 
         s.press_hue();
         assert_eq!(s.hue, HUE_PRESETS[0]);
@@ -513,9 +553,9 @@ mod tests {
     #[test]
     fn current_limit_keeps_full_white_inside_the_psu_budget() {
         let mut s = state();
-        s.saturation = 0; // warm white via the W emitter
-        s.value = 255;
-        s.brightness = 255;
+        s.saturation = sat(0); // warm white via the W emitter
+        s.value = val(255);
+        s.brightness = bright(255);
         let limits = LIMITS;
         let unlimited = s.render_with_limits(NO_LIMIT);
         assert!(estimated_current_ma(unlimited, limits.led_count) > limits.max_current_ma);
@@ -531,10 +571,10 @@ mod tests {
     #[test]
     fn current_limit_preserves_channel_ratios() {
         let mut s = state();
-        s.hue = 60; // OKLCH orange
-        s.saturation = 255;
-        s.value = 255;
-        s.brightness = 255;
+        s.hue = hue(60); // OKLCH orange
+        s.saturation = sat(255);
+        s.value = val(255);
+        s.brightness = bright(255);
         let limits = Limits {
             led_count: LIMITS.led_count,
             max_current_ma: 1_000,
@@ -566,9 +606,9 @@ mod tests {
     #[test]
     fn render_uses_board_limits() {
         let mut s = state();
-        s.saturation = 0;
-        s.value = 255;
-        s.brightness = 255;
+        s.saturation = sat(0);
+        s.value = val(255);
+        s.brightness = bright(255);
         let out = s.render();
         assert!(estimated_current_ma(out, LIMITS.led_count) <= LIMITS.max_current_ma);
         assert!(out.w > 0);

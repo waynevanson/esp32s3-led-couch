@@ -158,9 +158,14 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 ├── src/encoder_pins.rs               # EncoderPins struct
 ├── src/control.rs                    # colour/current maths, constants, tests
 ├── src/control/
-│   ├── rgbw.rs                       # Rgbw struct
+│   ├── brightness.rs                 # Brightness struct
+│   ├── detents.rs                    # Detents struct
+│   ├── hue.rs                        # Hue struct
+│   ├── lighting_state.rs             # LightingState struct
 │   ├── limits.rs                     # Limits struct
-│   └── lighting_state.rs             # LightingState struct
+│   ├── rgbw.rs                       # Rgbw struct
+│   ├── saturation.rs                 # Saturation struct
+│   └── value.rs                      # Value struct
 ├── src/sk6812.rs                     # SK6812 protocol helpers and tests
 ├── src/sk6812/
 │   └── timing_ticks.rs               # TimingTicks struct

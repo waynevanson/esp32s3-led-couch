@@ -7,7 +7,7 @@ use esp_hal::{
         channel::{CtrlMode, EdgeMode},
     },
 };
-use esp32_s3_led_couch::board;
+use esp32_s3_led_couch::{board, control::Detents};
 
 /// A hardware-counted EC11 rotary encoder using one ESP32-S3 PCNT unit.
 pub(crate) struct RotaryEncoder<'d> {
@@ -28,7 +28,7 @@ impl<'d> RotaryEncoder<'d> {
 
     /// Consume the accumulated quadrature edges and return whole detents
     /// since the previous call.
-    pub(crate) fn take_detents(&mut self) -> i32 {
+    pub(crate) fn take_detents(&mut self) -> Detents {
         let now = self.unit.counter.get();
         let delta = now.wrapping_sub(self.last_count) as i32;
         self.last_count = now;
@@ -36,7 +36,7 @@ impl<'d> RotaryEncoder<'d> {
         let total = self.remainder + delta;
         let detents = total / board::ENCODER_COUNTS_PER_DETENT;
         self.remainder = total - detents * board::ENCODER_COUNTS_PER_DETENT;
-        detents
+        Detents::new(detents)
     }
 }
 
