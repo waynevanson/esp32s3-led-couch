@@ -37,33 +37,6 @@ use esp_backtrace as _;
 // This creates the app descriptor required by the ESP-IDF bootloader.
 esp_bootloader_esp_idf::esp_app_desc!();
 
-/// Fill the RMT pulse buffer with one frame for the SK6812 strip.
-///
-/// Both physical strip outputs are driven from the same data line, so this
-/// sends `board::LEDS_PER_STRIP` pixels once.
-fn encode_frame(
-    pulses: &mut PulseCodes,
-    pixel: Rgbw,
-    zero: PulseCode,
-    one: PulseCode,
-    reset: PulseCode,
-) {
-    let pulses = pulses.as_mut_slice();
-    let bytes = sk6812::ordered_bytes(pixel);
-    let mut index = 0;
-
-    for _ in 0..board::LEDS_PER_STRIP {
-        for byte in bytes {
-            for bit in sk6812::bits_msb_first(byte) {
-                pulses[index] = if bit { one } else { zero };
-                index += 1;
-            }
-        }
-    }
-
-    pulses[index] = reset;
-}
-
 fn send_frame(
     tx: &mut TxChannel<'_, Blocking>,
     pulses: &mut PulseCodes,
@@ -72,7 +45,7 @@ fn send_frame(
     one: PulseCode,
     reset: PulseCode,
 ) {
-    encode_frame(pulses, pixel, zero, one, reset);
+    pulses.encode_frame(pixel, zero, one, reset);
     if let Err(error) = tx.transmit(pulses.as_mut_slice()) {
         println!("RMT transmit error: {:?}", error);
     }
