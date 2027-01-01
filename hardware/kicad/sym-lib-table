@@ -1,0 +1,10 @@
+(sym_lib_table
+	(version 7)
+	(lib
+		(name "couch-controller")
+		(type "KiCad")
+		(uri "${KIPRJMOD}/couch-controller.kicad_sym")
+		(options "")
+		(descr "Couch LED controller project symbols")
+	)
+)

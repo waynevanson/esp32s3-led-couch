@@ -1,75 +1,73 @@
-# 1. Use pre-built binary of rust via `esp-rs`
-#    https://github.com/esp-rs/rust-build/releases/tag/v1.88.0.0
-# 2. Install LLVM fork + GCC toolchain (crosstool-ng) for build time.
-#
 {
+  description = "ESP32-S3 controller for an SK6812 RGBW LED couch";
+
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?rev=d0907b75146a0ccc1ec0d6c3db287ec287588ef6";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
-    esp-dev-rust.url = "github:waynevanson/nixpkgs-esp-dev-rust";
+    esp-dev-rust.url = "github:waynevanson/nixpkgs-esp-dev";
   };
 
-  outputs = {
-    nixpkgs,
-    flake-utils,
-    esp-dev-rust,
-    ...
-  }:
-    flake-utils.lib.eachDefaultSystem (
-      system: let
-        pkgs = import nixpkgs {
-          inherit system;
-          overlays = [esp-dev-rust.overlays.default];
-        };
-        rust-analyzer' = pkgs.rust-analyzer.overrideAttrs {
-          version = "2025-08-25-nightly";
-          src = pkgs.fetchFromGitHub {
-            owner = "rust-lang";
-            repo = "rust-analyzer";
-            rev = "nightly";
-            hash = "sha256-fuHLsvM5z5/5ia3yL0/mr472wXnxSrtXECa+pspQchA=";
-          };
-        };
-      in {
+  outputs =
+    {
+      nixpkgs,
+      flake-utils,
+      esp-dev-rust,
+      ...
+    }:
+    flake-utils.lib.eachSystem [ "x86_64-linux" ] (
+      system:
+      let
+        pkgs = import nixpkgs { inherit system; };
+        esp = esp-dev-rust.packages.${system};
+      in
+      {
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [
-            rust-analyzer'
+          name = "esp32s3-led-couch";
+          buildInputs = [
+            # Xtensa Rust toolchain (rustc, cargo, rust-src, clippy, rustfmt).
+            esp.rust
 
-            esp-idf-full
-
-            # Tools required to use ESP-IDF.
-            git
-            wget
-            gnumake
-
-            flex
-            bison
-            gperf
-            pkg-config
-            cargo-generate
-
-            cmake
-            ninja
-
-            ncurses5
-
-            llvm-xtensa
-            llvm-xtensa-lib
-            rust-xtensa
-
-            ldproxy
-            espflash
-
-            python3
-            python3Packages.pip
-            python3Packages.virtualenv
+            # Flashing + monitoring over the ESP32-S3 native USB Serial/JTAG.
+            pkgs.espflash
+            pkgs.probe-rs-tools
           ];
           shellHook = ''
-            # fixes libstdc++ issues and libgl.so issues
-            # export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath [pkgs.libxml2 pkgs.zlib pkgs.stdenv.cc.cc.lib]}
-            export ESP_IDF_VERSION=v5.3
-            export LIBCLANG_PATH=${pkgs.llvm-xtensa-lib}/lib
-            export RUSTFLAGS="--cfg espidf_time64"
+            echo "ESP32-S3 LED couch dev shell"
+            echo "  host logic tests: cargo test -p led-couch-core --target x86_64-unknown-linux-gnu"
+            echo "  firmware build:   cargo build --release"
+            echo "  flash + monitor:  cargo run --release"
+          '';
+        };
+
+        devShells.full = pkgs.mkShell {
+          name = "esp32s3-led-couch-full";
+          buildInputs = [
+            esp.rust
+            esp.llvm
+            esp.libllvm
+            pkgs.espflash
+            pkgs.probe-rs-tools
+          ];
+          shellHook = ''
+            export LIBCLANG_PATH="${esp.libllvm}/lib"
+          '';
+        };
+
+        devShells.hardware = pkgs.mkShell {
+          name = "esp32s3-led-couch-hardware";
+          buildInputs = [
+            pkgs.kicad
+            pkgs.python3
+            pkgs.freerouting
+          ];
+          shellHook = ''
+            echo "ESP32-S3 LED couch hardware shell"
+            echo "  pins:      python3 hardware/scripts/check_pins.py"
+            echo "  schematic: python3 hardware/scripts/gen_sch.py"
+            echo "  netlist:   python3 hardware/scripts/check_netlist.py"
+            echo "  pcb:       sh hardware/scripts/with_kicad_python.sh hardware/scripts/gen_pcb.py --route"
+            echo "  drc:       kicad-cli pcb drc --format report -o drc.rpt hardware/kicad/couch-controller.kicad_pcb"
+            echo "  open kicad: kicad hardware/kicad/couch-controller.kicad_pro"
           '';
         };
       }

@@ -19,3 +19,9 @@ target/
 #.idea/
 
 .direnv/
+
+# Local scratch / generated tool outputs
+.tmp/
+__pycache__/
+*.pyc
+*.kicad_prl
