@@ -9,25 +9,27 @@ four-knob control deck that drives two 5 m / 300-LED SK6812 RGBW strips from a
 
 ## What works in step 1
 
-| Knob | Silkscreen | Turn                                                       | Push                                              |
-| ---- | ---------- | ---------------------------------------------------------- | ------------------------------------------------- |
-| SW1  | `HUE`      | Endless RGB hue scroll; 18° per detent (20 detents = 360°) | Cycle colour presets                              |
-| SW2  | `SAT`      | Saturation 0..255, step 8                                  | Toggle vivid colour / desaturated white           |
-| SW3  | `VALUE`    | HSV value 0..255, step 8                                   | Toggle full value / black                         |
-| SW4  | `BRIGHT`   | Master brightness 0..255, step 8 (applies to RGB and W)    | Toggle all lights on/off, restore last brightness |
+| Knob | Silkscreen | Turn                                                         | Push                                              |
+| ---- | ---------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| SW1  | `HUE`      | Endless OKLCH hue scroll; 18° per detent (20 detents = 360°) | Cycle colour presets                              |
+| SW2  | `SAT`      | Chroma 0..255, step 8                                        | Toggle vivid colour / desaturated white           |
+| SW3  | `VALUE`    | OKLCH lightness 0..255, step 8                               | Toggle full value / black                         |
+| SW4  | `BRIGHT`   | Master brightness 0..255, step 8 (applies to RGB and W)      | Toggle all lights on/off, restore last brightness |
 
 All four knobs have push switches, RC filtering and 10 kΩ pull-ups on the
 board. The encoder quadrature signals are decoded in hardware with the
 ESP32-S3 PCNT peripheral; button presses are debounced in firmware.
 
-The firmware converts HSV to sRGB with the
-[`palette`](https://crates.io/crates/palette) crate and renders it into an RGBW
-pipeline that automatically moves the achromatic part of the colour to the
-dedicated warm-white emitter (so zero saturation lights only W, while vivid
-colours use only RGB). A separate perceptual (gamma ≈ 2.0) brightness knob and
-an integer current limiter keep the estimated draw inside the 8 A firmware
-budget (the supplied transformer is rated 10 A). RGB + W are sent in the strip's
-`GRBW` byte order.
+The firmware converts hue, saturation and value to sRGB through the OKLCH
+colour space with the [`palette`](https://crates.io/crates/palette) crate and
+renders it into an RGBW pipeline that automatically moves the achromatic part
+of the colour to the dedicated warm-white emitter (so zero saturation lights
+only W, while vivid colours use only RGB). Saturation blends from white to the
+most chromatic in-gamut colour for the hue, and value scales OKLCH lightness and
+chroma. A separate perceptual (gamma ≈ 2.0) brightness knob and an integer
+current limiter keep the estimated draw inside the 8 A firmware budget (the
+supplied transformer is rated 10 A). RGB + W are sent in the strip's `GRBW`
+byte order.
 
 ## Quick start (firmware)
 
@@ -72,7 +74,7 @@ opening the project for the settings to take effect.
 - Library modules: `src/lib.rs`
 - Hardware pin map and current budget: `src/board.rs` (with `EncoderPins` in
   `src/encoder_pins.rs`)
-- Knob steps, defaults, palette-based HSV → sRGB conversion, RGBW white
+- Knob steps, defaults, palette-based OKLCH → sRGB conversion, RGBW white
   extraction, gamma and current limiting: `src/control.rs`,
   `src/control/rgbw.rs`, `src/control/limits.rs`,
   `src/control/lighting_state.rs`

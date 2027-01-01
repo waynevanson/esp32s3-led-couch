@@ -1,10 +1,11 @@
-//! Knob-driven lighting state and the HSV / brightness pipeline.
+//! Knob-driven lighting state and the OKLCH / brightness pipeline.
 //!
-//! Hue, saturation and value form the HSV colour; the achromatic component is
-//! automatically moved to the dedicated warm-white emitter, and the separate
+//! Hue selects the OKLCH hue, saturation blends from white to the sRGB gamut
+//! cusp, and value scales OKLCH lightness and chroma. The achromatic component
+//! is automatically moved to the dedicated warm-white emitter, and the separate
 //! brightness knob scales both RGB and white with a perceptual curve.
 //!
-//! HSV to sRGB conversion uses the `palette` crate; the brightness and
+//! OKLCH to sRGB conversion uses the `palette` crate; the brightness and
 //! current-limit maths is integer-only so the exact same code runs on the
 //! ESP32-S3 and under host unit tests.
 
@@ -16,12 +17,15 @@ pub use lighting_state::LightingState;
 pub use limits::Limits;
 pub use rgbw::Rgbw;
 
-use palette::{FromColor, Hsv, Srgb};
+use palette::{
+    FromColor, GetHue, LinSrgb, Oklab, OklabHue, Oklch, Srgb, angle::UnsignedAngle,
+    convert::FromColorUnclamped,
+};
 
 /// Number of discrete hue positions (degrees).
 pub const HUE_RANGE: u16 = 360;
 /// Hue change per encoder detent. An EC11 has 20 detents per revolution, so
-/// one full turn is one full trip around the RGB color wheel.
+/// one full turn is one full trip around the OKLCH hue wheel.
 pub const HUE_STEP_DEGREES: i32 = 18;
 /// Saturation / value / brightness changes per encoder detent.
 pub const SATURATION_STEP: i32 = 8;
@@ -34,8 +38,9 @@ pub const DEFAULT_SATURATION: u8 = 255;
 pub const DEFAULT_VALUE: u8 = 255;
 pub const DEFAULT_BRIGHTNESS: u8 = 64;
 
-/// Hue values cycled by pressing the hue knob.
-pub const HUE_PRESETS: [u16; 7] = [0, 30, 60, 120, 180, 240, 280];
+/// Hue values cycled by pressing the hue knob, in OKLCH degrees
+/// (red, orange, yellow, green, cyan, blue, violet).
+pub const HUE_PRESETS: [u16; 7] = [29, 60, 110, 142, 195, 264, 300];
 
 /// Power/current constraints for the carrier board and both SK6812 strips.
 pub const LIMITS: Limits = Limits {
@@ -54,10 +59,129 @@ fn step_u8(value: u8, detents: i32, step: i32) -> u8 {
     next.clamp(0, 255) as u8
 }
 
-/// Convert HSV (full value, V = 255) to sRGB using `palette`.
-pub fn hsv_to_rgb(hue: u16, saturation: u8) -> Srgb<u8> {
-    let hsv = Hsv::new_srgb((hue % HUE_RANGE) as f32, saturation as f32 / 255.0, 1.0);
-    let rgb: Srgb<f32> = Srgb::from_color(hsv);
+/// Linear-RGB corners of the six sRGB gamut edges that hold the most
+/// chromatic colour for each OKLCH hue, in increasing hue order.
+const GAMUT_EDGE_CORNERS: [(f32, f32, f32); 6] = [
+    (1.0, 0.0, 0.0), // red
+    (1.0, 1.0, 0.0), // yellow
+    (0.0, 1.0, 0.0), // green
+    (0.0, 1.0, 1.0), // cyan
+    (0.0, 0.0, 1.0), // blue
+    (1.0, 0.0, 1.0), // magenta
+];
+
+fn linear_to_oklab(red: f32, green: f32, blue: f32) -> Oklab<f32> {
+    Oklab::from_color_unclamped(LinSrgb::new(red, green, blue))
+}
+
+fn corner_hue(corner: (f32, f32, f32)) -> f32 {
+    linear_to_oklab(corner.0, corner.1, corner.2)
+        .get_hue()
+        .into_positive_degrees()
+}
+
+/// Most chromatic in-gamut OKLCH point `(lightness, chroma)` for `hue`.
+///
+/// The sRGB gamut slice at a fixed OKLCH hue has its cusp on the linear-RGB
+/// cube edge between the two neighbouring primary/secondary colours. Binary
+/// search that edge for the requested hue.
+fn gamut_cusp(hue: f32) -> (f32, f32) {
+    let hues = GAMUT_EDGE_CORNERS.map(corner_hue);
+    let hue = hue.normalize_unsigned_angle();
+
+    let edge = (0..GAMUT_EDGE_CORNERS.len())
+        .find(|&i| {
+            let start = hues[i];
+            let span = (hues[(i + 1) % hues.len()] - start).normalize_unsigned_angle();
+            (hue - start).normalize_unsigned_angle() <= span
+        })
+        .unwrap_or(GAMUT_EDGE_CORNERS.len() - 1);
+
+    let (target_a, target_b) = OklabHue::from_degrees(hue).into_cartesian();
+    let from = GAMUT_EDGE_CORNERS[edge];
+    let to = GAMUT_EDGE_CORNERS[(edge + 1) % GAMUT_EDGE_CORNERS.len()];
+
+    let mut lo = 0.0f32;
+    let mut hi = 1.0f32;
+    for _ in 0..12 {
+        let mid = 0.5 * (lo + hi);
+        let lab = linear_to_oklab(
+            from.0 + (to.0 - from.0) * mid,
+            from.1 + (to.1 - from.1) * mid,
+            from.2 + (to.2 - from.2) * mid,
+        );
+        // Hue increases along each edge; a negative cross product means the
+        // candidate is behind the requested hue.
+        if target_a * lab.b - target_b * lab.a < 0.0 {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+
+    let t = 0.5 * (lo + hi);
+    let lab = linear_to_oklab(
+        from.0 + (to.0 - from.0) * t,
+        from.1 + (to.1 - from.1) * t,
+        from.2 + (to.2 - from.2) * t,
+    );
+    let cusp = Oklch::from_color_unclamped(lab);
+    (cusp.l, cusp.chroma)
+}
+
+/// Largest chroma up to `upper` that stays inside the sRGB gamut at
+/// `(lightness, hue)`.
+fn max_gamut_chroma(lightness: f32, hue: f32, upper: f32) -> f32 {
+    const EPSILON: f32 = 1e-5;
+    let (a, b) = OklabHue::from_degrees(hue).into_cartesian();
+    let in_gamut = |chroma: f32| {
+        let lin: LinSrgb<f32> =
+            LinSrgb::from_color_unclamped(Oklab::new(lightness, a * chroma, b * chroma));
+        let in_range = |channel: f32| (-EPSILON..=1.0 + EPSILON).contains(&channel);
+        in_range(lin.red) && in_range(lin.green) && in_range(lin.blue)
+    };
+
+    if in_gamut(upper) {
+        return upper;
+    }
+
+    let mut lo = 0.0f32;
+    let mut hi = upper;
+    for _ in 0..12 {
+        let mid = 0.5 * (lo + hi);
+        if in_gamut(mid) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    lo
+}
+
+/// Convert the hue, saturation and value knobs to an OKLCH colour.
+///
+/// Saturation blends from white (`0`) to the most chromatic in-gamut colour
+/// for the hue (`255`), following the sRGB gamut boundary where the straight
+/// white-cusp line would leave it. Value scales OKLCH lightness and chroma,
+/// with `0` giving black.
+pub fn oklch_color(hue: u16, saturation: u8, value: u8) -> Oklch<f32> {
+    let hue = (hue % HUE_RANGE) as f32;
+    let (cusp_l, cusp_c) = gamut_cusp(hue);
+    let s = saturation as f32 / 255.0;
+    let v = value as f32 / 255.0;
+    let lightness = 1.0 + s * (cusp_l - 1.0);
+    let chroma = cusp_c * s;
+    let chroma = if chroma > 0.0 {
+        max_gamut_chroma(lightness, hue, chroma)
+    } else {
+        0.0
+    };
+    Oklch::new(lightness * v, chroma * v, hue)
+}
+
+/// Convert the hue, saturation and value knobs to sRGB through OKLCH.
+pub fn oklch_to_rgb(hue: u16, saturation: u8, value: u8) -> Srgb<u8> {
+    let rgb: Srgb<f32> = Srgb::from_color(oklch_color(hue, saturation, value));
     rgb.into_format()
 }
 
@@ -172,35 +296,87 @@ mod tests {
     }
 
     #[test]
-    fn hsv_primaries() {
-        assert_eq!(hsv_to_rgb(0, 255), Srgb::new(255, 0, 0));
-        assert_eq!(hsv_to_rgb(60, 255), Srgb::new(255, 255, 0));
-        assert_eq!(hsv_to_rgb(120, 255), Srgb::new(0, 255, 0));
-        assert_eq!(hsv_to_rgb(180, 255), Srgb::new(0, 255, 255));
-        assert_eq!(hsv_to_rgb(240, 255), Srgb::new(0, 0, 255));
-        assert_eq!(hsv_to_rgb(300, 255), Srgb::new(255, 0, 255));
-        assert_eq!(hsv_to_rgb(359, 255), Srgb::new(255, 0, 4));
+    fn oklch_full_colour_keeps_the_requested_hue() {
+        for hue in 0..HUE_RANGE {
+            let cusp = oklch_color(hue, 255, 255);
+            let raw: Srgb<f32> = Srgb::from_color_unclamped(cusp);
+            let lab: Oklab<f32> = Oklab::from_color_unclamped(raw);
+            let lch = Oklch::from_color_unclamped(lab);
+            let error = (lch.hue.into_positive_degrees() - hue as f32).abs();
+            let error = error.min(360.0 - error);
+            assert!(
+                error < 0.1,
+                "hue {hue} became {:.2}",
+                lch.hue.into_positive_degrees()
+            );
+        }
     }
 
     #[test]
-    fn zero_saturation_is_rgb_white() {
-        assert_eq!(hsv_to_rgb(123, 0), Srgb::new(255, 255, 255));
+    fn oklch_knobs_stay_in_srgb_gamut() {
+        for hue in 0..HUE_RANGE {
+            for saturation in [0u8, 32, 64, 128, 192, 255] {
+                for value in [32u8, 128, 255] {
+                    let raw: Srgb<f32> =
+                        Srgb::from_color_unclamped(oklch_color(hue, saturation, value));
+                    let min = raw.red.min(raw.green).min(raw.blue);
+                    let max = raw.red.max(raw.green).max(raw.blue);
+                    assert!(
+                        min >= -1e-3 && max <= 1.0 + 1e-3,
+                        "hue {hue}, saturation {saturation}, value {value} left the sRGB gamut"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn full_saturation_hits_the_srgb_gamut_cusp() {
+        for hue in 0..HUE_RANGE {
+            let rgb = oklch_to_rgb(hue, 255, 255);
+            let max = rgb.red.max(rgb.green).max(rgb.blue);
+            let min = rgb.red.min(rgb.green).min(rgb.blue);
+            assert_eq!(max, 255, "hue {hue} should reach the gamut boundary");
+            assert!(min <= 8, "hue {hue} should stay chromatic: {rgb:?}");
+        }
+    }
+
+    #[test]
+    fn zero_saturation_is_white() {
+        for hue in [0, 29, 123, 264, 359] {
+            assert_eq!(oklch_to_rgb(hue, 0, 255), Srgb::new(255, 255, 255));
+        }
+    }
+
+    #[test]
+    fn zero_value_is_black() {
+        assert_eq!(oklch_to_rgb(123, 255, 0), Srgb::new(0, 0, 0));
     }
 
     #[test]
     fn half_saturation_is_pastel() {
-        assert_eq!(hsv_to_rgb(0, 128), Srgb::new(255, 127, 127));
+        let full = oklch_to_rgb(264, 255, 255); // blue
+        let pastel = oklch_to_rgb(264, 128, 255);
+        assert!(pastel.red >= full.red);
+        assert!(pastel.green >= full.green);
+        assert!(pastel.blue >= full.blue);
+        let min = pastel.red.min(pastel.green).min(pastel.blue);
+        assert!(min > 0, "pastel should have a white component");
+        assert!(min < 255, "pastel should still have chroma");
     }
 
     #[test]
     fn render_uses_only_color_when_saturated() {
         let mut s = state();
-        s.hue = 120;
+        s.hue = 142; // OKLCH green
         s.saturation = 255;
         s.value = 255;
         s.brightness = 255;
         let out = s.render_with_limits(NO_LIMIT);
-        assert_eq!(out, Rgbw::new(0, 255, 0, 0));
+        assert_eq!(out.w, 0);
+        assert_eq!(out.b, 0);
+        assert_eq!(out.g, 255);
+        assert!(out.r < 64);
     }
 
     #[test]
@@ -216,26 +392,30 @@ mod tests {
     #[test]
     fn render_extracts_white_for_pastel_colors() {
         let mut s = state();
-        s.hue = 240; // blue
+        s.hue = 264; // OKLCH blue
         s.saturation = 128;
         s.value = 255;
         s.brightness = 255;
         let out = s.render_with_limits(NO_LIMIT);
-        assert_eq!(out, Rgbw::new(0, 0, 128, 127));
+        assert!(out.w > 0);
+        assert!(out.b > out.r);
+        assert!(out.b > out.g);
+        assert_eq!(out.r.min(out.g).min(out.b), 0);
     }
 
     #[test]
     fn value_scales_color_and_white() {
         let mut s = state();
-        s.hue = 120;
+        s.hue = 142; // OKLCH green
         s.saturation = 255;
         s.value = 255;
         s.brightness = 255;
         let full = s.render_with_limits(NO_LIMIT);
         s.value = 128;
         let dim = s.render_with_limits(NO_LIMIT);
-        assert_eq!(full, Rgbw::new(0, 255, 0, 0));
-        assert_eq!(dim, Rgbw::new(0, 128, 0, 0));
+        assert_eq!(full.g, 255);
+        assert!(dim.g > 0);
+        assert!(dim.g < full.g);
 
         s.saturation = 0;
         s.value = 255;
@@ -243,7 +423,8 @@ mod tests {
         s.value = 128;
         let dim = s.render_with_limits(NO_LIMIT);
         assert_eq!(full, Rgbw::new(0, 0, 0, 255));
-        assert_eq!(dim, Rgbw::new(0, 0, 0, 128));
+        assert!(dim.w > 0);
+        assert!(dim.w < full.w);
     }
 
     #[test]
@@ -260,7 +441,7 @@ mod tests {
     #[test]
     fn brightness_applies_to_color_and_white() {
         let mut s = state();
-        s.hue = 120;
+        s.hue = 142;
         s.saturation = 255;
         s.value = 255;
         s.brightness = 255;
@@ -334,7 +515,7 @@ mod tests {
     #[test]
     fn current_limit_preserves_channel_ratios() {
         let mut s = state();
-        s.hue = 0; // red
+        s.hue = 60; // OKLCH orange
         s.saturation = 255;
         s.value = 255;
         s.brightness = 255;
@@ -342,11 +523,17 @@ mod tests {
             led_count: LIMITS.led_count,
             max_current_ma: 1_000,
         };
+        let unlimited = s.render_with_limits(NO_LIMIT);
         let out = s.render_with_limits(limits);
+        assert!(unlimited.r > 0);
+        assert!(unlimited.g > 0);
         assert!(out.r > 0);
-        assert_eq!(out.g, 0);
+        assert!(out.g > 0);
         assert_eq!(out.b, 0);
         assert_eq!(out.w, 0);
+        let red_ratio = out.r as f32 / unlimited.r as f32;
+        let green_ratio = out.g as f32 / unlimited.g as f32;
+        assert!((red_ratio - green_ratio).abs() < 0.02);
         assert!(estimated_current_ma(out, limits.led_count) <= limits.max_current_ma);
     }
 

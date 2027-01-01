@@ -1,19 +1,20 @@
-//! Knob-driven lighting state and HSV rendering.
+//! Knob-driven lighting state and OKLCH rendering.
 
 use super::{
     BRIGHTNESS_STEP, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE,
     HUE_PRESETS, HUE_RANGE, HUE_STEP_DEGREES, LIMITS, Limits, Rgbw, SATURATION_STEP, VALUE_STEP,
-    hsv_to_rgb, limit_current, perceptual_brightness, step_u8,
+    limit_current, oklch_to_rgb, perceptual_brightness, step_u8,
 };
 
 /// Everything the knobs control.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LightingState {
-    /// 0..=359 degrees around the RGB wheel. Wraps infinitely.
+    /// 0..=359 degrees around the OKLCH hue wheel. Wraps infinitely.
     pub hue: u16,
-    /// 0 = desaturated (warm white via the W emitter), 255 = vivid color.
+    /// OKLCH chroma. 0 = desaturated (warm white via the W emitter),
+    /// 255 = most chromatic in-gamut colour for the hue.
     pub saturation: u8,
-    /// HSV value / colour intensity. 0 is black, 255 is full colour output.
+    /// OKLCH lightness scale. 0 is black, 255 is full colour output.
     pub value: u8,
     /// Master brightness for both RGB and white. 0 is "off".
     pub brightness: u8,
@@ -45,7 +46,7 @@ impl LightingState {
         self.saturation = step_u8(self.saturation, detents, SATURATION_STEP);
     }
 
-    /// HSV value knob: scales the colour before the master brightness.
+    /// OKLCH lightness knob: scales the colour before the master brightness.
     pub fn adjust_value(&mut self, detents: i32) {
         self.value = step_u8(self.value, detents, VALUE_STEP);
     }
@@ -96,23 +97,22 @@ impl LightingState {
             return Rgbw::OFF;
         }
 
-        let rgb = hsv_to_rgb(self.hue, self.saturation);
+        let rgb = oklch_to_rgb(self.hue, self.saturation, self.value);
         let level = perceptual_brightness(self.brightness);
 
-        // Move the achromatic part of the HSV colour to the dedicated warm-white
-        // emitter and leave only chroma in the RGB channels. At full
-        // saturation the white part is zero; at zero saturation the RGB
+        // Move the achromatic part of the OKLCH colour to the dedicated
+        // warm-white emitter and leave only chroma in the RGB channels. At
+        // full saturation the white part is zero; at zero saturation the RGB
         // channels are zero and only W is driven.
-        let white_full = (255 - self.saturation) as u32;
-        let gain = self.value as u32 * level;
-        let scale = |channel: u32| -> u8 { ((channel * gain + 127) / (255 * 255)) as u8 };
+        let white = rgb.red.min(rgb.green).min(rgb.blue) as u32;
+        let scale = |channel: u32| -> u8 { ((channel * level + 127) / 255) as u8 };
 
         limit_current(
             Rgbw {
-                r: scale(rgb.red as u32 - white_full),
-                g: scale(rgb.green as u32 - white_full),
-                b: scale(rgb.blue as u32 - white_full),
-                w: scale(white_full),
+                r: scale(rgb.red as u32 - white),
+                g: scale(rgb.green as u32 - white),
+                b: scale(rgb.blue as u32 - white),
+                w: scale(white),
             },
             limits,
         )
