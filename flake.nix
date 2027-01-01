@@ -38,9 +38,9 @@
           ];
           shellHook = ''
             echo "ESP32-S3 LED couch dev shell"
-            echo "  host logic tests: cargo test --lib --target x86_64-unknown-linux-gnu"
-            echo "  firmware build:   cargo build --release"
-            echo "  flash + monitor:  cargo run --release"
+            echo "  host logic tests: cargo test"
+            echo "  firmware build:   cargo firmware"
+            echo "  flash + monitor:  cargo flash"
             echo "  hardware pins:    python3 hardware/scripts/check_pins.py"
             echo "  schematic:        python3 hardware/scripts/gen_sch.py"
             echo "  netlist:          python3 hardware/scripts/check_netlist.py"

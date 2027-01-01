@@ -3,8 +3,11 @@ runner = "espflash flash --monitor --chip esp32s3"
 linker = "rust-lld"
 rustflags = ["-C", "linker-flavor=ld.lld"]
 
-[build]
-target = "xtensa-esp32s3-none-elf"
-
 [unstable]
 build-std = ["alloc", "core"]
+
+# Cargo targets the host by default so `cargo test` runs on the current
+# architecture. Use these aliases (or pass --target) for the firmware.
+[alias]
+firmware = "build --release --target xtensa-esp32s3-none-elf"
+flash = "run --release --target xtensa-esp32s3-none-elf"

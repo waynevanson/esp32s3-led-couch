@@ -36,14 +36,14 @@ Espressif crates are on their latest releases).
 ```sh
 nix develop
 
-# Pure logic tests (no hardware needed)
-cargo test --lib --target x86_64-unknown-linux-gnu
+# Pure logic tests (no hardware needed; runs on the host architecture)
+cargo test
 
-# Firmware build
-cargo build --release
+# Firmware build (alias for cargo build --release --target xtensa-esp32s3-none-elf)
+cargo firmware
 
 # Flash over the ESP32-S3 native USB port and open the console
-cargo run --release
+cargo flash
 ```
 
 The ESP32-S3-Zero has no USB-to-UART chip. If flashing does not start
