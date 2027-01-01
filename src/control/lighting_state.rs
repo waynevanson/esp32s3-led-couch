@@ -2,7 +2,7 @@
 
 use super::{
     BRIGHTNESS_STEP, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE,
-    HUE_PRESETS, HUE_RANGE, HUE_STEP_DEGREES, Limits, Rgbw, SATURATION_STEP, VALUE_STEP,
+    HUE_PRESETS, HUE_RANGE, HUE_STEP_DEGREES, LIMITS, Limits, Rgbw, SATURATION_STEP, VALUE_STEP,
     hsv_to_rgb, limit_current, perceptual_brightness, step_u8,
 };
 
@@ -84,8 +84,14 @@ impl LightingState {
         }
     }
 
-    /// Render the final RGBW channel values for the current state.
-    pub fn render(&self, limits: Limits) -> Rgbw {
+    /// Render the final RGBW channel values for the current state using the
+    /// board's power budget.
+    pub fn render(&self) -> Rgbw {
+        self.render_with_limits(LIMITS)
+    }
+
+    /// Render with explicit power/current constraints.
+    pub(crate) fn render_with_limits(&self, limits: Limits) -> Rgbw {
         if self.brightness == 0 || self.value == 0 {
             return Rgbw::OFF;
         }

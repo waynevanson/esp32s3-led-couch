@@ -34,6 +34,12 @@ pub const DEFAULT_BRIGHTNESS: u8 = 64;
 /// Hue values cycled by pressing the hue knob.
 pub const HUE_PRESETS: [u16; 7] = [0, 30, 60, 120, 180, 240, 280];
 
+/// Power/current constraints for the carrier board and both SK6812 strips.
+pub const LIMITS: Limits = Limits {
+    led_count: crate::board::TOTAL_LEDS,
+    max_current_ma: crate::board::FIRMWARE_CURRENT_BUDGET_MA,
+};
+
 /// Estimated current per LED channel at full output, in milliamps.
 /// These are conservative ballpark numbers for SK6812 RGBW pixels so the
 /// firmware stays inside the power supply's rating. Measure your strip and
@@ -205,7 +211,7 @@ mod tests {
         s.saturation = 255;
         s.value = 255;
         s.brightness = 255;
-        let out = s.render(NO_LIMIT);
+        let out = s.render_with_limits(NO_LIMIT);
         assert_eq!(out, Rgbw::new(0, 255, 0, 0));
     }
 
@@ -215,7 +221,7 @@ mod tests {
         s.saturation = 0;
         s.value = 255;
         s.brightness = 255;
-        let out = s.render(NO_LIMIT);
+        let out = s.render_with_limits(NO_LIMIT);
         assert_eq!(out, Rgbw::new(0, 0, 0, 255));
     }
 
@@ -226,7 +232,7 @@ mod tests {
         s.saturation = 128;
         s.value = 255;
         s.brightness = 255;
-        let out = s.render(NO_LIMIT);
+        let out = s.render_with_limits(NO_LIMIT);
         assert_eq!(out, Rgbw::new(0, 0, 128, 127));
     }
 
@@ -237,17 +243,17 @@ mod tests {
         s.saturation = 255;
         s.value = 255;
         s.brightness = 255;
-        let full = s.render(NO_LIMIT);
+        let full = s.render_with_limits(NO_LIMIT);
         s.value = 128;
-        let dim = s.render(NO_LIMIT);
+        let dim = s.render_with_limits(NO_LIMIT);
         assert_eq!(full, Rgbw::new(0, 255, 0, 0));
         assert_eq!(dim, Rgbw::new(0, 128, 0, 0));
 
         s.saturation = 0;
         s.value = 255;
-        let full = s.render(NO_LIMIT);
+        let full = s.render_with_limits(NO_LIMIT);
         s.value = 128;
-        let dim = s.render(NO_LIMIT);
+        let dim = s.render_with_limits(NO_LIMIT);
         assert_eq!(full, Rgbw::new(0, 0, 0, 255));
         assert_eq!(dim, Rgbw::new(0, 0, 0, 128));
     }
@@ -256,11 +262,11 @@ mod tests {
     fn brightness_zero_is_off() {
         let mut s = state();
         s.brightness = 0;
-        assert_eq!(s.render(NO_LIMIT), Rgbw::OFF);
+        assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::OFF);
 
         s.brightness = 255;
         s.value = 0;
-        assert_eq!(s.render(NO_LIMIT), Rgbw::OFF);
+        assert_eq!(s.render_with_limits(NO_LIMIT), Rgbw::OFF);
     }
 
     #[test]
@@ -270,17 +276,17 @@ mod tests {
         s.saturation = 255;
         s.value = 255;
         s.brightness = 255;
-        let full_color = s.render(NO_LIMIT);
+        let full_color = s.render_with_limits(NO_LIMIT);
         s.brightness = 64;
-        let dim_color = s.render(NO_LIMIT);
+        let dim_color = s.render_with_limits(NO_LIMIT);
         assert!(dim_color.g < full_color.g);
         assert!(dim_color.g > 0);
 
         s.saturation = 0;
         s.brightness = 255;
-        let full_white = s.render(NO_LIMIT);
+        let full_white = s.render_with_limits(NO_LIMIT);
         s.brightness = 64;
-        let dim_white = s.render(NO_LIMIT);
+        let dim_white = s.render_with_limits(NO_LIMIT);
         assert!(dim_white.w < full_white.w);
         assert!(dim_white.w > 0);
     }
@@ -329,10 +335,10 @@ mod tests {
             led_count: 600,
             max_current_ma: 8_000,
         };
-        let unlimited = s.render(NO_LIMIT);
+        let unlimited = s.render_with_limits(NO_LIMIT);
         assert!(estimated_current_ma(unlimited, 600) > 8_000);
 
-        let limited = s.render(limits);
+        let limited = s.render_with_limits(limits);
         assert!(estimated_current_ma(limited, 600) <= 8_000);
         assert!(limited.w > 0);
         assert_eq!(limited.r, 0);
@@ -351,7 +357,7 @@ mod tests {
             led_count: 600,
             max_current_ma: 1_000,
         };
-        let out = s.render(limits);
+        let out = s.render_with_limits(limits);
         assert!(out.r > 0);
         assert_eq!(out.g, 0);
         assert_eq!(out.b, 0);
@@ -366,6 +372,17 @@ mod tests {
             led_count: 600,
             max_current_ma: 0,
         };
-        assert_eq!(s.render(limits), Rgbw::OFF);
+        assert_eq!(s.render_with_limits(limits), Rgbw::OFF);
+    }
+
+    #[test]
+    fn render_uses_board_limits() {
+        let mut s = state();
+        s.saturation = 0;
+        s.value = 255;
+        s.brightness = 255;
+        let out = s.render();
+        assert!(estimated_current_ma(out, crate::board::TOTAL_LEDS) <= LIMITS.max_current_ma);
+        assert!(out.w > 0);
     }
 }

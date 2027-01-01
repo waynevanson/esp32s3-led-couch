@@ -25,7 +25,7 @@ use esp_hal::{
 use esp_println::println;
 use esp32_s3_led_couch::{
     board,
-    control::{LightingState, Limits, Rgbw},
+    control::{LightingState, Rgbw},
     sk6812::{self, TimingTicks},
 };
 use pulse_codes::PulseCodes;
@@ -116,10 +116,6 @@ fn main() -> ! {
     let mut value_button = DebouncedButton::new(peripherals.GPIO4); // VALUE_SW
     let mut brightness_button = DebouncedButton::new(peripherals.GPIO1); // BRIGHT_SW
 
-    let limits = Limits {
-        led_count: board::TOTAL_LEDS,
-        max_current_ma: board::FIRMWARE_CURRENT_BUDGET_MA,
-    };
     let mut state = LightingState::new();
 
     let delay = Delay::new();
@@ -167,7 +163,7 @@ fn main() -> ! {
         }
 
         if changed {
-            let pixel = state.render(limits);
+            let pixel = state.render();
             send_frame(&mut tx, &mut pulses, pixel, zero, one, reset);
             changed = false;
         }
