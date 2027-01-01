@@ -51,7 +51,7 @@ SHOW_REF = {"U1", "U2", "F1", "C1", "D1"}
 ENCODER_CAPS = {
     "HUE": ("C7", "C8", "C9"),
     "SAT": ("C10", "C11", "C12"),
-    "WHITE": ("C13", "C14", "C15"),
+    "VALUE": ("C13", "C14", "C15"),
     "BRIGHT": ("C16", "C17", "C18"),
 }
 
@@ -213,7 +213,7 @@ def build_board():
     for shaft_x, label in (
         (13.25, "HUE"),
         (32.25, "SAT"),
-        (51.25, "WHITE MIX"),
+        (51.25, "VALUE"),
         (70.25, "BRIGHT"),
     ):
         add_text(board, label, shaft_x, 1.35, size=1.0)
@@ -286,7 +286,7 @@ def route_fixed_power(board, nets, pads):
     # capacitor row, tied to a via at each capacitor and to U2 pin 7 (GND).
     bus_y = 25.5
     cap_gnd_x = []
-    for enc in ("HUE", "SAT", "WHITE", "BRIGHT"):
+    for enc in ("HUE", "SAT", "VALUE", "BRIGHT"):
         for c_ref in ENCODER_CAPS[enc]:
             px, py = pad_xy(c_ref, "1")
             cap_gnd_x.append(px)

@@ -79,9 +79,9 @@ the top of the module).
 |   4 | IO1        |    1 | BRIGHT_SW    | Brightness knob push switch                      |
 |   5 | IO2        |    2 | BRIGHT_B     | Brightness knob B                                |
 |   6 | IO3        |    3 | BRIGHT_A     | Brightness knob A                                |
-|   7 | IO4        |    4 | WHITE_SW     | White-mix knob push switch                       |
-|   8 | IO5        |    5 | WHITE_B      | White-mix knob B                                 |
-|   9 | IO6        |    6 | WHITE_A      | White-mix knob A                                 |
+|   7 | IO4        |    4 | VALUE_SW     | Value knob push switch                           |
+|   8 | IO5        |    5 | VALUE_B      | Value knob B                                     |
+|   9 | IO6        |    6 | VALUE_A      | Value knob A                                     |
 |  10 | IO43       |   43 | —            | Unconnected (UART0 TX — keep UART0 disabled)     |
 |  11 | IO44       |   44 | HUE_A        | Hue knob A (also UART0 RX — keep UART0 disabled) |
 |  12 | IO13       |   13 | LED_DATA_3V3 | SK6812 data into U2 pin 2/5 (RMT)                |
@@ -107,12 +107,12 @@ capacitor for A/B and a 100 nF capacitor for the push switch. The ESP32-S3
 PCNT peripheral decodes quadrature in hardware (with a 10 µs glitch filter);
 the firmware also debounces push buttons over 20 ms.
 
-| Encoder         | Net prefix |      A |      B |     SW | Firmware behaviour                                      |
-| --------------- | ---------- | -----: | -----: | -----: | ------------------------------------------------------- |
-| SW1 `HUE`       | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless hue scroll, 18°/detent; push cycles presets     |
-| SW2 `SAT`       | SAT        |  GPIO9 |  GPIO8 |  GPIO7 | Saturation 0..255, step 8; push toggles vivid/RGB white |
-| SW3 `WHITE MIX` | WHITE      |  GPIO6 |  GPIO5 |  GPIO4 | RGB↔warm-white mix 0..255, step 8; push toggles 0/255   |
-| SW4 `BRIGHT`    | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8; push toggles on/off          |
+| Encoder      | Net prefix |      A |      B |     SW | Firmware behaviour                                  |
+| ------------ | ---------- | -----: | -----: | -----: | --------------------------------------------------- |
+| SW1 `HUE`    | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless hue scroll, 18°/detent; push cycles presets |
+| SW2 `SAT`    | SAT        |  GPIO9 |  GPIO8 |  GPIO7 | Saturation 0..255, step 8; push toggles vivid/white |
+| SW3 `VALUE`  | VALUE      |  GPIO6 |  GPIO5 |  GPIO4 | HSV value 0..255, step 8; push toggles 0/255        |
+| SW4 `BRIGHT` | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8; push toggles on/off      |
 
 > If a knob moves in the opposite direction from what feels natural, swap the
 > A/B decoding in `setup_encoder()` in `src/main.rs` (or swap A/B in

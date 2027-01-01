@@ -9,21 +9,24 @@ four-knob control deck that drives two 5 m / 300-LED SK6812 RGBW strips from a
 
 ## What works in step 1
 
-| Knob | Silkscreen  | Turn                                                                | Push                                              |
-| ---- | ----------- | ------------------------------------------------------------------- | ------------------------------------------------- |
-| SW1  | `HUE`       | Endless RGB hue scroll; 18° per detent (20 detents = 360°)          | Cycle colour presets                              |
-| SW2  | `SAT`       | Saturation 0..255, step 8                                           | Toggle vivid colour / RGB white                   |
-| SW3  | `WHITE MIX` | Blend between the RGB emitters and the dedicated warm-white emitter | Toggle all-colour / all-warm-white                |
-| SW4  | `BRIGHT`    | Master brightness 0..255, step 8 (applies to RGB and W)             | Toggle all lights on/off, restore last brightness |
+| Knob | Silkscreen | Turn                                                       | Push                                              |
+| ---- | ---------- | ---------------------------------------------------------- | ------------------------------------------------- |
+| SW1  | `HUE`      | Endless RGB hue scroll; 18° per detent (20 detents = 360°) | Cycle colour presets                              |
+| SW2  | `SAT`      | Saturation 0..255, step 8                                  | Toggle vivid colour / desaturated white           |
+| SW3  | `VALUE`    | HSV value 0..255, step 8                                   | Toggle full value / black                         |
+| SW4  | `BRIGHT`   | Master brightness 0..255, step 8 (applies to RGB and W)    | Toggle all lights on/off, restore last brightness |
 
 All four knobs have push switches, RC filtering and 10 kΩ pull-ups on the
 board. The encoder quadrature signals are decoded in hardware with the
 ESP32-S3 PCNT peripheral; button presses are debounced in firmware.
 
-The firmware renders the state to an integer-only RGBW pipeline with a
-perceptual (gamma ≈ 2.0) brightness curve and a current limiter that keeps the
-estimated draw inside the 8 A firmware budget (the supplied transformer is
-rated 10 A). RGB + W are sent in the strip's `GRBW` byte order.
+The firmware renders hue, saturation and value to an integer-only RGBW
+pipeline, automatically moving the achromatic part of the colour to the
+dedicated warm-white emitter (so zero saturation lights only W, while vivid
+colours use only RGB). A separate perceptual (gamma ≈ 2.0) brightness knob and
+a current limiter keep the estimated draw inside the 8 A firmware budget (the
+supplied transformer is rated 10 A). RGB + W are sent in the strip's `GRBW`
+byte order.
 
 ## Quick start (firmware)
 
@@ -54,8 +57,8 @@ GPIO44 (which the carrier board uses for the hue encoder).
 
 - Library modules: `src/lib.rs`
 - Hardware pin map and current budget: `src/board.rs`
-- Knob steps, defaults, colour/white mixing, gamma and current limiting:
-  `src/control.rs`
+- Knob steps, defaults, HSV value, RGBW white extraction, gamma and current
+  limiting: `src/control.rs`
 - SK6812 timing and byte order: `src/sk6812.rs`
 - Firmware wiring, RMT output and encoder/button setup: `src/main.rs`
 - Hardware source of truth: `hardware/scripts/design.py`

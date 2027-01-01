@@ -54,10 +54,10 @@ EXPECTED = {
         NET_TO_GPIO["SAT_B"],
         NET_TO_GPIO["SAT_SW"],
     ),
-    "WHITE_ENCODER": (
-        NET_TO_GPIO["WHITE_A"],
-        NET_TO_GPIO["WHITE_B"],
-        NET_TO_GPIO["WHITE_SW"],
+    "VALUE_ENCODER": (
+        NET_TO_GPIO["VALUE_A"],
+        NET_TO_GPIO["VALUE_B"],
+        NET_TO_GPIO["VALUE_SW"],
     ),
     "BRIGHTNESS_ENCODER": (
         NET_TO_GPIO["BRIGHT_A"],
@@ -72,7 +72,7 @@ text = BOARD_RS.read_text(encoding="utf-8")
 
 found: dict[str, object] = {}
 for match in re.finditer(
-    r"pub const (HUE|SATURATION|WHITE|BRIGHTNESS)_ENCODER: EncoderPins\s*=\s*"
+    r"pub const (HUE|SATURATION|VALUE|BRIGHTNESS)_ENCODER: EncoderPins\s*=\s*"
     r"EncoderPins\s*\{\s*a:\s*(\d+),\s*b:\s*(\d+),\s*sw:\s*(\d+),?\s*\};",
     text,
 ):

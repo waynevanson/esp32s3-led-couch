@@ -216,7 +216,7 @@ fn main() -> ! {
     pulses.resize(frame_len, PulseCode::end_marker());
 
     // --- Knobs ----------------------------------------------------------
-    // A/B/SW GPIOs mirror board::{HUE,SATURATION,WHITE,BRIGHTNESS}_ENCODER.
+    // A/B/SW GPIOs mirror board::{HUE,SATURATION,VALUE,BRIGHTNESS}_ENCODER.
     let mut hue_encoder = setup_encoder(
         Unit::new(peripherals.PCNT0_UNIT0),
         peripherals.GPIO44, // HUE_A
@@ -227,10 +227,10 @@ fn main() -> ! {
         peripherals.GPIO9, // SAT_A
         peripherals.GPIO8, // SAT_B
     );
-    let mut white_encoder = setup_encoder(
+    let mut value_encoder = setup_encoder(
         Unit::new(peripherals.PCNT0_UNIT2),
-        peripherals.GPIO6, // WHITE_A
-        peripherals.GPIO5, // WHITE_B
+        peripherals.GPIO6, // VALUE_A
+        peripherals.GPIO5, // VALUE_B
     );
     let mut brightness_encoder = setup_encoder(
         Unit::new(peripherals.PCNT0_UNIT3),
@@ -240,7 +240,7 @@ fn main() -> ! {
 
     let mut hue_button = DebouncedButton::new(peripherals.GPIO10); // HUE_SW
     let mut saturation_button = DebouncedButton::new(peripherals.GPIO7); // SAT_SW
-    let mut white_button = DebouncedButton::new(peripherals.GPIO4); // WHITE_SW
+    let mut value_button = DebouncedButton::new(peripherals.GPIO4); // VALUE_SW
     let mut brightness_button = DebouncedButton::new(peripherals.GPIO1); // BRIGHT_SW
 
     let limits = Limits {
@@ -266,9 +266,9 @@ fn main() -> ! {
             changed = true;
         }
 
-        let white_steps = white_encoder.take_detents();
-        if white_steps != 0 {
-            state.adjust_white_mix(white_steps);
+        let value_steps = value_encoder.take_detents();
+        if value_steps != 0 {
+            state.adjust_value(value_steps);
             changed = true;
         }
 
@@ -286,8 +286,8 @@ fn main() -> ! {
             state.press_saturation();
             changed = true;
         }
-        if white_button.pressed() {
-            state.press_white_mix();
+        if value_button.pressed() {
+            state.press_value();
             changed = true;
         }
         if brightness_button.pressed() {

@@ -1,4 +1,8 @@
-//! Knob-driven lighting state and the color / white-mix / brightness pipeline.
+//! Knob-driven lighting state and the HSV / brightness pipeline.
+//!
+//! Hue, saturation and value form the HSV colour; the achromatic component is
+//! automatically moved to the dedicated warm-white emitter, and the separate
+//! brightness knob scales both RGB and white with a perceptual curve.
 //!
 //! All maths is integer-only so the exact same code runs on the ESP32-S3 and
 //! under host unit tests.
@@ -8,15 +12,15 @@ pub const HUE_RANGE: u16 = 360;
 /// Hue change per encoder detent. An EC11 has 20 detents per revolution, so
 /// one full turn is one full trip around the RGB color wheel.
 pub const HUE_STEP_DEGREES: i32 = 18;
-/// Saturation / white-mix / brightness changes per encoder detent.
+/// Saturation / value / brightness changes per encoder detent.
 pub const SATURATION_STEP: i32 = 8;
-pub const WHITE_MIX_STEP: i32 = 8;
+pub const VALUE_STEP: i32 = 8;
 pub const BRIGHTNESS_STEP: i32 = 8;
 
 /// Defaults after reset.
 pub const DEFAULT_HUE: u16 = 30;
 pub const DEFAULT_SATURATION: u8 = 255;
-pub const DEFAULT_WHITE_MIX: u8 = 0;
+pub const DEFAULT_VALUE: u8 = 255;
 pub const DEFAULT_BRIGHTNESS: u8 = 64;
 
 /// Hue values cycled by pressing the hue knob.
@@ -46,7 +50,7 @@ impl Rgbw {
     };
 
     pub const fn new(r: u8, g: u8, b: u8, w: u8) -> Self {
-        Self {r, g, b, w}
+        Self { r, g, b, w }
     }
 
     /// Channels in RGBW order.
@@ -69,10 +73,10 @@ pub struct Limits {
 pub struct LightingState {
     /// 0..=359 degrees around the RGB wheel. Wraps infinitely.
     pub hue: u16,
-    /// 0 = desaturated (RGB white), 255 = vivid color.
+    /// 0 = desaturated (warm white via the W emitter), 255 = vivid color.
     pub saturation: u8,
-    /// 0 = all color emitters, 255 = all dedicated warm-white emitter.
-    pub white_mix: u8,
+    /// HSV value / colour intensity. 0 is black, 255 is full colour output.
+    pub value: u8,
     /// Master brightness for both RGB and white. 0 is "off".
     pub brightness: u8,
     last_brightness: u8,
@@ -84,7 +88,7 @@ impl LightingState {
         Self {
             hue: DEFAULT_HUE,
             saturation: DEFAULT_SATURATION,
-            white_mix: DEFAULT_WHITE_MIX,
+            value: DEFAULT_VALUE,
             brightness: DEFAULT_BRIGHTNESS,
             last_brightness: DEFAULT_BRIGHTNESS,
             preset_index: 0,
@@ -103,9 +107,9 @@ impl LightingState {
         self.saturation = step_u8(self.saturation, detents, SATURATION_STEP);
     }
 
-    /// Color <-> dedicated white mix knob.
-    pub fn adjust_white_mix(&mut self, detents: i32) {
-        self.white_mix = step_u8(self.white_mix, detents, WHITE_MIX_STEP);
+    /// HSV value knob: scales the colour before the master brightness.
+    pub fn adjust_value(&mut self, detents: i32) {
+        self.value = step_u8(self.value, detents, VALUE_STEP);
     }
 
     /// Master brightness knob. Turning it up from zero also turns the lights on.
@@ -122,14 +126,14 @@ impl LightingState {
         self.preset_index = (self.preset_index + 1) % HUE_PRESETS.len() as u8;
     }
 
-    /// Saturation push: toggle between vivid color and RGB white.
+    /// Saturation push: toggle between vivid color and desaturated white.
     pub fn press_saturation(&mut self) {
         self.saturation = if self.saturation == 0 { 255 } else { 0 };
     }
 
-    /// White-mix push: toggle between all color and all warm white.
-    pub fn press_white_mix(&mut self) {
-        self.white_mix = if self.white_mix == 0 { 255 } else { 0 };
+    /// Value push: toggle between full and zero colour value.
+    pub fn press_value(&mut self) {
+        self.value = if self.value == 0 { 255 } else { 0 };
     }
 
     /// Brightness push: toggle the whole fixture on/off.
@@ -144,27 +148,27 @@ impl LightingState {
 
     /// Render the final RGBW channel values for the current state.
     pub fn render(&self, limits: Limits) -> Rgbw {
-        if self.brightness == 0 {
+        if self.brightness == 0 || self.value == 0 {
             return Rgbw::OFF;
         }
 
         let (hr, hg, hb) = hsv_to_rgb(self.hue, self.saturation);
         let level = perceptual_brightness(self.brightness);
 
-        let color_weight = 255 - self.white_mix as u32;
-        let white_weight = self.white_mix as u32;
-
-        let r = (hr as u32 * color_weight * level + 127) / (255 * 255);
-        let g = (hg as u32 * color_weight * level + 127) / (255 * 255);
-        let b = (hb as u32 * color_weight * level + 127) / (255 * 255);
-        let w = (white_weight * level + 127) / 255;
+        // Move the achromatic part of the HSV colour to the dedicated warm-white
+        // emitter and leave only chroma in the RGB channels. At full
+        // saturation the white part is zero; at zero saturation the RGB
+        // channels are zero and only W is driven.
+        let white_full = (255 - self.saturation) as u32;
+        let gain = self.value as u32 * level;
+        let scale = |channel: u32| -> u8 { ((channel * gain + 127) / (255 * 255)) as u8 };
 
         limit_current(
             Rgbw {
-                r: r as u8,
-                g: g as u8,
-                b: b as u8,
-                w: w as u8,
+                r: scale(hr as u32 - white_full),
+                g: scale(hg as u32 - white_full),
+                b: scale(hb as u32 - white_full),
+                w: scale(white_full),
             },
             limits,
         )
@@ -182,7 +186,7 @@ fn step_u8(value: u8, detents: i32, step: i32) -> u8 {
     next.clamp(0, 255) as u8
 }
 
-/// Convert HSV (full value) to RGB using integer arithmetic.
+/// Convert HSV (full value, V = 255) to RGB using integer arithmetic.
 pub fn hsv_to_rgb(hue: u16, saturation: u8) -> (u8, u8, u8) {
     let hue = hue % HUE_RANGE;
     let c = saturation as u32; // chroma = V * S, with V = 255
@@ -299,12 +303,12 @@ mod tests {
         s.adjust_saturation(-10);
         assert_eq!(s.saturation, 0);
 
-        s.white_mix = 0;
-        s.adjust_white_mix(-1);
-        assert_eq!(s.white_mix, 0);
-        s.white_mix = 255;
-        s.adjust_white_mix(1);
-        assert_eq!(s.white_mix, 255);
+        s.value = 0;
+        s.adjust_value(-1);
+        assert_eq!(s.value, 0);
+        s.value = 255;
+        s.adjust_value(1);
+        assert_eq!(s.value, 255);
 
         s.brightness = 0;
         s.adjust_brightness(-1);
@@ -336,39 +340,57 @@ mod tests {
     }
 
     #[test]
-    fn render_uses_only_color_when_mix_is_zero() {
+    fn render_uses_only_color_when_saturated() {
         let mut s = state();
         s.hue = 120;
         s.saturation = 255;
-        s.white_mix = 0;
+        s.value = 255;
         s.brightness = 255;
         let out = s.render(NO_LIMIT);
         assert_eq!(out, Rgbw::new(0, 255, 0, 0));
     }
 
     #[test]
-    fn render_uses_only_white_when_mix_is_full() {
+    fn render_uses_white_emitter_when_desaturated() {
         let mut s = state();
-        s.white_mix = 255;
+        s.saturation = 0;
+        s.value = 255;
         s.brightness = 255;
         let out = s.render(NO_LIMIT);
         assert_eq!(out, Rgbw::new(0, 0, 0, 255));
     }
 
     #[test]
-    fn render_mixes_color_and_white() {
+    fn render_extracts_white_for_pastel_colors() {
         let mut s = state();
         s.hue = 240; // blue
-        s.saturation = 255;
-        s.white_mix = 128;
+        s.saturation = 128;
+        s.value = 255;
         s.brightness = 255;
         let out = s.render(NO_LIMIT);
-        assert!(out.b > 0);
-        assert!(out.b < 255);
-        assert!(out.w > 0);
-        assert!(out.w < 255);
-        assert_eq!(out.r, 0);
-        assert_eq!(out.g, 0);
+        assert_eq!(out, Rgbw::new(0, 0, 128, 127));
+    }
+
+    #[test]
+    fn value_scales_color_and_white() {
+        let mut s = state();
+        s.hue = 120;
+        s.saturation = 255;
+        s.value = 255;
+        s.brightness = 255;
+        let full = s.render(NO_LIMIT);
+        s.value = 128;
+        let dim = s.render(NO_LIMIT);
+        assert_eq!(full, Rgbw::new(0, 255, 0, 0));
+        assert_eq!(dim, Rgbw::new(0, 128, 0, 0));
+
+        s.saturation = 0;
+        s.value = 255;
+        let full = s.render(NO_LIMIT);
+        s.value = 128;
+        let dim = s.render(NO_LIMIT);
+        assert_eq!(full, Rgbw::new(0, 0, 0, 255));
+        assert_eq!(dim, Rgbw::new(0, 0, 0, 128));
     }
 
     #[test]
@@ -376,21 +398,26 @@ mod tests {
         let mut s = state();
         s.brightness = 0;
         assert_eq!(s.render(NO_LIMIT), Rgbw::OFF);
+
+        s.brightness = 255;
+        s.value = 0;
+        assert_eq!(s.render(NO_LIMIT), Rgbw::OFF);
     }
 
     #[test]
     fn brightness_applies_to_color_and_white() {
         let mut s = state();
-        s.saturation = 0;
-        s.white_mix = 0;
+        s.hue = 120;
+        s.saturation = 255;
+        s.value = 255;
         s.brightness = 255;
         let full_color = s.render(NO_LIMIT);
         s.brightness = 64;
         let dim_color = s.render(NO_LIMIT);
-        assert!(dim_color.r < full_color.r);
-        assert!(dim_color.r > 0);
+        assert!(dim_color.g < full_color.g);
+        assert!(dim_color.g > 0);
 
-        s.white_mix = 255;
+        s.saturation = 0;
         s.brightness = 255;
         let full_white = s.render(NO_LIMIT);
         s.brightness = 64;
@@ -421,11 +448,11 @@ mod tests {
         s.press_saturation();
         assert_eq!(s.saturation, 255);
 
-        s.white_mix = 0;
-        s.press_white_mix();
-        assert_eq!(s.white_mix, 255);
-        s.press_white_mix();
-        assert_eq!(s.white_mix, 0);
+        s.value = 0;
+        s.press_value();
+        assert_eq!(s.value, 255);
+        s.press_value();
+        assert_eq!(s.value, 0);
 
         s.press_hue();
         assert_eq!(s.hue, HUE_PRESETS[0]);
@@ -436,8 +463,8 @@ mod tests {
     #[test]
     fn current_limit_keeps_full_white_inside_the_psu_budget() {
         let mut s = state();
-        s.saturation = 0; // RGB white
-        s.white_mix = 0;
+        s.saturation = 0; // warm white via the W emitter
+        s.value = 255;
         s.brightness = 255;
         let limits = Limits {
             led_count: 600,
@@ -448,10 +475,10 @@ mod tests {
 
         let limited = s.render(limits);
         assert!(estimated_current_ma(limited, 600) <= 8_000);
-        assert!(limited.r > 0);
-        assert!(limited.g > 0);
-        assert!(limited.b > 0);
-        assert_eq!(limited.w, 0);
+        assert!(limited.w > 0);
+        assert_eq!(limited.r, 0);
+        assert_eq!(limited.g, 0);
+        assert_eq!(limited.b, 0);
     }
 
     #[test]
@@ -459,7 +486,7 @@ mod tests {
         let mut s = state();
         s.hue = 0; // red
         s.saturation = 255;
-        s.white_mix = 0;
+        s.value = 255;
         s.brightness = 255;
         let limits = Limits {
             led_count: 600,

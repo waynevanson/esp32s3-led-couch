@@ -10,7 +10,7 @@ pub const ENCODER_COUNT: usize = 4;
 ///
 /// These mirror `hardware/scripts/design.py` exactly. The module is placed at
 /// 180 degrees on the carrier board so its IO7..IO13 / IO44 row faces the
-/// hue, saturation and LED-data area, while IO1..IO6 face the white-mix and
+/// hue, saturation and LED-data area, while IO1..IO6 face the value and
 /// brightness encoders on the right-hand side. GPIO12 and GPIO43 are unused
 /// (module pads 13 and 10 are NC on the carrier board).
 ///
@@ -23,7 +23,7 @@ pub const HUE_ENCODER: EncoderPins = EncoderPins {
     sw: 10,
 };
 pub const SATURATION_ENCODER: EncoderPins = EncoderPins { a: 9, b: 8, sw: 7 };
-pub const WHITE_ENCODER: EncoderPins = EncoderPins { a: 6, b: 5, sw: 4 };
+pub const VALUE_ENCODER: EncoderPins = EncoderPins { a: 6, b: 5, sw: 4 };
 pub const BRIGHTNESS_ENCODER: EncoderPins = EncoderPins { a: 3, b: 2, sw: 1 };
 
 /// RMT output pin driving the SK6812 data line (through the 74AHCT125 level shifter).
@@ -75,9 +75,9 @@ pub const USED_GPIOS: [u8; 13] = [
     SATURATION_ENCODER.a,
     SATURATION_ENCODER.b,
     SATURATION_ENCODER.sw,
-    WHITE_ENCODER.a,
-    WHITE_ENCODER.b,
-    WHITE_ENCODER.sw,
+    VALUE_ENCODER.a,
+    VALUE_ENCODER.b,
+    VALUE_ENCODER.sw,
     BRIGHTNESS_ENCODER.a,
     BRIGHTNESS_ENCODER.b,
     BRIGHTNESS_ENCODER.sw,
@@ -131,7 +131,7 @@ mod tests {
             }
         );
         assert_eq!(SATURATION_ENCODER, EncoderPins { a: 9, b: 8, sw: 7 });
-        assert_eq!(WHITE_ENCODER, EncoderPins { a: 6, b: 5, sw: 4 });
+        assert_eq!(VALUE_ENCODER, EncoderPins { a: 6, b: 5, sw: 4 });
         assert_eq!(BRIGHTNESS_ENCODER, EncoderPins { a: 3, b: 2, sw: 1 });
         assert_eq!(LED_DATA_GPIO, 13);
     }
