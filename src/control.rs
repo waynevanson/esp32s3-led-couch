@@ -4,8 +4,9 @@
 //! automatically moved to the dedicated warm-white emitter, and the separate
 //! brightness knob scales both RGB and white with a perceptual curve.
 //!
-//! All maths is integer-only so the exact same code runs on the ESP32-S3 and
-//! under host unit tests.
+//! HSV to sRGB conversion uses the `palette` crate; the brightness and
+//! current-limit maths is integer-only so the exact same code runs on the
+//! ESP32-S3 and under host unit tests.
 
 mod lighting_state;
 mod limits;
@@ -14,6 +15,8 @@ mod rgbw;
 pub use lighting_state::LightingState;
 pub use limits::Limits;
 pub use rgbw::Rgbw;
+
+use palette::{FromColor, Hsv, Srgb};
 
 /// Number of discrete hue positions (degrees).
 pub const HUE_RANGE: u16 = 360;
@@ -51,26 +54,11 @@ fn step_u8(value: u8, detents: i32, step: i32) -> u8 {
     next.clamp(0, 255) as u8
 }
 
-/// Convert HSV (full value, V = 255) to RGB using integer arithmetic.
-pub fn hsv_to_rgb(hue: u16, saturation: u8) -> (u8, u8, u8) {
-    let hue = hue % HUE_RANGE;
-    let c = saturation as u32; // chroma = V * S, with V = 255
-    let sector = hue / 60;
-    let f = (hue % 60) as u32;
-    let x = c * if sector.is_multiple_of(2) { f } else { 60 - f } / 60;
-
-    let (r, g, b) = match sector {
-        0 => (c, x, 0),
-        1 => (x, c, 0),
-        2 => (0, c, x),
-        3 => (0, x, c),
-        4 => (x, 0, c),
-        _ => (c, 0, x),
-    };
-
-    // Add back the achromatic component (V - chroma = 255 - c).
-    let m = 255 - c;
-    ((r + m) as u8, (g + m) as u8, (b + m) as u8)
+/// Convert HSV (full value, V = 255) to sRGB using `palette`.
+pub fn hsv_to_rgb(hue: u16, saturation: u8) -> Srgb<u8> {
+    let hsv = Hsv::new_srgb((hue % HUE_RANGE) as f32, saturation as f32 / 255.0, 1.0);
+    let rgb: Srgb<f32> = Srgb::from_color(hsv);
+    rgb.into_format()
 }
 
 /// Perceptual brightness curve (gamma ~2.0) so dimming looks smooth.
@@ -185,23 +173,23 @@ mod tests {
 
     #[test]
     fn hsv_primaries() {
-        assert_eq!(hsv_to_rgb(0, 255), (255, 0, 0));
-        assert_eq!(hsv_to_rgb(60, 255), (255, 255, 0));
-        assert_eq!(hsv_to_rgb(120, 255), (0, 255, 0));
-        assert_eq!(hsv_to_rgb(180, 255), (0, 255, 255));
-        assert_eq!(hsv_to_rgb(240, 255), (0, 0, 255));
-        assert_eq!(hsv_to_rgb(300, 255), (255, 0, 255));
-        assert_eq!(hsv_to_rgb(359, 255), (255, 0, 4));
+        assert_eq!(hsv_to_rgb(0, 255), Srgb::new(255, 0, 0));
+        assert_eq!(hsv_to_rgb(60, 255), Srgb::new(255, 255, 0));
+        assert_eq!(hsv_to_rgb(120, 255), Srgb::new(0, 255, 0));
+        assert_eq!(hsv_to_rgb(180, 255), Srgb::new(0, 255, 255));
+        assert_eq!(hsv_to_rgb(240, 255), Srgb::new(0, 0, 255));
+        assert_eq!(hsv_to_rgb(300, 255), Srgb::new(255, 0, 255));
+        assert_eq!(hsv_to_rgb(359, 255), Srgb::new(255, 0, 4));
     }
 
     #[test]
     fn zero_saturation_is_rgb_white() {
-        assert_eq!(hsv_to_rgb(123, 0), (255, 255, 255));
+        assert_eq!(hsv_to_rgb(123, 0), Srgb::new(255, 255, 255));
     }
 
     #[test]
     fn half_saturation_is_pastel() {
-        assert_eq!(hsv_to_rgb(0, 128), (255, 127, 127));
+        assert_eq!(hsv_to_rgb(0, 128), Srgb::new(255, 127, 127));
     }
 
     #[test]

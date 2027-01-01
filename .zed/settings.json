@@ -3,7 +3,8 @@
     "rust-analyzer": {
       "initialization_options": {
         "cargo": {
-          "target": "xtensa-esp32s3-none-elf"
+          "target": "xtensa-esp32s3-none-elf",
+          "extraArgs": ["-Zbuild-std=alloc,core"]
         },
         "cfg": {
           "setTest": false

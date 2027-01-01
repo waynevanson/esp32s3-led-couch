@@ -3,11 +3,11 @@ runner = "espflash flash --monitor --chip esp32s3"
 linker = "rust-lld"
 rustflags = ["-C", "linker-flavor=ld.lld"]
 
-[unstable]
-build-std = ["alloc", "core"]
-
 # Cargo targets the host by default so `cargo test` runs on the current
 # architecture. Use these aliases (or pass --target) for the firmware.
+# `-Zbuild-std` is scoped to the firmware target: enabling it globally would
+# rebuild `core` for host builds and clash with the prebuilt host `std` when
+# a `no_std` dependency (palette) is in the graph.
 [alias]
-firmware = "build --release --target xtensa-esp32s3-none-elf"
-flash = "run --release --target xtensa-esp32s3-none-elf"
+firmware = "build --release --target xtensa-esp32s3-none-elf -Zbuild-std=alloc,core"
+flash = "run --release --target xtensa-esp32s3-none-elf -Zbuild-std=alloc,core"

@@ -96,7 +96,7 @@ impl LightingState {
             return Rgbw::OFF;
         }
 
-        let (hr, hg, hb) = hsv_to_rgb(self.hue, self.saturation);
+        let rgb = hsv_to_rgb(self.hue, self.saturation);
         let level = perceptual_brightness(self.brightness);
 
         // Move the achromatic part of the HSV colour to the dedicated warm-white
@@ -109,9 +109,9 @@ impl LightingState {
 
         limit_current(
             Rgbw {
-                r: scale(hr as u32 - white_full),
-                g: scale(hg as u32 - white_full),
-                b: scale(hb as u32 - white_full),
+                r: scale(rgb.red as u32 - white_full),
+                g: scale(rgb.green as u32 - white_full),
+                b: scale(rgb.blue as u32 - white_full),
                 w: scale(white_full),
             },
             limits,

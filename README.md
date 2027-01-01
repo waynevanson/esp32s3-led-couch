@@ -20,13 +20,14 @@ All four knobs have push switches, RC filtering and 10 kΩ pull-ups on the
 board. The encoder quadrature signals are decoded in hardware with the
 ESP32-S3 PCNT peripheral; button presses are debounced in firmware.
 
-The firmware renders hue, saturation and value to an integer-only RGBW
-pipeline, automatically moving the achromatic part of the colour to the
+The firmware converts HSV to sRGB with the
+[`palette`](https://crates.io/crates/palette) crate and renders it into an RGBW
+pipeline that automatically moves the achromatic part of the colour to the
 dedicated warm-white emitter (so zero saturation lights only W, while vivid
 colours use only RGB). A separate perceptual (gamma ≈ 2.0) brightness knob and
-a current limiter keep the estimated draw inside the 8 A firmware budget (the
-supplied transformer is rated 10 A). RGB + W are sent in the strip's `GRBW`
-byte order.
+an integer current limiter keep the estimated draw inside the 8 A firmware
+budget (the supplied transformer is rated 10 A). RGB + W are sent in the strip's
+`GRBW` byte order.
 
 ## Quick start (firmware)
 
@@ -57,19 +58,23 @@ GPIO44 (which the carrier board uses for the hue encoder).
 
 The dev shell from `flake.nix` provides the ESP32-S3 Rust toolchain (`rustc`,
 `cargo`, `rust-src`, `rust-analyzer`); `.envrc` loads it with direnv.
-`.zed/settings.json` passes `cargo.target = "xtensa-esp32s3-none-elf"` to
-rust-analyzer via `initialization_options` so `src/main.rs` resolves the
-target-gated ESP hardware crates, while host `cargo test` runs still work.
-Restart the language server once after opening the project for the settings to
-take effect.
+`.zed/settings.json` passes `cargo.target = "xtensa-esp32s3-none-elf"` and
+`-Zbuild-std=alloc,core` to rust-analyzer via `initialization_options` so
+`src/main.rs` resolves the target-gated ESP hardware crates, while host
+`cargo test` runs still work. The `cargo firmware` and `cargo flash` aliases in
+`.cargo/config.toml` pass the same `-Zbuild-std` flag; keeping it scoped to the
+firmware avoids clashing with the prebuilt host `std` now that a `no_std`
+dependency (`palette`) is in the graph. Restart the language server once after
+opening the project for the settings to take effect.
 
 ### Pin constants and tuning
 
 - Library modules: `src/lib.rs`
 - Hardware pin map and current budget: `src/board.rs` (with `EncoderPins` in
   `src/encoder_pins.rs`)
-- Knob steps, defaults, HSV value, RGBW white extraction, gamma and current
-  limiting: `src/control.rs`, `src/control/rgbw.rs`, `src/control/limits.rs`,
+- Knob steps, defaults, palette-based HSV → sRGB conversion, RGBW white
+  extraction, gamma and current limiting: `src/control.rs`,
+  `src/control/rgbw.rs`, `src/control/limits.rs`,
   `src/control/lighting_state.rs`
 - SK6812 timing and byte order: `src/sk6812.rs`, `src/sk6812/timing_ticks.rs`
 - Firmware wiring, RMT output and encoder/button setup: `src/main.rs`,

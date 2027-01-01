@@ -15,6 +15,11 @@ path = "src/main.rs"
 # for the host-testable library in src/lib.rs.
 test = false
 
+# Colour-space conversion for the lighting pipeline. `libm` keeps it `no_std`
+# compatible so the same code runs in the firmware and in host tests.
+[dependencies]
+palette = { version = "0.7.7", default-features = false, features = ["libm"] }
+
 # Hardware crates are only pulled in for the ESP32-S3 firmware target. This
 # keeps `cargo test` buildable on the host, where esp-hal refuses to compile.
 [target.xtensa-esp32s3-none-elf.dependencies]
