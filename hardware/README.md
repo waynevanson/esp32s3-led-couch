@@ -26,35 +26,42 @@ hardware/scripts/
 
 ## Board summary
 
-- **Size / stackup:** 140 × 90 mm, 1.6 mm FR4, 2 copper layers (1 oz assumed),
-  edge clearance 1 mm to zones.
-- **Mounting:** 4 × M3 holes (3.2 mm) at (5, 5), (135, 5), (5, 85) and (95, 85) mm.
-- **USB access:** 16 × 6 mm notch in the bottom edge (x = 62..78 mm,
-  y = 84..90 mm) in front of the ESP32-S3-Zero USB-C connector.
+- **Size / stackup:** 90 × 66 mm, 1.6 mm FR4, 2 copper layers (1 oz assumed),
+  1.5 mm copper-to-edge clearance for pours.
+- **Mounting:** 4 × M3 holes (3.2 mm) at (3.2, 36), (3.2, 61.5), (27.7, 38) and
+  (83.5, 49) mm.
+- **USB access:** 16 × 6 mm notch in the bottom edge (x = 7..23 mm,
+  y = 60..66 mm) in front of the ESP32-S3-Zero USB-C connector.
 - **Knob row:** 4 × EC11E rotary encoders with push switches, shaft centres at
-  x = 25, 55, 85, 115 mm and y = 14 mm (30 mm spacing).
-- **Connectors (right edge, 5.08 mm pitch Phoenix MKDS 1.5):**
-  - J1 `5V IN`: 1 = 5V_IN, 2 = GND (pin 1 at y = 80 mm, pin 2 at y = 85.08 mm)
-  - F1: 10 A ATO blade fuse holder between 5V_IN and +5V (at x = 120, y = 84 mm)
-  - J2 `STRIP 1`: 1 = +5V, 2 = DATA 1, 3 = GND (pins at y = 24, 29.08, 34.16 mm)
-  - J3 `STRIP 2`: 1 = +5V, 2 = DATA 2, 3 = GND (pins at y = 44, 49.08, 54.16 mm)
-  - J4 `5V AUX`: 1 = +5V, 2 = GND (pins at y = 64, 69.08 mm)
-- **I2C header (left edge):** J5 `I2C TOF` 1×04 2.54 mm header at (18, 62) mm:
+  x = 15, 35, 55, 75 mm and y = 11.5 mm (20 mm spacing).
+- **Connectors (bottom edge, 5.08 mm pitch Phoenix MKDS 1.5, wire entries
+  facing the bottom edge):**
+  - J2 `STRIP 1`: 1 = +5V (40.23, 60.26), 2 = DATA 1 (35.15, 60.26),
+    3 = GND (30.07, 60.26) mm
+  - J3 `STRIP 2`: 1 = +5V (58.23, 60.26), 2 = DATA 2 (53.15, 60.26),
+    3 = GND (48.07, 60.26) mm
+  - J4 `5V AUX`: 1 = +5V (71.15, 60.26), 2 = GND (66.07, 60.26) mm
+  - J1 `5V IN`: 1 = 5V_IN (84.05, 60.26), 2 = GND (78.97, 60.26) mm
+  - F1: 10 A ATO blade fuse holder at (66.5, 49.0) mm; pin 1 = 5V_IN,
+    pin 2 = +5V
+- **I2C header (left edge):** J5 `I2C TOF` 1×04 2.54 mm header at (2.8, 46) mm:
   1 = +3V3, 2 = GND, 3 = SDA (GPIO12), 4 = SCL (GPIO43).
-- **Power path:** J1 → F1 (10 A) → `+5V` F.Cu copper pour (x = 112..138.5 mm,
-  y = 16..78 mm plus a tab to F1 pin 2) → J2/J3/J4 pin 1. 5V_IN itself is a
-  3.0 mm F.Cu trace from J1 pin 1 to F1 pin 1. Return path is a full B.Cu GND
-  plane plus an F.Cu GND bus under the encoder capacitors tied to U2 pin 13.
+- **Power path:** J1 → 3.0 mm B.Cu 5V_IN trace → F1 (10 A) → `+5V` F.Cu copper
+  pour (x = 25..88.5 mm, y = 29..64.5 mm) → J2/J3/J4 pin 1. A short B.Cu +5V
+  bridge (0.8 mm) ties the pour regions through the C2/C3 via, U2 pin 14 and
+  F1 pin 2. Return path is a full B.Cu GND plane plus an F.Cu GND bus at
+  y = 27.5 mm under the encoder capacitors, tied to U2 pin 7 with stubs to the
+  GND pads of C2/C3/C4/C5/R4 and a via for C6.
 - **Level shifter:** U2 SN74AHCT125N (DIP-14). Buffers 1 and 2 both take
   `LED_DATA_3V3` (with 10 kΩ pulldown R4) and drive `LED1_DATA` / `LED2_DATA`
   through 330 Ω resistors R2 / R3. All four /OE pins are grounded; unused
   inputs 3A/4A are grounded; unused outputs 3Y/4Y are left open.
-- **Decoupling:** C1 1000 µF 16 V bulk (at 115, 62 mm); C2 100 nF and C3 10 µF
-  on 5 V near the ESP32; C4 100 nF on 3V3; C5 100 nF on U2 VCC; C6 100 nF on
-  5 V near the fuse; R1 1 kΩ + D1 5 mm power LED.
-- **Routing:** signal traces nominal 0.35 mm (freerouting neck-downs ≈ 0.26 mm),
-  3V3/GND buses 0.5 mm, +5V feeds 0.8 mm, 5V_IN 3.0 mm; vias 0.6 mm drill
-  0.3 mm. DRC: **0 violations, 0 unconnected pads**.
+- **Decoupling:** C1 1000 µF 16 V bulk at (82, 36.5) mm; C2 100 nF, C3 10 µF
+  and C4 100 nF in the row above U2; C5 100 nF at U2 VCC; C6 100 nF near the
+  fuse; R1 1 kΩ + D1 5 mm power LED between U1 and the strip terminals.
+- **Routing:** signal traces nominal 0.35 mm, 3V3/GND buses/stubs 0.5 mm,
+  +5V bridges/feeds 0.8 mm, 5V_IN 3.0 mm; vias 0.6 mm drill 0.3 mm.
+  DRC: **0 violations, 0 unconnected pads**.
 
 ## ESP32-S3-Zero pin map
 
@@ -209,11 +216,12 @@ Notes on `gen_pcb.py`:
 
 - Placement, the `5V_IN`/`+5V` feeds, the SMD ground vias, the F.Cu GND bus and
   the copper pours are generated deterministically from `design.py`.
-- `--route` exports a Specctra DSN, runs `freerouting`, filters the power nets
-  (`GND`, `+5V`, `5V_IN`) out of the session file, imports the signal routing
-  and restores the fixed power routing/pours. Freerouting is not
-  deterministic, so rerunning `--route` can change signal routing; always
-  rerun DRC afterward.
+- `--route` exports a Specctra DSN, runs `freerouting`, imports the session
+  and adds/refills the copper pours. The hand-routed power tracks are marked
+  protected in the DSN so they survive the round-trip; freerouting's GND/+5V
+  traces combine with the pours for connectivity. Freerouting is not
+  deterministic, so rerunning `--route` can change routing; always rerun DRC
+  afterward.
 - The generated board and schematic are committed; you only need to rerun the
   scripts when you change `design.py` or the custom symbol/footprint.
 

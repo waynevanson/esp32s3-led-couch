@@ -3,7 +3,7 @@
 Both the schematic generator and the PCB generator import this module so the
 netlist, BOM and board stay in sync.
 
-Board: 140 x 90 mm, 2-layer, ESP32-S3-Zero + four EC11 encoders + SK6812 RGBW
+Board: 90 x 66 mm, 2-layer, ESP32-S3-Zero + four EC11 encoders + SK6812 RGBW
 level-shifted outputs rated for an 8 A firmware current budget (10 A PSU).
 """
 
@@ -23,7 +23,7 @@ class Component:
     # Schematic placement (mm, A3 sheet).
     sch_x: float = 0.0
     sch_y: float = 0.0
-    # PCB placement (mm, origin at top-left of 140 x 90 board).
+    # PCB placement (mm, origin at top-left of 90 x 66 board).
     pcb_x: float = 0.0
     pcb_y: float = 0.0
     pcb_rot: float = 0.0
@@ -31,13 +31,13 @@ class Component:
     mpn: str = ""
 
 
-BOARD_WIDTH = 140.0
-BOARD_HEIGHT = 90.0
+BOARD_WIDTH = 90.0
+BOARD_HEIGHT = 66.0
 BOARD_THICKNESS = 1.6
 
 # USB-C cable access notch in the bottom edge: (x0, x1, y_inner).
-# U1 is rotated 180 deg so its USB connector faces the bottom edge at y ~ 83.
-USB_NOTCH = (62.0, 78.0, 84.0)
+# U1 is rotated 180 deg so its USB connector faces the bottom edge at y ~ 58.
+USB_NOTCH = (7.0, 23.0, 60.0)
 
 POWER_NETS = {"GND", "+5V", "+3V3", "5V_IN"}
 
@@ -110,8 +110,8 @@ add(
         },
         sch_x=72.0,
         sch_y=140.0,
-        pcb_x=70.0,
-        pcb_y=70.0,
+        pcb_x=15.0,
+        pcb_y=46.0,
         pcb_rot=180.0,
     )
 )
@@ -142,11 +142,11 @@ add(
         },
         sch_x=210.0,
         sch_y=140.0,
-        # Rotated 180 deg so outputs 1Y/2Y face the strip data resistors and
-        # the outputs to the right; VCC (pin 14) stays near the ESP32 side.
-        pcb_x=90.0,
-        pcb_y=54.0,
-        pcb_rot=180.0,
+        # Rotated 270 deg so the DIP lies horizontally between the knobs and
+        # the strip terminals, with the two outputs facing the data resistors.
+        pcb_x=49.0,
+        pcb_y=34.0,
+        pcb_rot=270.0,
     )
 )
 
@@ -156,13 +156,13 @@ add(
 # (ref, net prefix, shaft center x, schematic x, refs for R_A/R_B/R_SW, refs
 # for C_A/C_B/C_SW)
 ENCODER_DEFS = [
-    ("SW1", "HUE", "HUE", 25.0, 55.0, ("R5", "R6", "R7"), ("C7", "C8", "C9")),
-    ("SW2", "SAT", "SAT", 55.0, 155.0, ("R8", "R9", "R10"), ("C10", "C11", "C12")),
+    ("SW1", "HUE", "HUE", 15.0, 55.0, ("R5", "R6", "R7"), ("C7", "C8", "C9")),
+    ("SW2", "SAT", "SAT", 35.0, 155.0, ("R8", "R9", "R10"), ("C10", "C11", "C12")),
     (
         "SW3",
         "WHITE",
         "WHITE",
-        85.0,
+        55.0,
         255.0,
         ("R11", "R12", "R13"),
         ("C13", "C14", "C15"),
@@ -171,18 +171,19 @@ ENCODER_DEFS = [
         "SW4",
         "BRIGHT",
         "BRIGHT",
-        115.0,
+        75.0,
         355.0,
         ("R14", "R15", "R16"),
         ("C16", "C17", "C18"),
     ),
 ]
 
-# PCB origin for an EC11 footprint so the shaft sits at (shaft_x, 14 mm).
-# Footprint origin is the A pad; shaft is at (7.5, 2.5) local.
+# PCB origin for an EC11 footprint so the shaft sits at (shaft_x, 11.5 mm).
+# Footprint origin is the A pad; shaft is at (7.5, 2.5) local. The RC parts
+# sit in a tight 5 mm column pitch directly below each encoder.
 for sw_ref, prefix, label, shaft_x, sch_x, r_refs, c_refs in ENCODER_DEFS:
     origin_x = shaft_x - 7.5
-    origin_y = 14.0 - 2.5
+    origin_y = 11.5 - 2.5
 
     add(
         Component(
@@ -219,8 +220,8 @@ for sw_ref, prefix, label, shaft_x, sch_x, r_refs, c_refs in ENCODER_DEFS:
                 pins={"1": "+3V3", "2": f"{prefix}_{sig}"},
                 sch_x=sch_x - 18.0 + idx * 18.0,
                 sch_y=228.0,
-                pcb_x=origin_x + 2.0 + idx * 6.0,
-                pcb_y=24.0,
+                pcb_x=origin_x + 2.0 + idx * 5.0,
+                pcb_y=21.0,
                 pcb_rot=0.0,
             )
         )
@@ -240,8 +241,8 @@ for sw_ref, prefix, label, shaft_x, sch_x, r_refs, c_refs in ENCODER_DEFS:
                 pins={"1": "GND", "2": f"{prefix}_{sig}"},
                 sch_x=sch_x - 18.0 + idx * 18.0,
                 sch_y=245.0,
-                pcb_x=origin_x + 2.0 + idx * 6.0,
-                pcb_y=27.5,
+                pcb_x=origin_x + 2.0 + idx * 5.0,
+                pcb_y=24.5,
                 pcb_rot=0.0,
             )
         )
@@ -261,9 +262,9 @@ add(
         pins={"1": "5V_IN", "2": "GND"},
         sch_x=30.0,
         sch_y=50.0,
-        pcb_x=132.0,
-        pcb_y=80.0,
-        pcb_rot=270.0,
+        pcb_x=84.05,
+        pcb_y=60.26,
+        pcb_rot=180.0,
     )
 )
 
@@ -279,8 +280,8 @@ add(
         sch_y=50.0,
         # Pin 1 (5V_IN) faces the 5V IN terminal; pin 2 (+5V) faces the
         # +5V copper pour that feeds the strip outputs.
-        pcb_x=120.0,
-        pcb_y=84.0,
+        pcb_x=66.5,
+        pcb_y=49.0,
         pcb_rot=180.0,
     )
 )
@@ -295,9 +296,9 @@ add(
         pins={"1": "+5V", "2": "LED1_DATA", "3": "GND"},
         sch_x=270.0,
         sch_y=50.0,
-        pcb_x=132.0,
-        pcb_y=24.0,
-        pcb_rot=270.0,
+        pcb_x=40.23,
+        pcb_y=60.26,
+        pcb_rot=180.0,
     )
 )
 
@@ -311,9 +312,9 @@ add(
         pins={"1": "+5V", "2": "LED2_DATA", "3": "GND"},
         sch_x=305.0,
         sch_y=50.0,
-        pcb_x=132.0,
-        pcb_y=44.0,
-        pcb_rot=270.0,
+        pcb_x=58.23,
+        pcb_y=60.26,
+        pcb_rot=180.0,
     )
 )
 
@@ -327,9 +328,9 @@ add(
         pins={"1": "+5V", "2": "GND"},
         sch_x=235.0,
         sch_y=50.0,
-        pcb_x=132.0,
-        pcb_y=64.0,
-        pcb_rot=270.0,
+        pcb_x=71.15,
+        pcb_y=60.26,
+        pcb_rot=180.0,
     )
 )
 
@@ -343,8 +344,8 @@ add(
         pins={"1": "+3V3", "2": "GND", "3": "I2C_SDA", "4": "I2C_SCL"},
         sch_x=340.0,
         sch_y=125.0,
-        pcb_x=18.0,
-        pcb_y=62.0,
+        pcb_x=2.8,
+        pcb_y=46.0,
         pcb_rot=0.0,
     )
 )
@@ -363,9 +364,9 @@ add(
         pins={"1": "LED_DATA_OUT1", "2": "LED1_DATA"},
         sch_x=250.0,
         sch_y=120.0,
-        pcb_x=108.0,
-        pcb_y=45.0,
-        pcb_rot=0.0,
+        pcb_x=40.5,
+        pcb_y=45.5,
+        pcb_rot=180.0,
     )
 )
 
@@ -379,9 +380,9 @@ add(
         pins={"1": "LED_DATA_OUT2", "2": "LED2_DATA"},
         sch_x=250.0,
         sch_y=145.0,
-        pcb_x=108.0,
-        pcb_y=42.0,
-        pcb_rot=0.0,
+        pcb_x=40.5,
+        pcb_y=49.5,
+        pcb_rot=180.0,
     )
 )
 
@@ -395,9 +396,9 @@ add(
         pins={"1": "LED_DATA_3V3", "2": "GND"},
         sch_x=250.0,
         sch_y=170.0,
-        pcb_x=78.5,
-        pcb_y=46.0,
-        pcb_rot=90.0,
+        pcb_x=43.0,
+        pcb_y=30.5,
+        pcb_rot=0.0,
     )
 )
 
@@ -415,8 +416,8 @@ add(
         pins={"1": "+3V3", "2": "I2C_SDA"},
         sch_x=370.0,
         sch_y=115.0,
-        pcb_x=25.0,
-        pcb_y=64.0,
+        pcb_x=7.0,
+        pcb_y=30.5,
         pcb_rot=0.0,
     )
 )
@@ -431,8 +432,8 @@ add(
         pins={"1": "+3V3", "2": "I2C_SCL"},
         sch_x=370.0,
         sch_y=140.0,
-        pcb_x=25.0,
-        pcb_y=68.0,
+        pcb_x=11.5,
+        pcb_y=30.5,
         pcb_rot=0.0,
     )
 )
@@ -451,8 +452,8 @@ add(
         pins={"1": "+5V", "2": "GND"},
         sch_x=110.0,
         sch_y=50.0,
-        pcb_x=115.0,
-        pcb_y=62.0,
+        pcb_x=82.0,
+        pcb_y=36.5,
         pcb_rot=180.0,
     )
 )
@@ -467,9 +468,9 @@ add(
         pins={"1": "+5V", "2": "GND"},
         sch_x=140.0,
         sch_y=50.0,
-        pcb_x=118.0,
-        pcb_y=74.0,
-        pcb_rot=180.0,
+        pcb_x=46.0,
+        pcb_y=52.5,
+        pcb_rot=0.0,
     )
 )
 
@@ -483,8 +484,8 @@ add(
         pins={"1": "+5V", "2": "GND"},
         sch_x=340.0,
         sch_y=50.0,
-        pcb_x=84.0,
-        pcb_y=84.0,
+        pcb_x=27.0,
+        pcb_y=30.5,
         pcb_rot=0.0,
     )
 )
@@ -499,8 +500,8 @@ add(
         pins={"1": "+5V", "2": "GND"},
         sch_x=365.0,
         sch_y=50.0,
-        pcb_x=88.5,
-        pcb_y=84.0,
+        pcb_x=31.5,
+        pcb_y=30.5,
         pcb_rot=0.0,
     )
 )
@@ -515,8 +516,8 @@ add(
         pins={"1": "+3V3", "2": "GND"},
         sch_x=340.0,
         sch_y=85.0,
-        pcb_x=84.0,
-        pcb_y=75.0,
+        pcb_x=36.0,
+        pcb_y=30.5,
         pcb_rot=0.0,
     )
 )
@@ -531,8 +532,8 @@ add(
         pins={"1": "+5V", "2": "GND"},
         sch_x=370.0,
         sch_y=85.0,
-        pcb_x=102.0,
-        pcb_y=50.0,
+        pcb_x=49.0,
+        pcb_y=30.5,
         pcb_rot=0.0,
     )
 )
@@ -551,8 +552,8 @@ add(
         pins={"1": "+5V", "2": "PWR_LED_A"},
         sch_x=200.0,
         sch_y=50.0,
-        pcb_x=102.5,
-        pcb_y=76.0,
+        pcb_x=36.0,
+        pcb_y=48.0,
         pcb_rot=180.0,
     )
 )
@@ -567,8 +568,8 @@ add(
         pins={"1": "GND", "2": "PWR_LED_A"},
         sch_x=170.0,
         sch_y=50.0,
-        pcb_x=94.0,
-        pcb_y=76.0,
+        pcb_x=29.0,
+        pcb_y=48.0,
         pcb_rot=0.0,
     )
 )
@@ -577,7 +578,7 @@ add(
 # Mounting holes
 # ---------------------------------------------------------------------------
 for idx, (x, y) in enumerate(
-    [(5.0, 5.0), (135.0, 5.0), (5.0, 85.0), (95.0, 85.0)], start=1
+    [(3.2, 36.0), (3.2, 61.5), (27.7, 38.0), (83.5, 49.0)], start=1
 ):
     add(
         Component(

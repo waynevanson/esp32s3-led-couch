@@ -95,7 +95,7 @@ description, BOM, pinout and regeneration instructions in
 
 Summary:
 
-- 140 × 90 mm, 2-layer, 1.6 mm FR4 carrier PCB
+- 90 × 66 mm, 2-layer, 1.6 mm FR4 carrier PCB
 - Waveshare ESP32-S3-Zero module (2 × 9 pads, 2.54 mm pitch, 15.24 mm row
   spacing, USB-C at the bottom-edge notch)
 - 4 × EC11E rotary encoders with push switches
@@ -152,5 +152,6 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
   and whether it has onboard pull-ups before connecting.
 - Power injection and wire gauge for the 5 m strips; test real-world current
   draw and adjust the firmware budget.
-- Enclosure/panel design for the 30 mm knob spacing (25, 55, 85, 115 mm from
-  the left board edge) and the USB-C service cutout.
+- Enclosure/panel design for the 20 mm knob spacing (shaft centres at 15, 35,
+  55 and 75 mm from the left board edge) and the USB-C service cutout
+  (x = 7..23 mm in the bottom edge).
