@@ -4,6 +4,10 @@
 //! as 32 PWM-coded bits per LED (one byte per channel, MSB first). The strips
 //! used here are wired in GRBW order: Green, Red, Blue, White.
 
+mod timing_ticks;
+
+pub use timing_ticks::TimingTicks;
+
 use crate::control::Rgbw;
 
 /// Bytes sent per LED.
@@ -20,51 +24,6 @@ pub const T1H_NS: u32 = 640;
 pub const T1L_NS: u32 = 560;
 /// Low time required to latch a frame (spec minimum is 80 us; 300 us is safe).
 pub const RESET_US: u32 = 300;
-
-/// RMT pulse lengths expressed in channel ticks.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct TimingTicks {
-    pub t0h: u16,
-    pub t0l: u16,
-    pub t1h: u16,
-    pub t1l: u16,
-    pub reset: u16,
-}
-
-impl TimingTicks {
-    /// Compute pulse lengths for a given RMT tick rate (Hz).
-    ///
-    /// Returns `None` if the tick rate is too coarse to represent the protocol
-    /// or so fine that a pulse no longer fits in a `PulseCode` (15 bits).
-    pub fn from_tick_rate(tick_hz: u32) -> Option<Self> {
-        if tick_hz == 0 {
-            return None;
-        }
-
-        let to_ticks = |ns: u32| -> u32 {
-            ((ns as u64 * tick_hz as u64 + 500_000_000) / 1_000_000_000) as u32
-        };
-
-        let t0h = to_ticks(T0H_NS);
-        let t0l = to_ticks(T0L_NS);
-        let t1h = to_ticks(T1H_NS);
-        let t1l = to_ticks(T1L_NS);
-        let reset = to_ticks(RESET_US * 1000);
-
-        let fits = |v: u32| v >= 1 && v <= 0x7FFF;
-        if !(fits(t0h) && fits(t0l) && fits(t1h) && fits(t1l) && fits(reset)) {
-            return None;
-        }
-
-        Some(Self {
-            t0h: t0h as u16,
-            t0l: t0l as u16,
-            t1h: t1h as u16,
-            t1l: t1l as u16,
-            reset: reset as u16,
-        })
-    }
-}
 
 /// Number of RMT symbols needed for `led_count` LEDs plus the reset pulse.
 pub const fn pulse_buffer_len(led_count: usize) -> usize {

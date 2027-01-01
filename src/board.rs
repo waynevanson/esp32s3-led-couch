@@ -3,6 +3,8 @@
 //! Pin assignments follow the Waveshare ESP32-S3-Zero edge pads. See
 //! `hardware/README.md` for the carrier board schematic.
 
+pub use crate::encoder_pins::EncoderPins;
+
 /// Number of rotary encoders on the control deck.
 pub const ENCODER_COUNT: usize = 4;
 
@@ -35,13 +37,6 @@ pub const USB_DM_GPIO: u8 = 19;
 pub const USB_DP_GPIO: u8 = 20;
 pub const BOOT_BUTTON_GPIO: u8 = 0;
 // GPIO33..=GPIO37 are reserved for the module's octal PSRAM.
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct EncoderPins {
-    pub a: u8,
-    pub b: u8,
-    pub sw: u8,
-}
 
 /// LEDs per strip (the supplied strips are 5 m / 300 LED SK6812 RGBW).
 pub const LEDS_PER_STRIP: usize = 300;

@@ -66,15 +66,18 @@ take effect.
 ### Pin constants and tuning
 
 - Library modules: `src/lib.rs`
-- Hardware pin map and current budget: `src/board.rs`
+- Hardware pin map and current budget: `src/board.rs` (with `EncoderPins` in
+  `src/encoder_pins.rs`)
 - Knob steps, defaults, HSV value, RGBW white extraction, gamma and current
-  limiting: `src/control.rs`
-- SK6812 timing and byte order: `src/sk6812.rs`
-- Firmware wiring, RMT output and encoder/button setup: `src/main.rs`
+  limiting: `src/control.rs`, `src/control/rgbw.rs`, `src/control/limits.rs`,
+  `src/control/lighting_state.rs`
+- SK6812 timing and byte order: `src/sk6812.rs`, `src/sk6812/timing_ticks.rs`
+- Firmware wiring, RMT output and encoder/button setup: `src/main.rs`,
+  `src/rotary_encoder.rs`, `src/debounced_button.rs`
 - Hardware source of truth: `hardware/scripts/design.py`
 
 If a knob turns in the opposite direction from what feels natural, swap the
-A/B decoding in `setup_encoder()` in `src/main.rs` (or swap A/B in
+A/B decoding in `setup_encoder()` in `src/rotary_encoder.rs` (or swap A/B in
 `design.py` and regenerate the hardware). Firmware GPIO constants must stay in
 sync with the schematic; run:
 
@@ -144,7 +147,18 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 ├── build.rs                          # linkall.x + nicer lld diagnostics
 ├── flake.nix / flake.lock            # single dev shell (firmware + hardware tools)
 ├── src/lib.rs                        # host-testable no_std logic (library target)
-├── src/{board,control,sk6812}.rs     # pins, lighting math, SK6812 protocol
+├── src/board.rs                      # pin map, budgets and encoder constants
+├── src/encoder_pins.rs               # EncoderPins struct
+├── src/control.rs                    # colour/current maths, constants, tests
+├── src/control/
+│   ├── rgbw.rs                       # Rgbw struct
+│   ├── limits.rs                     # Limits struct
+│   └── lighting_state.rs             # LightingState struct
+├── src/sk6812.rs                     # SK6812 protocol helpers and tests
+├── src/sk6812/
+│   └── timing_ticks.rs               # TimingTicks struct
+├── src/rotary_encoder.rs             # RotaryEncoder + PCNT setup
+├── src/debounced_button.rs           # DebouncedButton
 ├── src/main.rs                       # ESP32-S3 firmware entry point
 └── hardware/
     ├── README.md                     # board description, BOM, pinout

@@ -8,17 +8,18 @@
 
 extern crate alloc;
 
+mod debounced_button;
+mod rotary_encoder;
+
 use alloc::vec::Vec;
+use debounced_button::DebouncedButton;
 use esp_hal::{
     Blocking,
     clock::CpuClock,
     delay::Delay,
-    gpio::{Input, InputConfig, Level, Pull},
+    gpio::Level,
     main,
-    pcnt::{
-        Unit,
-        channel::{CtrlMode, EdgeMode},
-    },
+    pcnt::Unit,
     rmt::{PulseCode, Rmt, RmtConfig, TxChannel, TxConfig},
 };
 use esp_println::println;
@@ -27,115 +28,13 @@ use esp32_s3_led_couch::{
     control::{LightingState, Limits, Rgbw},
     sk6812::{self, TimingTicks},
 };
+use rotary_encoder::setup_encoder;
 
 // Panic handler + backtrace output over the USB Serial/JTAG (or UART).
 use esp_backtrace as _;
 
 // This creates the app descriptor required by the ESP-IDF bootloader.
 esp_bootloader_esp_idf::esp_app_desc!();
-
-/// How many 1 ms loop samples a button must stay in a new state before it is
-/// accepted (~20 ms debounce).
-const DEBOUNCE_SAMPLES: u8 = 20;
-
-/// A hardware-counted EC11 rotary encoder using one ESP32-S3 PCNT unit.
-struct RotaryEncoder<'d> {
-    unit: Unit<'d>,
-    last_count: i16,
-    remainder: i32,
-}
-
-impl<'d> RotaryEncoder<'d> {
-    fn new(unit: Unit<'d>) -> Self {
-        let last_count = unit.counter.get();
-        Self {
-            unit,
-            last_count,
-            remainder: 0,
-        }
-    }
-
-    /// Consume the accumulated quadrature edges and return whole detents
-    /// since the previous call.
-    fn take_detents(&mut self) -> i32 {
-        let now = self.unit.counter.get();
-        let delta = now.wrapping_sub(self.last_count) as i32;
-        self.last_count = now;
-
-        let total = self.remainder + delta;
-        let detents = total / board::ENCODER_COUNTS_PER_DETENT;
-        self.remainder = total - detents * board::ENCODER_COUNTS_PER_DETENT;
-        detents
-    }
-}
-
-/// Configure a PCNT unit to decode one quadrature encoder.
-fn setup_encoder<'d>(
-    unit: Unit<'d>,
-    pin_a: impl esp_hal::gpio::InputPin + 'd,
-    pin_b: impl esp_hal::gpio::InputPin + 'd,
-) -> RotaryEncoder<'d> {
-    let input_config = InputConfig::default().with_pull(Pull::Up);
-    let input_a = Input::new(pin_a, input_config);
-    let input_b = Input::new(pin_b, input_config);
-    let signal_a = input_a.peripheral_input();
-    let signal_b = input_b.peripheral_input();
-
-    // Glitch filter: 800 ticks at 80 MHz = 10 us.
-    let _ = unit.set_filter(Some(800));
-    unit.clear();
-
-    let ch0 = &unit.channel0;
-    ch0.set_ctrl_signal(signal_a.clone());
-    ch0.set_edge_signal(signal_b.clone());
-    ch0.set_ctrl_mode(CtrlMode::Reverse, CtrlMode::Keep);
-    ch0.set_input_mode(EdgeMode::Increment, EdgeMode::Decrement);
-
-    let ch1 = &unit.channel1;
-    ch1.set_ctrl_signal(signal_b);
-    ch1.set_edge_signal(signal_a);
-    ch1.set_ctrl_mode(CtrlMode::Reverse, CtrlMode::Keep);
-    ch1.set_input_mode(EdgeMode::Decrement, EdgeMode::Increment);
-
-    unit.resume();
-    RotaryEncoder::new(unit)
-}
-
-/// A push switch on an encoder, sampled once per loop iteration.
-struct DebouncedButton<'d> {
-    pin: Input<'d>,
-    stable_pressed: bool,
-    counter: u8,
-}
-
-impl<'d> DebouncedButton<'d> {
-    fn new(pin: impl esp_hal::gpio::InputPin + 'd) -> Self {
-        let pin = Input::new(pin, InputConfig::default().with_pull(Pull::Up));
-        Self {
-            pin,
-            stable_pressed: false,
-            counter: 0,
-        }
-    }
-
-    /// Returns `true` once when a fresh press is debounced.
-    fn pressed(&mut self) -> bool {
-        let raw_pressed = self.pin.is_low();
-        if raw_pressed == self.stable_pressed {
-            self.counter = 0;
-            return false;
-        }
-
-        self.counter = self.counter.saturating_add(1);
-        if self.counter < DEBOUNCE_SAMPLES {
-            return false;
-        }
-
-        self.stable_pressed = raw_pressed;
-        self.counter = 0;
-        raw_pressed
-    }
-}
 
 /// Fill the RMT pulse buffer with one frame for the SK6812 strip.
 ///

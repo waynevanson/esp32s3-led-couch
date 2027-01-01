@@ -11,4 +11,5 @@
 
 pub mod board;
 pub mod control;
+pub mod encoder_pins;
 pub mod sk6812;
