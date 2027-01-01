@@ -1,4 +1,11 @@
 fn main() {
+    // These linker flags only apply to the bare-metal ESP32-S3 firmware; host
+    // unit tests for the library must link with the normal system linker.
+    let target = std::env::var("TARGET").unwrap_or_default();
+    if !target.starts_with("xtensa-") {
+        return;
+    }
+
     // Make sure linkall.x is the last linker script.
     println!("cargo:rustc-link-arg=-Tlinkall.x");
 

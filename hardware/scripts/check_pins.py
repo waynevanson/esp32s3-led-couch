@@ -69,7 +69,7 @@ EXPECTED = {
     "I2C_SCL_GPIO": NET_TO_GPIO["I2C_SCL"],
 }
 
-BOARD_RS = ROOT / "crates" / "led-couch-core" / "src" / "board.rs"
+BOARD_RS = ROOT / "src" / "board.rs"
 text = BOARD_RS.read_text(encoding="utf-8")
 
 found: dict[str, object] = {}

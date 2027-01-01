@@ -694,7 +694,6 @@ dependencies = [
  "esp-bootloader-esp-idf",
  "esp-hal",
  "esp-println",
- "led-couch-core",
 ]
 
 [[package]]
@@ -969,10 +968,6 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
-
-[[package]]
-name = "led-couch-core"
-version = "0.1.0"
 
 [[package]]
 name = "libc"

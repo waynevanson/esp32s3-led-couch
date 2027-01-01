@@ -129,8 +129,8 @@ level shifter and wiring.
 - Firmware current model at full channel scale: R 12 mA, G 12 mA, B 18 mA,
   W 18 mA per pixel; the limiter scales all four channels down proportionally
   if the estimate exceeds 8 A. Real strips vary — measure yours and adjust
-  `CHANNEL_CURRENT_MA` in `crates/led-couch-core/src/control.rs` and
-  `FIRMWARE_CURRENT_BUDGET_MA` in `crates/led-couch-core/src/board.rs`.
+  `CHANNEL_CURRENT_MA` in `src/control.rs` and
+  `FIRMWARE_CURRENT_BUDGET_MA` in `src/board.rs`.
 - `+5V` is carried by an F.Cu pour on the right side of the board; GND returns
   through the B.Cu plane. Keep the USB cable and SELV wiring away from mains.
 

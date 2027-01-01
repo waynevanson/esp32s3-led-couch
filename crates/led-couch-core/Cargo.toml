@@ -1,9 +1,0 @@
-[package]
-name = "led-couch-core"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.100"
-
-[lib]
-name = "led_couch_core"
-path = "src/lib.rs"

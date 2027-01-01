@@ -10,7 +10,9 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 use esp_hal::{
-    Blocking, clock::CpuClock, delay::Delay,
+    Blocking,
+    clock::CpuClock,
+    delay::Delay,
     gpio::{Input, InputConfig, Level, Pull},
     main,
     pcnt::{
@@ -20,7 +22,7 @@ use esp_hal::{
     rmt::{PulseCode, Rmt, RmtConfig, TxChannel, TxConfig},
 };
 use esp_println::println;
-use led_couch_core::{
+use esp32_s3_led_couch::{
     board,
     control::{LightingState, Limits, Rgbw},
     sk6812::{self, TimingTicks},

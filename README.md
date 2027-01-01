@@ -37,7 +37,7 @@ Espressif crates are on their latest releases).
 nix develop
 
 # Pure logic tests (no hardware needed)
-cargo test -p led-couch-core --target x86_64-unknown-linux-gnu
+cargo test --lib --target x86_64-unknown-linux-gnu
 
 # Firmware build
 cargo build --release
@@ -53,10 +53,11 @@ GPIO43/GPIO44 (which the carrier board uses for I2C and the hue encoder).
 
 ### Pin constants and tuning
 
-- Hardware pin map and current budget: `crates/led-couch-core/src/board.rs`
+- Library modules: `src/lib.rs`
+- Hardware pin map and current budget: `src/board.rs`
 - Knob steps, defaults, colour/white mixing, gamma and current limiting:
-  `crates/led-couch-core/src/control.rs`
-- SK6812 timing and byte order: `crates/led-couch-core/src/sk6812.rs`
+  `src/control.rs`
+- SK6812 timing and byte order: `src/sk6812.rs`
 - Firmware wiring, RMT output and encoder/button setup: `src/bin/main.rs`
 - Hardware source of truth: `hardware/scripts/design.py`
 
@@ -129,12 +130,12 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 
 ```text
 .
-├── Cargo.toml / Cargo.lock           # Firmware binary + workspace
+├── Cargo.toml / Cargo.lock           # Single package: library + firmware binary
 ├── build.rs                          # linkall.x + nicer lld diagnostics
 ├── flake.nix / flake.lock            # single dev shell (firmware + hardware tools)
+├── src/lib.rs                        # host-testable no_std logic (library target)
+├── src/{board,control,sk6812}.rs     # pins, lighting math, SK6812 protocol
 ├── src/bin/main.rs                   # ESP32-S3 firmware entry point
-├── crates/led-couch-core/            # host-testable no_std logic
-│   └── src/{board,control,sk6812}.rs
 └── hardware/
     ├── README.md                     # board description, BOM, pinout
     ├── preview-top.png               # rendered board preview
