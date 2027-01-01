@@ -147,12 +147,10 @@ fn main() -> ! {
         max_current_ma: board::FIRMWARE_CURRENT_BUDGET_MA,
     };
     let mut state = LightingState::new();
-    let mut dirty = true;
 
     let delay = Delay::new();
+    let mut changed = true;
     loop {
-        let mut changed = false;
-
         let hue_steps = hue_encoder.take_detents();
         if hue_steps != 0 {
             state.adjust_hue(hue_steps);
@@ -194,10 +192,10 @@ fn main() -> ! {
             changed = true;
         }
 
-        if changed || dirty {
+        if changed {
             let pixel = state.render(limits);
             send_frame(&mut tx, &mut pulses, pixel, zero, one, reset);
-            dirty = false;
+            changed = false;
         }
 
         delay.delay_millis(board::LOOP_PERIOD_MS);
