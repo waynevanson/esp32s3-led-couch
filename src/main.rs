@@ -14,18 +14,17 @@ mod rotary_encoder;
 
 use debounced_button::DebouncedButton;
 use esp_hal::{
-    Blocking,
     clock::CpuClock,
     delay::Delay,
     gpio::Level,
     main,
     pcnt::Unit,
-    rmt::{PulseCode, Rmt, RmtConfig, TxChannel, TxConfig},
+    rmt::{PulseCode, Rmt, RmtConfig, TxConfig},
 };
 use esp_println::println;
 use esp32_s3_led_couch::{
     board,
-    control::{LightingState, Rgbw},
+    control::LightingState,
     sk6812::{self, TimingTicks},
 };
 use pulse_codes::PulseCodes;
@@ -36,20 +35,6 @@ use esp_backtrace as _;
 
 // This creates the app descriptor required by the ESP-IDF bootloader.
 esp_bootloader_esp_idf::esp_app_desc!();
-
-fn send_frame(
-    tx: &mut TxChannel<'_, Blocking>,
-    pulses: &mut PulseCodes,
-    pixel: Rgbw,
-    zero: PulseCode,
-    one: PulseCode,
-    reset: PulseCode,
-) {
-    pulses.encode_frame(pixel, zero, one, reset);
-    if let Err(error) = tx.transmit(pulses.as_mut_slice()) {
-        println!("RMT transmit error: {:?}", error);
-    }
-}
 
 #[main]
 fn main() -> ! {
@@ -164,7 +149,7 @@ fn main() -> ! {
 
         if changed {
             let pixel = state.render();
-            send_frame(&mut tx, &mut pulses, pixel, zero, one, reset);
+            pulses.send_frame(&mut tx, pixel, zero, one, reset);
             changed = false;
         }
 

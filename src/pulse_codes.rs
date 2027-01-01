@@ -1,8 +1,12 @@
 //! Owned RMT pulse buffer for one SK6812 frame.
 
 use alloc::vec::Vec;
-use esp_hal::rmt::PulseCode;
-use esp32_s3_led_couch::{board, control::Rgbw, sk6812};
+use esp_hal::{
+    Blocking,
+    rmt::{PulseCode, TxChannel},
+};
+use esp_println::println;
+use esp32_s3_led_couch::{control::Rgbw, sk6812};
 
 /// Owned RMT pulse buffer for one SK6812 frame.
 pub(crate) struct PulseCodes(Vec<PulseCode>);
@@ -26,20 +30,38 @@ impl PulseCodes {
         one: PulseCode,
         reset: PulseCode,
     ) {
-        let pulses = self.as_mut_slice();
         let bytes = sk6812::ordered_bytes(pixel);
+        let mut led = [zero; sk6812::PULSES_PER_LED];
         let mut index = 0;
-
-        for _ in 0..board::LEDS_PER_STRIP {
-            for byte in bytes {
-                for bit in sk6812::bits_msb_first(byte) {
-                    pulses[index] = if bit { one } else { zero };
-                    index += 1;
-                }
+        for byte in bytes {
+            for bit in sk6812::bits_msb_first(byte) {
+                led[index] = if bit { one } else { zero };
+                index += 1;
             }
         }
 
-        pulses[index] = reset;
+        let pulses = self.as_mut_slice();
+        let frame_end = pulses.len() - 1;
+        debug_assert!(frame_end.is_multiple_of(sk6812::PULSES_PER_LED));
+        let (chunks, _) = pulses[..frame_end].as_chunks_mut::<{ sk6812::PULSES_PER_LED }>();
+        for chunk in chunks {
+            *chunk = led;
+        }
+        pulses[frame_end] = reset;
+    }
+
+    pub(crate) fn send_frame(
+        &mut self,
+        tx: &mut TxChannel<'_, Blocking>,
+        pixel: Rgbw,
+        zero: PulseCode,
+        one: PulseCode,
+        reset: PulseCode,
+    ) {
+        self.encode_frame(pixel, zero, one, reset);
+        if let Err(error) = tx.transmit(self.as_mut_slice()) {
+            println!("RMT transmit error: {:?}", error);
+        }
     }
 
     pub(crate) fn as_mut_slice(&mut self) -> &mut [PulseCode] {

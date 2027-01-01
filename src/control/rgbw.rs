@@ -20,9 +20,4 @@ impl Rgbw {
     pub const fn new(r: u8, g: u8, b: u8, w: u8) -> Self {
         Self { r, g, b, w }
     }
-
-    /// Channels in RGBW order.
-    pub const fn channels(self) -> [u8; 4] {
-        [self.r, self.g, self.b, self.w]
-    }
 }

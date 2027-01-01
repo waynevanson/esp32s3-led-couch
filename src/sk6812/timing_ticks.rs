@@ -32,7 +32,7 @@ impl TimingTicks {
         let t1l = to_ticks(T1L_NS);
         let reset = to_ticks(RESET_US * 1000);
 
-        let fits = |v: u32| v >= 1 && v <= 0x7FFF;
+        let fits = |v: u32| (1..=0x7FFF).contains(&v);
         if !(fits(t0h) && fits(t0l) && fits(t1h) && fits(t1l) && fits(reset)) {
             return None;
         }

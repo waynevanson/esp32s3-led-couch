@@ -57,7 +57,7 @@ pub fn hsv_to_rgb(hue: u16, saturation: u8) -> (u8, u8, u8) {
     let c = saturation as u32; // chroma = V * S, with V = 255
     let sector = hue / 60;
     let f = (hue % 60) as u32;
-    let x = c * if sector % 2 == 0 { f } else { 60 - f } / 60;
+    let x = c * if sector.is_multiple_of(2) { f } else { 60 - f } / 60;
 
     let (r, g, b) = match sector {
         0 => (c, x, 0),
@@ -82,13 +82,17 @@ pub fn perceptual_brightness(brightness: u8) -> u32 {
     ((b * b + 127) / 255).max(1)
 }
 
+/// Per-pixel current contribution scaled by 255, in milliamp/255 units.
+const fn per_led_scaled(pixel: Rgbw) -> u64 {
+    pixel.r as u64 * CHANNEL_CURRENT_MA[0] as u64
+        + pixel.g as u64 * CHANNEL_CURRENT_MA[1] as u64
+        + pixel.b as u64 * CHANNEL_CURRENT_MA[2] as u64
+        + pixel.w as u64 * CHANNEL_CURRENT_MA[3] as u64
+}
+
 /// Estimated current draw for a rendered pixel across `led_count` LEDs.
 pub fn estimated_current_ma(pixel: Rgbw, led_count: u32) -> u32 {
-    let per_led_scaled = pixel.r as u32 * CHANNEL_CURRENT_MA[0]
-        + pixel.g as u32 * CHANNEL_CURRENT_MA[1]
-        + pixel.b as u32 * CHANNEL_CURRENT_MA[2]
-        + pixel.w as u32 * CHANNEL_CURRENT_MA[3];
-    ((per_led_scaled as u64 * led_count as u64 + 127) / 255) as u32
+    ((per_led_scaled(pixel) * led_count as u64 + 127) / 255) as u32
 }
 
 /// Scale all channels down proportionally if the pixel would exceed the budget.
@@ -97,11 +101,7 @@ fn limit_current(pixel: Rgbw, limits: Limits) -> Rgbw {
         return Rgbw::OFF;
     }
 
-    let per_led_scaled = pixel.r as u64 * CHANNEL_CURRENT_MA[0] as u64
-        + pixel.g as u64 * CHANNEL_CURRENT_MA[1] as u64
-        + pixel.b as u64 * CHANNEL_CURRENT_MA[2] as u64
-        + pixel.w as u64 * CHANNEL_CURRENT_MA[3] as u64;
-    let total_scaled = per_led_scaled * limits.led_count as u64;
+    let total_scaled = per_led_scaled(pixel) * limits.led_count as u64;
     let budget_scaled = limits.max_current_ma as u64 * 255;
 
     if total_scaled == 0 || total_scaled <= budget_scaled {
@@ -331,15 +331,12 @@ mod tests {
         s.saturation = 0; // warm white via the W emitter
         s.value = 255;
         s.brightness = 255;
-        let limits = Limits {
-            led_count: 600,
-            max_current_ma: 8_000,
-        };
+        let limits = LIMITS;
         let unlimited = s.render_with_limits(NO_LIMIT);
-        assert!(estimated_current_ma(unlimited, 600) > 8_000);
+        assert!(estimated_current_ma(unlimited, limits.led_count) > limits.max_current_ma);
 
         let limited = s.render_with_limits(limits);
-        assert!(estimated_current_ma(limited, 600) <= 8_000);
+        assert!(estimated_current_ma(limited, limits.led_count) <= limits.max_current_ma);
         assert!(limited.w > 0);
         assert_eq!(limited.r, 0);
         assert_eq!(limited.g, 0);
@@ -354,7 +351,7 @@ mod tests {
         s.value = 255;
         s.brightness = 255;
         let limits = Limits {
-            led_count: 600,
+            led_count: LIMITS.led_count,
             max_current_ma: 1_000,
         };
         let out = s.render_with_limits(limits);
@@ -362,14 +359,14 @@ mod tests {
         assert_eq!(out.g, 0);
         assert_eq!(out.b, 0);
         assert_eq!(out.w, 0);
-        assert!(estimated_current_ma(out, 600) <= 1_000);
+        assert!(estimated_current_ma(out, limits.led_count) <= limits.max_current_ma);
     }
 
     #[test]
     fn zero_budget_is_off() {
         let s = state();
         let limits = Limits {
-            led_count: 600,
+            led_count: LIMITS.led_count,
             max_current_ma: 0,
         };
         assert_eq!(s.render_with_limits(limits), Rgbw::OFF);
@@ -382,7 +379,7 @@ mod tests {
         s.value = 255;
         s.brightness = 255;
         let out = s.render();
-        assert!(estimated_current_ma(out, crate::board::TOTAL_LEDS) <= LIMITS.max_current_ma);
+        assert!(estimated_current_ma(out, LIMITS.led_count) <= LIMITS.max_current_ma);
         assert!(out.w > 0);
     }
 }
