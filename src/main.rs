@@ -108,25 +108,25 @@ fn main() -> ! {
     loop {
         let hue_steps = hue_encoder.take_detents();
         if !hue_steps.is_zero() {
-            state.adjust_hue(hue_steps);
+            state.hue.adjust(hue_steps);
             changed = true;
         }
 
         let saturation_steps = saturation_encoder.take_detents();
         if !saturation_steps.is_zero() {
-            state.adjust_saturation(saturation_steps);
+            state.saturation.adjust(saturation_steps);
             changed = true;
         }
 
         let value_steps = value_encoder.take_detents();
         if !value_steps.is_zero() {
-            state.adjust_value(value_steps);
+            state.value.adjust(value_steps);
             changed = true;
         }
 
         let brightness_steps = brightness_encoder.take_detents();
         if !brightness_steps.is_zero() {
-            state.adjust_brightness(brightness_steps);
+            state.brightness.adjust(brightness_steps);
             changed = true;
         }
 
@@ -135,11 +135,11 @@ fn main() -> ! {
             changed = true;
         }
         if saturation_button.pressed() {
-            state.press_saturation();
+            state.saturation.toggle();
             changed = true;
         }
         if value_button.pressed() {
-            state.press_value();
+            state.value.toggle();
             changed = true;
         }
         if brightness_button.pressed() {

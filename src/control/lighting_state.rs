@@ -1,8 +1,8 @@
 //! Knob-driven lighting state and OKLCH rendering.
 
 use super::{
-    Brightness, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE, Detents,
-    HUE_PRESETS, Hue, LIMITS, Limits, Rgbw, Saturation, Value, limit_current, oklch_to_rgb,
+    Brightness, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE, HUE_PRESETS,
+    Hue, LIMITS, Limits, Rgbw, Saturation, Value, limit_current, oklch_to_rgb,
     perceptual_brightness,
 };
 
@@ -34,43 +34,10 @@ impl LightingState {
         }
     }
 
-    /// Hue knob: endless rotation, wraps around the spectrum.
-    pub fn adjust_hue(&mut self, detents: Detents) {
-        self.hue.adjust(detents);
-    }
-
-    /// Saturation knob.
-    pub fn adjust_saturation(&mut self, detents: Detents) {
-        self.saturation.adjust(detents);
-    }
-
-    /// OKLCH lightness knob: scales the colour before the master brightness.
-    pub fn adjust_value(&mut self, detents: Detents) {
-        self.value.adjust(detents);
-    }
-
-    /// Master brightness knob. Turning it up from zero also turns the lights on.
-    pub fn adjust_brightness(&mut self, detents: Detents) {
-        self.brightness.adjust(detents);
-        if self.brightness.is_on() {
-            self.last_brightness = self.brightness;
-        }
-    }
-
     /// Hue push: cycle through a few useful colors.
     pub fn press_hue(&mut self) {
         self.hue = HUE_PRESETS[self.preset_index % HUE_PRESETS.len()];
         self.preset_index = (self.preset_index + 1) % HUE_PRESETS.len();
-    }
-
-    /// Saturation push: toggle between vivid color and desaturated white.
-    pub fn press_saturation(&mut self) {
-        self.saturation.toggle();
-    }
-
-    /// Value push: toggle between full and zero colour value.
-    pub fn press_value(&mut self) {
-        self.value.toggle();
     }
 
     /// Brightness push: toggle the whole fixture on/off.

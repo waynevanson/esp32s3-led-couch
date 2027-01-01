@@ -274,16 +274,16 @@ mod tests {
     fn hue_knob_is_endless_and_wraps() {
         let mut s = state();
         s.hue = hue(350);
-        s.adjust_hue(detents(1)); // +18 deg -> 368 -> 8
+        s.hue.adjust(detents(1)); // +18 deg -> 368 -> 8
         assert_eq!(s.hue.degrees(), 8);
 
         s.hue = hue(0);
-        s.adjust_hue(detents(-1)); // -18 -> 342
+        s.hue.adjust(detents(-1)); // -18 -> 342
         assert_eq!(s.hue.degrees(), 342);
 
         s.hue = hue(10);
-        s.adjust_hue(detents(-1));
-        s.adjust_hue(detents(1));
+        s.hue.adjust(detents(-1));
+        s.hue.adjust(detents(1));
         assert_eq!(s.hue.degrees(), 10);
     }
 
@@ -293,7 +293,7 @@ mod tests {
         let mut s = state();
         s.hue = hue(0);
         for _ in 0..20 {
-            s.adjust_hue(detents(1));
+            s.hue.adjust(detents(1));
         }
         assert_eq!(s.hue.degrees(), 0);
     }
@@ -302,24 +302,24 @@ mod tests {
     fn other_knobs_clamp() {
         let mut s = state();
         s.saturation = sat(250);
-        s.adjust_saturation(detents(10));
+        s.saturation.adjust(detents(10));
         assert_eq!(s.saturation.level(), 255);
         s.saturation = sat(5);
-        s.adjust_saturation(detents(-10));
+        s.saturation.adjust(detents(-10));
         assert_eq!(s.saturation.level(), 0);
 
         s.value = val(0);
-        s.adjust_value(detents(-1));
+        s.value.adjust(detents(-1));
         assert_eq!(s.value.level(), 0);
         s.value = val(255);
-        s.adjust_value(detents(1));
+        s.value.adjust(detents(1));
         assert_eq!(s.value.level(), 255);
 
         s.brightness = bright(0);
-        s.adjust_brightness(detents(-1));
+        s.brightness.adjust(detents(-1));
         assert_eq!(s.brightness.level(), 0);
         s.brightness = bright(255);
-        s.adjust_brightness(detents(1));
+        s.brightness.adjust(detents(1));
         assert_eq!(s.brightness.level(), 255);
     }
 
@@ -527,21 +527,29 @@ mod tests {
         assert_eq!(s.brightness, bright(0));
         s.press_brightness();
         assert_eq!(s.brightness, restored);
+
+        s.brightness = bright(0);
+        s.brightness.adjust(detents(2));
+        assert_eq!(s.brightness, bright(16));
+        s.press_brightness();
+        assert_eq!(s.brightness, bright(0));
+        s.press_brightness();
+        assert_eq!(s.brightness, bright(16));
     }
 
     #[test]
     fn buttons_toggle_and_cycle() {
         let mut s = state();
         s.saturation = sat(255);
-        s.press_saturation();
+        s.saturation.toggle();
         assert_eq!(s.saturation, sat(0));
-        s.press_saturation();
+        s.saturation.toggle();
         assert_eq!(s.saturation, sat(255));
 
         s.value = val(0);
-        s.press_value();
+        s.value.toggle();
         assert_eq!(s.value, val(255));
-        s.press_value();
+        s.value.toggle();
         assert_eq!(s.value, val(0));
 
         s.press_hue();
