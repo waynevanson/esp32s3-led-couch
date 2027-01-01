@@ -106,7 +106,7 @@ the firmware also debounces push buttons over 20 ms.
 | SW4 `BRIGHT`    | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8; push toggles on/off          |
 
 > If a knob moves in the opposite direction from what feels natural, swap the
-> A/B decoding in `setup_encoder()` in `src/bin/main.rs` (or swap A/B in
+> A/B decoding in `setup_encoder()` in `src/main.rs` (or swap A/B in
 > `design.py` and regenerate the hardware). `hardware/scripts/check_pins.py`
 > only checks GPIO assignment, not rotation polarity.
 

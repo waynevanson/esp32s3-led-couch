@@ -1,7 +1,7 @@
 #![cfg_attr(not(test), no_std)]
 //! Pure, host-testable logic for the ESP32-S3 LED couch controller.
 //!
-//! The firmware binary (`src/bin/main.rs`) wires the hardware peripherals to
+//! The firmware binary (`src/main.rs`) wires the hardware peripherals to
 //! these modules. Everything here is deterministic integer math with no
 //! hardware dependencies so it can be unit tested on the host with:
 //!

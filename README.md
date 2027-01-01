@@ -58,11 +58,11 @@ GPIO43/GPIO44 (which the carrier board uses for I2C and the hue encoder).
 - Knob steps, defaults, colour/white mixing, gamma and current limiting:
   `src/control.rs`
 - SK6812 timing and byte order: `src/sk6812.rs`
-- Firmware wiring, RMT output and encoder/button setup: `src/bin/main.rs`
+- Firmware wiring, RMT output and encoder/button setup: `src/main.rs`
 - Hardware source of truth: `hardware/scripts/design.py`
 
 If a knob turns in the opposite direction from what feels natural, swap the
-A/B decoding in `setup_encoder()` in `src/bin/main.rs` (or swap A/B in
+A/B decoding in `setup_encoder()` in `src/main.rs` (or swap A/B in
 `design.py` and regenerate the hardware). Firmware GPIO constants must stay in
 sync with the schematic; run:
 
@@ -135,7 +135,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 ├── flake.nix / flake.lock            # single dev shell (firmware + hardware tools)
 ├── src/lib.rs                        # host-testable no_std logic (library target)
 ├── src/{board,control,sk6812}.rs     # pins, lighting math, SK6812 protocol
-├── src/bin/main.rs                   # ESP32-S3 firmware entry point
+├── src/main.rs                       # ESP32-S3 firmware entry point
 └── hardware/
     ├── README.md                     # board description, BOM, pinout
     ├── preview-top.png               # rendered board preview

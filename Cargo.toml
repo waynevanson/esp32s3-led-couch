@@ -10,7 +10,7 @@ path = "src/lib.rs"
 
 [[bin]]
 name = "esp32-s3-led-couch"
-path = "src/bin/main.rs"
+path = "src/main.rs"
 
 # Hardware crates are only pulled in for the ESP32-S3 firmware target. This
 # keeps `cargo test --lib --target x86_64-unknown-linux-gnu` buildable on the
