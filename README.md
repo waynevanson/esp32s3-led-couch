@@ -9,16 +9,23 @@ four-knob control deck that drives two 5 m / 300-LED SK6812 RGBW strips from a
 
 ## What works in step 1
 
-| Knob | Silkscreen | Turn                                                         | Push                                              |
-| ---- | ---------- | ------------------------------------------------------------ | ------------------------------------------------- |
-| SW1  | `HUE`      | Endless OKLCH hue scroll; 18° per detent (20 detents = 360°) | Cycle colour presets                              |
-| SW2  | `SAT`      | Chroma 0..255, step 8                                        | Toggle vivid colour / desaturated white           |
-| SW3  | `VALUE`    | OKLCH lightness 0..255, step 8                               | Toggle full value / black                         |
-| SW4  | `BRIGHT`   | Master brightness 0..255, step 8 (applies to RGB and W)      | Toggle all lights on/off, restore last brightness |
+| Knob | Silkscreen | Turn                                                                            | Push                    |
+| ---- | ---------- | ------------------------------------------------------------------------------- | ----------------------- |
+| SW1  | `HUE`      | Endless OKLCH hue scroll; 18° per detent (20 detents = 360°; 1° in sniper mode) | Single: arm sniper mode |
+| SW2  | `SAT`      | Chroma 0..255, step 8 (1 in sniper mode)                                        | Single: arm sniper mode |
+| SW3  | `VALUE`    | OKLCH lightness 0..255, step 8 (1 in sniper mode)                               | Single: arm sniper mode |
+| SW4  | `BRIGHT`   | Master brightness 0..255, step 8 (1 in sniper mode; applies to RGB and W)       | Single: arm sniper mode |
 
 All four knobs have push switches, RC filtering and 10 kΩ pull-ups on the
 board. The encoder quadrature signals are decoded in hardware with the
 ESP32-S3 PCNT peripheral; button presses are debounced in firmware.
+
+Pressing a knob's button once arms sniper mode for that knob, making each
+detent adjust by the smallest step. Sniper mode exits after 3 seconds without
+encoder input or if the knob is turned in the opposite direction from its
+first sniper movement. Pressing any knob's button twice within one second
+resets all lighting values (hue, saturation, value and brightness) to their
+initial defaults and exits sniper mode.
 
 The firmware converts hue, saturation and value to sRGB through the OKLCH
 colour space with the [`palette`](https://crates.io/crates/palette) crate and
@@ -170,6 +177,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 │   ├── limits.rs                     # Limits struct
 │   ├── rgbw.rs                       # Rgbw struct
 │   ├── saturation.rs                 # Saturation struct
+│   ├── sniper.rs                     # Sniper mode/button timing struct
 │   └── value.rs                      # Value struct
 ├── src/sk6812.rs                     # SK6812 protocol helpers and tests
 ├── src/sk6812/

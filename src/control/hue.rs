@@ -11,6 +11,8 @@ impl Hue {
     pub const RANGE: u16 = 360;
     /// Degrees per encoder detent: an EC11 has 20 detents per revolution.
     pub const STEP_DEGREES: i32 = 18;
+    /// Degrees per encoder detent in sniper mode.
+    pub const FINE_STEP_DEGREES: i32 = 1;
 
     /// Create a hue from degrees, wrapping into `0..360`.
     pub const fn new(degrees: u16) -> Self {
@@ -26,8 +28,19 @@ impl Hue {
     /// Returns whether the angle changed.
     #[must_use]
     pub fn adjust(&mut self, detents: Detents) -> bool {
+        self.adjust_with_step(detents, Self::STEP_DEGREES)
+    }
+
+    /// Rotate by `detents` encoder steps using the smallest (sniper) step.
+    /// Returns whether the angle changed.
+    #[must_use]
+    pub fn adjust_fine(&mut self, detents: Detents) -> bool {
+        self.adjust_with_step(detents, Self::FINE_STEP_DEGREES)
+    }
+
+    fn adjust_with_step(&mut self, detents: Detents, step_degrees: i32) -> bool {
         let previous = self.0;
-        let delta = detents.count().saturating_mul(Self::STEP_DEGREES);
+        let delta = detents.count().saturating_mul(step_degrees);
         let degrees = (self.0 as i32).saturating_add(delta);
         self.0 = degrees.rem_euclid(Self::RANGE as i32) as u16;
         self.0 != previous

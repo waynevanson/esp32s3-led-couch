@@ -19,6 +19,7 @@ use esp_hal::{
     main,
     pcnt::Unit,
     rmt::{Rmt, RmtConfig, TxConfig},
+    time::Instant,
 };
 use esp_println::println;
 use esp32_s3_led_couch::{
@@ -78,7 +79,13 @@ fn main() -> ! {
                 peripherals.GPIO44, // HUE_A
                 peripherals.GPIO11, // HUE_B
             ),
-            |state, detents| state.hue.angle.adjust(detents),
+            |state, now_ms, detents| {
+                if state.hue_sniper.step(detents, now_ms) {
+                    state.hue.angle.adjust_fine(detents)
+                } else {
+                    state.hue.angle.adjust(detents)
+                }
+            },
         ),
         InputBinding::new(
             setup_encoder(
@@ -86,7 +93,13 @@ fn main() -> ! {
                 peripherals.GPIO9, // SAT_A
                 peripherals.GPIO8, // SAT_B
             ),
-            |state, detents| state.saturation.adjust(detents),
+            |state, now_ms, detents| {
+                if state.saturation_sniper.step(detents, now_ms) {
+                    state.saturation.adjust_fine(detents)
+                } else {
+                    state.saturation.adjust(detents)
+                }
+            },
         ),
         InputBinding::new(
             setup_encoder(
@@ -94,7 +107,13 @@ fn main() -> ! {
                 peripherals.GPIO6, // VALUE_A
                 peripherals.GPIO5, // VALUE_B
             ),
-            |state, detents| state.value.adjust(detents),
+            |state, now_ms, detents| {
+                if state.value_sniper.step(detents, now_ms) {
+                    state.value.adjust_fine(detents)
+                } else {
+                    state.value.adjust(detents)
+                }
+            },
         ),
         InputBinding::new(
             setup_encoder(
@@ -102,37 +121,74 @@ fn main() -> ! {
                 peripherals.GPIO3, // BRIGHT_A
                 peripherals.GPIO2, // BRIGHT_B
             ),
-            |state, detents| state.brightness.level.adjust(detents),
+            |state, now_ms, detents| {
+                if state.brightness_sniper.step(detents, now_ms) {
+                    state.brightness.level.adjust_fine(detents)
+                } else {
+                    state.brightness.level.adjust(detents)
+                }
+            },
         ),
     ];
 
     let mut buttons = [
         InputBinding::new(
             DebouncedButton::new(peripherals.GPIO10), // HUE_SW
-            |state, _| state.hue.cycle(),
+            |state, now_ms, _| {
+                if state.hue_sniper.press(now_ms) {
+                    state.reset()
+                } else {
+                    false
+                }
+            },
         ),
         InputBinding::new(
             DebouncedButton::new(peripherals.GPIO7), // SAT_SW
-            |state, _| state.saturation.toggle(),
+            |state, now_ms, _| {
+                if state.saturation_sniper.press(now_ms) {
+                    state.reset()
+                } else {
+                    false
+                }
+            },
         ),
         InputBinding::new(
             DebouncedButton::new(peripherals.GPIO4), // VALUE_SW
-            |state, _| state.value.toggle(),
+            |state, now_ms, _| {
+                if state.value_sniper.press(now_ms) {
+                    state.reset()
+                } else {
+                    false
+                }
+            },
         ),
         InputBinding::new(
             DebouncedButton::new(peripherals.GPIO1), // BRIGHT_SW
-            |state, _| state.brightness.toggle(),
+            |state, now_ms, _| {
+                if state.brightness_sniper.press(now_ms) {
+                    state.reset()
+                } else {
+                    false
+                }
+            },
         ),
     ];
 
     let mut state = LightingState::new();
 
     let delay = Delay::new();
+    let start = Instant::now();
     let mut changed = true;
     let mut last_pixel: Option<Rgbw> = None;
     loop {
-        changed |= apply_all(&mut encoders, &mut state);
-        changed |= apply_all(&mut buttons, &mut state);
+        let now_ms = start.elapsed().as_millis() as u32;
+        state.hue_sniper.tick(now_ms);
+        state.saturation_sniper.tick(now_ms);
+        state.value_sniper.tick(now_ms);
+        state.brightness_sniper.tick(now_ms);
+
+        changed |= apply_all(&mut encoders, &mut state, now_ms);
+        changed |= apply_all(&mut buttons, &mut state, now_ms);
 
         if changed {
             let pixel = state.render();

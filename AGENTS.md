@@ -82,20 +82,25 @@ features = ["libm"]`. Do not enable its `std` or `alloc` features: the
 
 - One file per struct under `src/control/` (`brightness.rs`,
   `brightness_state.rs`, `detents.rs`, `hue.rs`, `hue_state.rs`,
-  `lighting_state.rs`, `limits.rs`, `rgbw.rs`, `saturation.rs`, `value.rs`)
-  and `src/sk6812/` (`timing_ticks.rs`). Re-export public types from
-  `src/control.rs`. Give new structs their own file.
+  `lighting_state.rs`, `limits.rs`, `rgbw.rs`, `saturation.rs`, `sniper.rs`,
+  `value.rs`) and `src/sk6812/` (`timing_ticks.rs`). Re-export public types
+  from `src/control.rs`. Give new structs their own file.
 - Knob values are strict newtypes with private inner values (`Hue`,
   `Saturation`, `Value`, `Brightness`, `Detents`). Preserve their invariants
   and pass them through the pipeline rather than raw integers.
 - `LightingState` fields are public and mutated directly through their
   newtype methods:
-  - `state.hue.angle.adjust(detents)`, `state.hue.cycle()`
-  - `state.saturation.adjust(detents)`, `state.saturation.toggle()`
-  - `state.value.adjust(detents)`, `state.value.toggle()`
-  - `state.brightness.level.adjust(detents)`, `state.brightness.toggle()`
+  - `state.hue.angle.adjust(detents)` / `adjust_fine(detents)`
+  - `state.saturation.adjust(detents)` / `adjust_fine(detents)`
+  - `state.value.adjust(detents)` / `adjust_fine(detents)`
+  - `state.brightness.level.adjust(detents)` / `adjust_fine(detents)`
     Do not add single-field forwarding methods to `LightingState`.
-    `BrightnessState.last_level` and `HueState.preset_index` stay private.
+    `LightingState::reset()` restores all defaults and clears sniper modes.
+- Per-knob sniper mode and button timing live in `Sniper`
+  (`state.hue_sniper`, `state.saturation_sniper`, `state.value_sniper`,
+  `state.brightness_sniper`). A single press arms fine stepping; a double
+  press within 1 s triggers reset; fine mode exits after 3 s idle or on
+  reversing the first direction.
 - Color pipeline is **OKLCH**, not HSV. `src/control.rs` has
   `oklch_color`/`oklch_to_rgb` (palette crate, sRGB gamut cusp search,
   white→cusp saturation blend, gamut clamping). Keep hue exact, stay in the

@@ -15,13 +15,13 @@ pub(crate) trait PhysicalInput {
 pub(crate) trait InputAction {
     /// Poll the input; if it changed, apply the change and report whether the
     /// state changed.
-    fn apply(&mut self, state: &mut LightingState) -> bool;
+    fn apply(&mut self, state: &mut LightingState, now_ms: u32) -> bool;
 }
 
 /// Action invoked when the bound input reports a change. Storing a function
 /// pointer keeps bindings with the same input type the same concrete type, so
 /// they fit in a plain fixed-size array without trait objects.
-type Action<C> = fn(&mut LightingState, C) -> bool;
+type Action<C> = fn(&mut LightingState, u32, C) -> bool;
 
 /// Binds a physical input to an action: poll the input, skip when it did not
 /// change, otherwise apply the change to the lighting state.
@@ -37,19 +37,23 @@ impl<I: PhysicalInput> InputBinding<I> {
 }
 
 impl<I: PhysicalInput> InputAction for InputBinding<I> {
-    fn apply(&mut self, state: &mut LightingState) -> bool {
+    fn apply(&mut self, state: &mut LightingState, now_ms: u32) -> bool {
         match self.input.take_change() {
-            Some(change) => (self.action)(state, change),
+            Some(change) => (self.action)(state, now_ms, change),
             None => false,
         }
     }
 }
 
 /// Poll every binding and report whether any of them changed the state.
-pub(crate) fn apply_all<B: InputAction>(bindings: &mut [B], state: &mut LightingState) -> bool {
+pub(crate) fn apply_all<B: InputAction>(
+    bindings: &mut [B],
+    state: &mut LightingState,
+    now_ms: u32,
+) -> bool {
     let mut changed = false;
     for binding in bindings {
-        changed |= binding.apply(state);
+        changed |= binding.apply(state, now_ms);
     }
     changed
 }

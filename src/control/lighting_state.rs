@@ -2,7 +2,8 @@
 
 use super::{
     BrightnessState, DEFAULT_BRIGHTNESS, DEFAULT_HUE, DEFAULT_SATURATION, DEFAULT_VALUE, HueState,
-    LIMITS, Limits, Rgbw, Saturation, Value, limit_current, oklch_to_rgb, perceptual_brightness,
+    LIMITS, Limits, Rgbw, Saturation, Sniper, Value, limit_current, oklch_to_rgb,
+    perceptual_brightness,
 };
 
 /// Everything the knobs control.
@@ -17,6 +18,14 @@ pub struct LightingState {
     pub value: Value,
     /// Master brightness for both RGB and white. 0 is "off".
     pub brightness: BrightnessState,
+    /// Sniper-mode state for the hue knob.
+    pub hue_sniper: Sniper,
+    /// Sniper-mode state for the saturation knob.
+    pub saturation_sniper: Sniper,
+    /// Sniper-mode state for the value knob.
+    pub value_sniper: Sniper,
+    /// Sniper-mode state for the brightness knob.
+    pub brightness_sniper: Sniper,
 }
 
 impl LightingState {
@@ -26,7 +35,20 @@ impl LightingState {
             saturation: DEFAULT_SATURATION,
             value: DEFAULT_VALUE,
             brightness: BrightnessState::new(DEFAULT_BRIGHTNESS),
+            hue_sniper: Sniper::new(),
+            saturation_sniper: Sniper::new(),
+            value_sniper: Sniper::new(),
+            brightness_sniper: Sniper::new(),
         }
+    }
+
+    /// Restore all knob values and sniper modes to their initial defaults.
+    /// Returns whether anything changed.
+    #[must_use]
+    pub fn reset(&mut self) -> bool {
+        let previous = *self;
+        *self = Self::new();
+        *self != previous
     }
 
     /// Render the final RGBW channel values for the current state using the

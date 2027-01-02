@@ -18,6 +18,7 @@ mod lighting_state;
 mod limits;
 mod rgbw;
 mod saturation;
+mod sniper;
 mod value;
 
 pub use brightness::Brightness;
@@ -29,6 +30,7 @@ pub use lighting_state::LightingState;
 pub use limits::Limits;
 pub use rgbw::Rgbw;
 pub use saturation::Saturation;
+pub use sniper::Sniper;
 pub use value::Value;
 
 use palette::{
@@ -41,18 +43,6 @@ pub const DEFAULT_HUE: Hue = Hue::new(30);
 pub const DEFAULT_SATURATION: Saturation = Saturation::new(255);
 pub const DEFAULT_VALUE: Value = Value::new(255);
 pub const DEFAULT_BRIGHTNESS: Brightness = Brightness::new(64);
-
-/// Hue values cycled by pressing the hue knob, in OKLCH degrees
-/// (red, orange, yellow, green, cyan, blue, violet).
-pub const HUE_PRESETS: [Hue; 7] = [
-    Hue::new(29),
-    Hue::new(60),
-    Hue::new(110),
-    Hue::new(142),
-    Hue::new(195),
-    Hue::new(264),
-    Hue::new(300),
-];
 
 /// Power/current constraints for the carrier board and both SK6812 strips.
 pub const LIMITS: Limits = Limits {
@@ -538,50 +528,88 @@ mod tests {
     }
 
     #[test]
-    fn brightness_push_toggles_and_restores() {
-        let mut s = state();
-        let initial = s.brightness.level;
-        assert!(s.brightness.toggle());
-        assert!(!s.brightness.level.is_on());
-        assert!(s.brightness.toggle());
-        assert_eq!(s.brightness.level, initial);
+    fn sniper_fine_steps_are_the_smallest_increment() {
+        let mut h = hue(10);
+        assert!(h.adjust_fine(detents(1)));
+        assert_eq!(h.degrees(), 11);
+        assert!(h.adjust_fine(detents(-1)));
+        assert_eq!(h.degrees(), 10);
 
-        s.brightness = brightness(0);
-        assert!(s.brightness.level.adjust(detents(2)));
-        assert_eq!(s.brightness.level, bright(16));
-        assert!(s.brightness.toggle());
-        assert_eq!(s.brightness.level, bright(0));
-        assert!(s.brightness.toggle());
-        assert_eq!(s.brightness.level, bright(16));
+        let mut s = sat(0);
+        assert!(s.adjust_fine(detents(1)));
+        assert_eq!(s.level(), 1);
+        let mut v = val(0);
+        assert!(v.adjust_fine(detents(1)));
+        assert_eq!(v.level(), 1);
+        let mut b = bright(0);
+        assert!(b.adjust_fine(detents(1)));
+        assert_eq!(b.level(), 1);
+
+        let mut max = sat(255);
+        assert!(!max.adjust_fine(detents(1)));
+        assert_eq!(max.level(), 255);
     }
 
     #[test]
-    fn buttons_toggle_and_cycle() {
+    fn sniper_mode_is_fine_in_one_direction_and_exits_on_reverse() {
+        let mut sniper = Sniper::new();
+        assert!(!sniper.press(0));
+        assert!(sniper.is_active());
+
+        assert!(sniper.step(detents(1), 100));
+        assert!(sniper.step(detents(2), 200));
+        assert!(sniper.is_active());
+
+        assert!(!sniper.step(detents(-1), 300));
+        assert!(!sniper.is_active());
+        assert!(!sniper.step(detents(1), 400));
+    }
+
+    #[test]
+    fn sniper_mode_exits_after_three_seconds_without_input() {
+        let mut sniper = Sniper::new();
+        assert!(!sniper.press(0));
+        assert!(sniper.step(detents(1), 1_000));
+
+        sniper.tick(3_999);
+        assert!(sniper.is_active());
+        assert!(sniper.step(detents(1), 3_999));
+
+        sniper.tick(6_998);
+        assert!(sniper.is_active());
+        sniper.tick(6_999);
+        assert!(!sniper.is_active());
+        assert!(!sniper.step(detents(1), 6_999));
+    }
+
+    #[test]
+    fn double_press_within_a_second_requests_reset() {
+        let mut sniper = Sniper::new();
+        assert!(!sniper.press(100));
+        assert!(sniper.is_active());
+        assert!(sniper.press(1_100));
+        assert!(!sniper.is_active());
+        assert!(!sniper.press(1_500));
+
+        let mut sniper = Sniper::new();
+        assert!(!sniper.press(0));
+        assert!(!sniper.press(1_001));
+        assert!(sniper.is_active());
+    }
+
+    #[test]
+    fn reset_restores_initial_values_and_clears_sniper_modes() {
         let mut s = state();
-        s.saturation = sat(255);
-        assert!(s.saturation.toggle());
-        assert_eq!(s.saturation, sat(0));
-        assert!(s.saturation.toggle());
-        assert_eq!(s.saturation, sat(255));
+        s.hue.angle = hue(200);
+        s.saturation = sat(12);
+        s.value = val(34);
+        s.brightness = brightness(0);
+        assert!(!s.hue_sniper.press(0));
+        assert!(s.hue_sniper.is_active());
 
-        s.value = val(0);
-        assert!(s.value.toggle());
-        assert_eq!(s.value, val(255));
-        assert!(s.value.toggle());
-        assert_eq!(s.value, val(0));
-
-        assert!(s.hue.cycle());
-        assert_eq!(s.hue.angle, HUE_PRESETS[0]);
-        assert!(s.hue.cycle());
-        assert_eq!(s.hue.angle, HUE_PRESETS[1]);
-
-        // Cycling to the currently active preset hue reports no change, but
-        // still advances the preset index for the next press.
-        s.hue.angle = HUE_PRESETS[2];
-        assert!(!s.hue.cycle());
-        assert_eq!(s.hue.angle, HUE_PRESETS[2]);
-        assert!(s.hue.cycle());
-        assert_eq!(s.hue.angle, HUE_PRESETS[3]);
+        assert!(s.reset());
+        assert_eq!(s, state());
+        assert!(!s.reset());
     }
 
     #[test]

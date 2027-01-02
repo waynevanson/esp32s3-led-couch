@@ -9,6 +9,8 @@ pub struct Saturation(u8);
 impl Saturation {
     /// Step per encoder detent.
     pub const STEP: i32 = 8;
+    /// Step per encoder detent in sniper mode.
+    pub const FINE_STEP: i32 = 1;
 
     pub const fn new(level: u8) -> Self {
         Self(level)
@@ -24,15 +26,18 @@ impl Saturation {
 
     #[must_use]
     pub fn adjust(&mut self, detents: Detents) -> bool {
-        let previous = self.0;
-        self.0 = step_u8(self.0, detents, Self::STEP);
-        self.0 != previous
+        self.adjust_with_step(detents, Self::STEP)
     }
 
+    /// Adjust using the smallest (sniper) step.
     #[must_use]
-    pub fn toggle(&mut self) -> bool {
+    pub fn adjust_fine(&mut self, detents: Detents) -> bool {
+        self.adjust_with_step(detents, Self::FINE_STEP)
+    }
+
+    fn adjust_with_step(&mut self, detents: Detents, step: i32) -> bool {
         let previous = self.0;
-        self.0 = if self.0 == 0 { u8::MAX } else { 0 };
+        self.0 = step_u8(self.0, detents, step);
         self.0 != previous
     }
 }

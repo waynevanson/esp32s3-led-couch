@@ -1,29 +1,15 @@
-//! Hue angle with push-cycle preset memory.
+//! Hue angle state for the hue knob.
 
-use super::{HUE_PRESETS, Hue};
+use super::Hue;
 
-/// Hue knob state: the current hue angle and the next preset to cycle to.
+/// Hue knob state: the current hue angle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct HueState {
     pub angle: Hue,
-    preset_index: usize,
 }
 
 impl HueState {
     pub const fn new(angle: Hue) -> Self {
-        Self {
-            angle,
-            preset_index: 0,
-        }
-    }
-
-    /// Hue push: cycle through the preset hues. Returns whether the hue angle
-    /// changed.
-    #[must_use]
-    pub fn cycle(&mut self) -> bool {
-        let previous = self.angle;
-        self.angle = HUE_PRESETS[self.preset_index % HUE_PRESETS.len()];
-        self.preset_index = (self.preset_index + 1) % HUE_PRESETS.len();
-        self.angle != previous
+        Self { angle }
     }
 }

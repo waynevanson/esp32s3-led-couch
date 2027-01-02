@@ -107,12 +107,18 @@ capacitor for A/B and a 100 nF capacitor for the push switch. The ESP32-S3
 PCNT peripheral decodes quadrature in hardware (with a 10 µs glitch filter);
 the firmware also debounces push buttons over 20 ms.
 
-| Encoder      | Net prefix |      A |      B |     SW | Firmware behaviour                                        |
-| ------------ | ---------- | -----: | -----: | -----: | --------------------------------------------------------- |
-| SW1 `HUE`    | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless OKLCH hue scroll, 18°/detent; push cycles presets |
-| SW2 `SAT`    | SAT        |  GPIO9 |  GPIO8 |  GPIO7 | OKLCH chroma 0..255, step 8; push toggles vivid/white     |
-| SW3 `VALUE`  | VALUE      |  GPIO6 |  GPIO5 |  GPIO4 | OKLCH lightness 0..255, step 8; push toggles 0/255        |
-| SW4 `BRIGHT` | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8; push toggles on/off            |
+| Encoder      | Net prefix |      A |      B |     SW | Firmware behaviour                   |
+| ------------ | ---------- | -----: | -----: | -----: | ------------------------------------ |
+| SW1 `HUE`    | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless OKLCH hue scroll, 18°/detent |
+| SW2 `SAT`    | SAT        |  GPIO9 |  GPIO8 |  GPIO7 | OKLCH chroma 0..255, step 8          |
+| SW3 `VALUE`  | VALUE      |  GPIO6 |  GPIO5 |  GPIO4 | OKLCH lightness 0..255, step 8       |
+| SW4 `BRIGHT` | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8            |
+
+All four push switches share the same firmware gestures: a single press arms
+sniper mode for that knob, where each detent moves by the smallest step (1°
+for hue, 1 level for the others); sniper mode exits after 3 seconds without
+encoder input or on reversing direction. A double press within one second
+resets all lighting values to their initial defaults.
 
 > If a knob moves in the opposite direction from what feels natural, swap the
 > A/B decoding in `setup_encoder()` in `src/rotary_encoder.rs` (or swap A/B in
