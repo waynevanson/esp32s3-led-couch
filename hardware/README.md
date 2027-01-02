@@ -53,9 +53,13 @@ hardware/scripts/
     (61.5, 85.0), pin 2 = +5V at (52.3, 85.0)
 
 - **Power path:** J1 → 4.0 mm B.Cu 5V_IN trace → F1 (10 A) → `+5V` F.Cu copper
-  pour (x = 23.8..81.5 mm, y = 34.0..98.5 mm) → J2/J3/J4 pin 1. Return path is
-  the full B.Cu GND plane; all GND pads are through-hole and connect directly
-  to the plane.
+  pour (x = 23.8..81.5 mm, y = 34.0..98.5 mm) → ESP32-S3-Zero pad 1, U2 7405
+  VCC/pull-ups, and J2/J3/J4 pin 1. The PSU therefore powers the whole
+  controller (the ESP32's onboard regulator makes `+3V3` for the encoders).
+  Return path is the full B.Cu GND plane; all GND pads are through-hole and
+  connect directly to the plane.
+  **USB is data/console only:** the ESP32-S3-Zero ties USB VBUS directly to its
+  5V pad, so never connect USB power while the fused PSU 5 V rail is present.
 - **Level shifter:** U2 7405 (DIP-14, open-collector hex inverter, 16 mA sink; the 470 Ω pull-ups draw ~10.6 mA per gate). Gates 1–2
   level-shift strip 1 and gates 3–4 level-shift strip 2 from `LED_DATA_3V3`
   (with 10 kΩ pulldown R4). R17–R20 are 470 Ω pull-ups to +5V on the four gate
@@ -248,10 +252,12 @@ Notes on `gen_pcb.py`:
 2. Check for shorts between `5V_IN`/`+5V` and `GND` before inserting the fuse.
 3. Solder the connectors, 7405, encoders, through-hole passives and the 2×9
    headers for the ESP32-S3-Zero; verify C1, C3 and D1 polarity.
-4. Flash the firmware with the strip outputs disconnected and confirm the
-   Wi-Fi/ESP32 module boots and prints over USB Serial/JTAG.
-5. Insert the 10 A fuse, connect the 5 V supply (with J1 polarity correct) and
-   confirm the D1 power LED lights.
+4. With the PSU disconnected and strip outputs disconnected, flash the firmware
+   over USB and confirm the ESP32 module boots and prints over USB
+   Serial/JTAG. Unplug USB.
+5. Insert the 10 A fuse and connect the 5 V supply (with J1 polarity correct).
+   Confirm the D1 power LED lights, the ESP32-S3-Zero `+3V3` rail reads 3.3 V
+   and the controller is powered from the PSU.
 6. Connect the strips to J2/J3 (pin 1 = +5V, pin 2 = DATA, pin 3 = GND) and
    test each knob. Use J4 for extra power injection on long 5 m runs.
 7. If a knob's rotation direction is reversed, adjust the firmware A/B decoding

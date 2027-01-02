@@ -140,8 +140,10 @@ Summary (carrier PCB):
 - 4 × SR1230 rotary encoders with push switches (30 detents / 15 pulses per revolution, 19 mm shaft spacing)
 - 7405 open-collector 3.3 V → 5 V level shifter for SK6812 data (two gates
   per output, 470 Ω pull-ups, two outputs through 330 Ω series resistors)
-- 5 V input terminal → 10 A ATO blade fuse → `+5V` copper pour →
-  STRIP 1, STRIP 2 and 5V AUX terminals
+- 5 V PSU input terminal → 10 A ATO blade fuse → `+5V` copper pour powering
+  the ESP32-S3-Zero, 7405 level shifter/pull-ups, STRIP 1, STRIP 2 and 5V AUX
+  terminals (USB is data/console only; do not connect USB power while the PSU
+  rail is live)
 - 1000 µF bulk capacitor, 10 µF + 100 nF decoupling, 5 V power LED
 - 4 × M3 mounting holes
 
