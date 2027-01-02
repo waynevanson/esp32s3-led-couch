@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Generate hardware/kicad/couch-controller.kicad_sch from design.py.
 
-The schematic is drawn with net labels on short pin stubs so connectivity is
-unambiguous and verifiable by exporting a netlist with kicad-cli.
+The schematic is drawn with short pin stubs, net labels and orthogonal wires
+between signal pins. Power nets (+3V3, +5V, GND) use KiCad power symbols.
 """
 
 from __future__ import annotations
 
 import glob
+import heapq
+import itertools
 import os
 import sys
 import uuid
@@ -23,6 +25,8 @@ OUT_SCH = KICAD_DIR / "couch-controller.kicad_sch"
 
 PROJECT_NAME = "couch-controller"
 STUB = 2.54
+GRID = 1.27
+POWER_SYMBOL_NETS = {"GND", "+5V", "+3V3"}
 
 
 # ---------------------------------------------------------------------------
@@ -269,6 +273,135 @@ def label_angle(dx: float, dy: float) -> tuple[int, str]:
     return 270, "right bottom"
 
 
+def to_grid(value: float) -> int:
+    return int(round(value / GRID))
+
+
+def from_grid(value: int) -> float:
+    return round(value * GRID, 3)
+
+
+def mark_line(
+    cells: set[tuple[int, int]], a: tuple[int, int], b: tuple[int, int]
+) -> None:
+    """Mark all grid cells along an orthogonal line segment."""
+    x0, y0 = a
+    x1, y1 = b
+    if x0 == x1:
+        step = 1 if y1 >= y0 else -1
+        for y in range(y0, y1 + step, step):
+            cells.add((x0, y))
+    elif y0 == y1:
+        step = 1 if x1 >= x0 else -1
+        for x in range(x0, x1 + step, step):
+            cells.add((x, y0))
+    else:
+        raise ValueError(f"non-orthogonal line {a} -> {b}")
+
+
+def route_manhattan(
+    start: tuple[int, int],
+    goal: tuple[int, int],
+    blocked: set[tuple[int, int]],
+    h_wires: set[tuple[int, int]],
+    v_wires: set[tuple[int, int]],
+    wire_vertices: set[tuple[int, int]],
+) -> list[tuple[int, int]] | None:
+    """A* orthogonal router on the schematic grid.
+
+    Existing wires may only be crossed perpendicularly through a straight
+    interior cell; crossings do not create junctions in KiCad.
+    """
+    if start == goal:
+        return [start]
+
+    blocked = blocked - {start, goal}
+    dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    # Directions 0/1 are horizontal, 2/3 are vertical.
+
+    def heuristic(p: tuple[int, int]) -> int:
+        return abs(p[0] - goal[0]) + abs(p[1] - goal[1])
+
+    start_state = (start[0], start[1], -1)
+    frontier: list[tuple[int, int, int, int, int]] = [
+        (heuristic(start), 0, start[0], start[1], -1)
+    ]
+    came: dict[tuple[int, int, int], tuple[int, int, int]] = {}
+    cost_so_far: dict[tuple[int, int, int], int] = {start_state: 0}
+
+    while frontier:
+        _, cost, x, y, direction = heapq.heappop(frontier)
+        state = (x, y, direction)
+        if cost > cost_so_far.get(state, 10**9):
+            continue
+        if (x, y) == goal:
+            path = [(x, y)]
+            while state != start_state:
+                state = came[state]
+                path.append((state[0], state[1]))
+            path.reverse()
+            return path
+
+        # A wire that entered a crossed cell must continue straight through it.
+        if (x, y) in h_wires or (x, y) in v_wires:
+            if (x, y) in h_wires and (x, y) in v_wires:
+                continue
+            if direction < 0:
+                continue
+            if (x, y) in h_wires and direction < 2:
+                continue
+            if (x, y) in v_wires and direction >= 2:
+                continue
+        else:
+            pass
+
+        for nd, (dx, dy) in enumerate(dirs):
+            nx, ny = x + dx, y + dy
+            if not (0 <= nx <= 330 and 0 <= ny <= 234):
+                continue
+            if (nx, ny) in blocked:
+                continue
+            if (nx, ny) == goal:
+                pass
+            else:
+                if (nx, ny) in wire_vertices:
+                    continue
+                if (nx, ny) in h_wires and (nx, ny) in v_wires:
+                    continue
+                if (nx, ny) in h_wires and nd < 2:
+                    continue
+                if (nx, ny) in v_wires and nd >= 2:
+                    continue
+
+            turn_cost = 0 if nd == direction else 1
+            crossing_cost = 8 if (nx, ny) in h_wires or (nx, ny) in v_wires else 0
+            new_cost = cost + 1 + turn_cost + crossing_cost
+            nstate = (nx, ny, nd)
+            if new_cost < cost_so_far.get(nstate, 10**9):
+                cost_so_far[nstate] = new_cost
+                came[nstate] = state
+                heapq.heappush(
+                    frontier,
+                    (new_cost + heuristic((nx, ny)), new_cost, nx, ny, nd),
+                )
+    return None
+
+
+def simplify_path(path: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Drop intermediate collinear grid points."""
+    if len(path) <= 2:
+        return path
+    result = [path[0]]
+    for prev, cur, nxt in zip(path, path[1:], path[2:]):
+        d1 = (cur[0] - prev[0], cur[1] - prev[1])
+        d2 = (nxt[0] - cur[0], nxt[1] - cur[1])
+        if d1 == d2:
+            continue
+        result.append(cur)
+    result.append(path[-1])
+    return result
+
+
 def build():
     root_uuid = new_uuid()
     lib_blocks: dict[str, str] = {}
@@ -330,6 +463,57 @@ def build():
 
     def snap(value: float) -> float:
         return round(value / 1.27) * 1.27
+
+    # Routing bookkeeping: existing stubs and symbol bodies are obstacles.
+    pin_records: dict[str, list[dict]] = {}
+    stub_cells: set[tuple[int, int]] = set()
+    hard_blocked: set[tuple[int, int]] = set()
+
+    for comp in design.COMPONENTS:
+        sx, sy = snap(comp.sch_x), snap(comp.sch_y)
+        pins = symbol_pins[comp.symbol]
+        pin_positions = []
+        for pin in pins:
+            px = sx + pin["x"]
+            py = sy - pin["y"]
+            pin_positions.append((px, py))
+        if pin_positions:
+            xs = [p[0] for p in pin_positions]
+            ys = [p[1] for p in pin_positions]
+            gx0, gx1 = to_grid(min(xs)) - 1, to_grid(max(xs)) + 1
+            gy0, gy1 = to_grid(min(ys)) - 1, to_grid(max(ys)) + 1
+            for gx in range(gx0, gx1 + 1):
+                for gy in range(gy0, gy1 + 1):
+                    hard_blocked.add((gx, gy))
+
+    for comp in design.COMPONENTS:
+        sx, sy = snap(comp.sch_x), snap(comp.sch_y)
+        pins = symbol_pins[comp.symbol]
+        pin_by_number = {p["number"]: p for p in pins}
+        pin_records[comp.ref] = []
+        for pin_number, net in comp.pins.items():
+            if net == "NC":
+                continue
+            pin = pin_by_number[pin_number]
+            px = sx + pin["x"]
+            py = sy - pin["y"]
+            dx, dy = make_stub(px, py, pin["angle"])
+            ex = px + dx * STUB
+            ey = py + dy * STUB
+            pin_records[comp.ref].append(
+                {
+                    "ref": comp.ref,
+                    "pin": pin_number,
+                    "net": net,
+                    "ex": ex,
+                    "ey": ey,
+                }
+            )
+            mark_line(
+                stub_cells,
+                (to_grid(px), to_grid(py)),
+                (to_grid(ex), to_grid(ey)),
+            )
 
     for comp in design.COMPONENTS:
         sx, sy = snap(comp.sch_x), snap(comp.sch_y)
@@ -508,6 +692,141 @@ def build():
                 body.append("\t\t)")
                 body.append(f'\t\t(uuid "{new_uuid()}")')
                 body.append("\t)")
+
+    # ---- Routed signal wires ------------------------------------------
+    def endpoint_mm(record: dict) -> tuple[int, int]:
+        return to_grid(record["ex"]), to_grid(record["ey"])
+
+    hard_blocked |= stub_cells
+
+    # Power flags at the bottom of the sheet are fixed obstacles too.
+    for flag_counter in (1, 2):
+        fx = snap(30.0 + flag_counter * 15.0)
+        fy = snap(260.0)
+        mark_line(
+            hard_blocked,
+            (to_grid(fx), to_grid(fy)),
+            (to_grid(fx), to_grid(fy + 2.54)),
+        )
+
+    nets: dict[str, list[dict]] = {}
+    for records in pin_records.values():
+        for record in records:
+            if record["net"] in POWER_SYMBOL_NETS:
+                continue
+            nets.setdefault(record["net"], []).append(record)
+
+    h_wires: set[tuple[int, int]] = set()
+    v_wires: set[tuple[int, int]] = set()
+    wire_vertices: set[tuple[int, int]] = set()
+    routed_wire_entries: list[str] = []
+    junction_cells: set[tuple[int, int]] = set()
+    endpoint_count: dict[tuple[int, int], int] = {}
+
+    def add_wire(a: tuple[int, int], b: tuple[int, int]) -> None:
+        if a == b:
+            return
+        ax, ay = from_grid(a[0]), from_grid(a[1])
+        bx, by = from_grid(b[0]), from_grid(b[1])
+        routed_wire_entries.extend(
+            [
+                "\t(wire",
+                "\t\t(pts",
+                f"\t\t\t(xy {ax:.3f} {ay:.3f}) (xy {bx:.3f} {by:.3f})",
+                "\t\t)",
+                "\t\t(stroke",
+                "\t\t\t(width 0)",
+                "\t\t\t(type default)",
+                "\t\t)",
+                f'\t\t(uuid "{new_uuid()}")',
+                "\t)",
+            ]
+        )
+        # Record interior cells by orientation; endpoints/bends are vertices.
+        wire_vertices.add(a)
+        wire_vertices.add(b)
+        if a[1] == b[1]:
+            step = 1 if b[0] > a[0] else -1
+            for x in range(a[0] + step, b[0], step):
+                h_wires.add((x, a[1]))
+        elif a[0] == b[0]:
+            step = 1 if b[1] > a[1] else -1
+            for y in range(a[1] + step, b[1], step):
+                v_wires.add((a[0], y))
+        else:
+            raise ValueError(f"non-orthogonal wire {a} -> {b}")
+
+    def order_pins(records: list[dict]) -> list[dict]:
+        if len(records) <= 2:
+            return records
+        best: list[dict] | None = None
+        best_cost = None
+
+        for perm in itertools.permutations(records):
+            cost = 0
+            for a, b in zip(perm, perm[1:]):
+                ga, gb = endpoint_mm(a), endpoint_mm(b)
+                cost += abs(ga[0] - gb[0]) + abs(ga[1] - gb[1])
+            if best_cost is None or cost < best_cost:
+                best_cost = cost
+                best = list(perm)
+        assert best is not None
+        return best
+
+    # Route short/isolated nets first; longer nets can bend around them.
+    net_order = sorted(
+        nets.items(),
+        key=lambda item: (
+            max(
+                abs(endpoint_mm(a)[0] - endpoint_mm(b)[0])
+                + abs(endpoint_mm(a)[1] - endpoint_mm(b)[1])
+                for a in item[1]
+                for b in item[1]
+            ),
+            len(item[1]),
+        ),
+        reverse=True,
+    )
+
+    for net, records in net_order:
+        ordered = order_pins(records)
+        for a_rec, b_rec in zip(ordered, ordered[1:]):
+            start, goal = endpoint_mm(a_rec), endpoint_mm(b_rec)
+            path = route_manhattan(
+                start, goal, hard_blocked, h_wires, v_wires, wire_vertices
+            )
+            if path is None:
+                raise RuntimeError(
+                    f"could not route {net}: {a_rec['ref']}.{a_rec['pin']} -> "
+                    f"{b_rec['ref']}.{b_rec['pin']}"
+                )
+            simplified = simplify_path(path)
+            for p, q in zip(simplified, simplified[1:]):
+                add_wire(p, q)
+            for endpoint in (start, goal):
+                endpoint_count[endpoint] = endpoint_count.get(endpoint, 0) + 1
+
+    # Existing stubs contribute one wire endpoint at each pin's stub end.
+    for records in pin_records.values():
+        for record in records:
+            if record["net"] in POWER_SYMBOL_NETS:
+                continue
+            cell = endpoint_mm(record)
+            endpoint_count[cell] = endpoint_count.get(cell, 0) + 1
+    for cell, count in endpoint_count.items():
+        # A stub plus two routed wires meet at an intermediate chain pin.
+        if count >= 3:
+            junction_cells.add(cell)
+
+    body.extend(routed_wire_entries)
+    for gx, gy in sorted(junction_cells):
+        x, y = from_grid(gx), from_grid(gy)
+        body.append("\t(junction")
+        body.append(f"\t\t(at {x:.3f} {y:.3f})")
+        body.append("\t\t(diameter 0)")
+        body.append("\t\t(color 0 0 0 0)")
+        body.append(f'\t\t(uuid "{new_uuid()}")')
+        body.append("\t)")
 
     # Power flags tell ERC that the passive 5V input / ground network is driven.
     flag_counter = 0
