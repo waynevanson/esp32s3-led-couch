@@ -15,7 +15,8 @@ The project is a KiCad 10 project:
 ```text
 hardware/kicad/
 ├── couch-controller.kicad_pro         # project settings
-├── couch-controller.kicad_sch         # schematic (generated from design.py)
+├── couch-controller.kicad_sch         # root schematic (generated from design.py)
+├── encoder.kicad_sch                  # reusable hierarchical encoder sheet (generated)
 ├── couch-controller.kicad_pcb         # routed 2-layer board (generated)
 ├── couch-controller.kicad_sym         # custom symbols (ESP32-S3-Zero, 7405)
 ├── couch-controller.pretty/           # custom ESP32-S3-Zero + SR1230 footprints
@@ -232,6 +233,10 @@ kicadsexpr` matches `design.py`: **MATCH 24 design nets, 24 netlist nets**.
 
 Notes on `gen_pcb.py`:
 
+- `gen_sch.py` writes the root `couch-controller.kicad_sch` and the reusable
+  hierarchical `encoder.kicad_sch` (SR1230 + 3 pull-ups + 3 RC filters,
+  instantiated four times as HUE/CHROMA/LIGHTNESS/BRIGHT). The exported
+  hierarchical netlist still matches `design.py` (24 nets).
 - Placement, the `5V_IN` feed, the `+5V` pour and the GND plane are generated
   deterministically from `design.py`. All GND pads are through-hole and connect
   directly to the B.Cu plane. The `+5V` pour polygon and the fixed `5V_IN`

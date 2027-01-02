@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generate hardware/kicad/couch-controller.kicad_sch from design.py.
+"""Generate the root schematic and reusable encoder sheet from design.py.
 
-The schematic is drawn with short pin stubs, net labels and orthogonal wires
-between signal pins. Power nets (+3V3, +5V, GND) use KiCad power symbols.
+`couch-controller.kicad_sch` is the root sheet; the four encoders are
+hierarchical instances of `encoder.kicad_sch` (SR1230 + 3 pull-ups + 3 RC
+filters). Sheets are drawn with short pin stubs, net labels and orthogonal
+wires between signal pins. Power nets (+3V3, +5V, GND) use KiCad power symbols.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import itertools
 import os
 import sys
 import uuid
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,11 +25,35 @@ ROOT = Path(__file__).resolve().parents[2]
 KICAD_DIR = ROOT / "hardware" / "kicad"
 CUSTOM_SYM_LIB = KICAD_DIR / "couch-controller.kicad_sym"
 OUT_SCH = KICAD_DIR / "couch-controller.kicad_sch"
+ENCODER_SCH = KICAD_DIR / "encoder.kicad_sch"
+SHEET_FILE = "encoder.kicad_sch"
 
 PROJECT_NAME = "couch-controller"
 STUB = 2.54
 GRID = 1.27
 POWER_SYMBOL_NETS = {"GND", "+5V", "+3V3"}
+
+# Reusable encoder sheet symbol geometry on the root A3 sheet.
+SHEET_W = 55.88
+SHEET_H = 55.88
+SHEET_TOP = 185.42
+SHEET_PIN_LEFT = (("A", 12.7), ("B", 22.86), ("SW", 33.02))
+SHEET_PIN_RIGHT = (("+3V3", 17.78), ("GND", 30.48))
+
+# Template layout inside encoder.kicad_sch (A4 landscape).
+TEMPLATE_SW_X = 88.9
+TEMPLATE_SW_Y = 76.2
+TEMPLATE_R_Y = 99.06
+TEMPLATE_C_Y = 124.46
+TEMPLATE_COL_OFFSETS = (-22.86, 0.0, 22.86)
+HIER_LABEL_X = 190.5
+HIER_LABELS = (
+    ("A", 76.2, "passive"),
+    ("B", 88.9, "passive"),
+    ("SW", 101.6, "passive"),
+    ("+3V3", 114.3, "passive"),
+    ("GND", 127.0, "passive"),
+)
 
 
 # ---------------------------------------------------------------------------
@@ -336,6 +363,337 @@ def component_property_layout(comp) -> list[tuple[str, str, float, float, str | 
     ]
 
 
+def snap_grid(value: float) -> float:
+    return round(value / GRID) * GRID
+
+
+def encoder_instances() -> list[dict]:
+    """Stable metadata for the four hierarchical encoder sheet instances."""
+    instances = []
+    for sw_ref, prefix, label, shaft_x, sch_x, r_refs, c_refs in design.ENCODER_DEFS:
+        instances.append(
+            {
+                "sw_ref": sw_ref,
+                "prefix": prefix,
+                "label": label,
+                "sch_x": sch_x,
+                "shaft_x": shaft_x,
+                "r_refs": tuple(r_refs),
+                "c_refs": tuple(c_refs),
+                "uuid": new_uuid(),
+                "page": 2 + len(instances),
+            }
+        )
+    return instances
+
+
+def encoder_component_refs(encoders: list[dict]) -> set[str]:
+    refs: set[str] = set()
+    for enc in encoders:
+        refs.add(enc["sw_ref"])
+        refs.update(enc["r_refs"])
+        refs.update(enc["c_refs"])
+    return refs
+
+
+def generic_encoder_net(net: str, prefix: str) -> str:
+    if net in POWER_SYMBOL_NETS:
+        return net
+    marker = f"{prefix}_"
+    if net.startswith(marker):
+        return net[len(marker) :]
+    return net
+
+
+def template_encoder_components(encoders: list[dict]) -> list:
+    """The seven components placed once inside encoder.kicad_sch."""
+    first = encoders[0]
+    prefix = first["prefix"]
+    components = []
+
+    sw_src = design.by_ref(first["sw_ref"])
+    components.append(
+        replace(
+            sw_src,
+            value="SR1230",
+            description=(
+                "SR1230 rotary encoder with push switch "
+                "(30 detents / 15 pulses per revolution)"
+            ),
+            pins={
+                pin: generic_encoder_net(net, prefix)
+                for pin, net in sw_src.pins.items()
+            },
+            sch_x=TEMPLATE_SW_X,
+            sch_y=TEMPLATE_SW_Y,
+        )
+    )
+
+    for idx, (sig, ref) in enumerate(zip(("A", "B", "SW"), first["r_refs"])):
+        src = design.by_ref(ref)
+        components.append(
+            replace(
+                src,
+                description=f"Encoder {sig} pull-up to +3V3",
+                pins={
+                    pin: generic_encoder_net(net, prefix)
+                    for pin, net in src.pins.items()
+                },
+                sch_x=TEMPLATE_SW_X + TEMPLATE_COL_OFFSETS[idx],
+                sch_y=TEMPLATE_R_Y,
+            )
+        )
+
+    for idx, (sig, ref) in enumerate(zip(("A", "B", "SW"), first["c_refs"])):
+        src = design.by_ref(ref)
+        components.append(
+            replace(
+                src,
+                description=f"Encoder {sig} RC filter / debounce capacitor",
+                pins={
+                    pin: generic_encoder_net(net, prefix)
+                    for pin, net in src.pins.items()
+                },
+                sch_x=TEMPLATE_SW_X + TEMPLATE_COL_OFFSETS[idx],
+                sch_y=TEMPLATE_C_Y,
+            )
+        )
+
+    return components
+
+
+def encoder_sheet_pins(enc: dict) -> tuple[float, float, list[dict]]:
+    left = snap_grid(enc["sch_x"]) - SHEET_W / 2
+    top = SHEET_TOP
+    pins = []
+    for name, dy in SHEET_PIN_LEFT:
+        pins.append(
+            {
+                "name": name,
+                "net": f"{enc['prefix']}_{name}",
+                "x": left,
+                "y": top + dy,
+                "dx": -1.0,
+                "dy": 0.0,
+                "angle": 180,
+                "justify": "left",
+            }
+        )
+    for name, dy in SHEET_PIN_RIGHT:
+        pins.append(
+            {
+                "name": name,
+                "net": name,
+                "x": left + SHEET_W,
+                "y": top + dy,
+                "dx": 1.0,
+                "dy": 0.0,
+                "angle": 0,
+                "justify": "right",
+            }
+        )
+    return left, top, pins
+
+
+def emit_sheet_symbol(
+    body: list[str],
+    root_uuid: str,
+    enc: dict,
+    left: float,
+    top: float,
+    pins: list[dict],
+) -> None:
+    body.append("\t(sheet")
+    body.append(f"\t\t(at {left:.3f} {top:.3f})")
+    body.append(f"\t\t(size {SHEET_W:.3f} {SHEET_H:.3f})")
+    body.append("\t\t(exclude_from_sim no)")
+    body.append("\t\t(in_bom yes)")
+    body.append("\t\t(on_board yes)")
+    body.append("\t\t(dnp no)")
+    body.append("\t\t(fields_autoplaced yes)")
+    body.append("\t\t(stroke")
+    body.append("\t\t\t(width 0.1524)")
+    body.append("\t\t\t(type solid)")
+    body.append("\t\t)")
+    body.append("\t\t(fill")
+    body.append("\t\t\t(color 0 0 0 0.0000)")
+    body.append("\t\t)")
+    body.append(f'\t\t(uuid "{enc["uuid"]}")')
+    body.append(f'\t\t(property "Sheetname" "{escape(enc["label"])}"')
+    body.append(f"\t\t\t(at {left:.3f} {top - 0.7116:.3f} 0)")
+    body.append("\t\t\t(effects")
+    body.append("\t\t\t\t(font")
+    body.append("\t\t\t\t\t(size 1.27 1.27)")
+    body.append("\t\t\t\t)")
+    body.append("\t\t\t\t(justify left bottom)")
+    body.append("\t\t\t)")
+    body.append("\t\t)")
+    body.append(f'\t\t(property "Sheetfile" "{SHEET_FILE}"')
+    body.append(f"\t\t\t(at {left:.3f} {top + SHEET_H + 0.5846:.3f} 0)")
+    body.append("\t\t\t(effects")
+    body.append("\t\t\t\t(font")
+    body.append("\t\t\t\t\t(size 1.27 1.27)")
+    body.append("\t\t\t\t)")
+    body.append("\t\t\t\t(justify left top)")
+    body.append("\t\t\t)")
+    body.append("\t\t)")
+    body.append('\t\t(property "Field2" ""')
+    body.append(f"\t\t\t(at {left:.3f} {top:.3f} 0)")
+    body.append("\t\t\t(effects")
+    body.append("\t\t\t\t(font")
+    body.append("\t\t\t\t\t(size 1.27 1.27)")
+    body.append("\t\t\t\t)")
+    body.append("\t\t\t\t(hide yes)")
+    body.append("\t\t\t)")
+    body.append("\t\t)")
+    for pin in pins:
+        body.append(f'\t\t(pin "{escape(pin["name"])}" passive')
+        body.append(f"\t\t\t(at {pin['x']:.3f} {pin['y']:.3f} {pin['angle']})")
+        body.append(f'\t\t\t(uuid "{new_uuid()}")')
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        body.append(f"\t\t\t\t(justify {pin['justify']})")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+    body.append("\t\t(instances")
+    body.append(f'\t\t\t(project "{PROJECT_NAME}"')
+    body.append(f'\t\t\t\t(path "/{root_uuid}"')
+    body.append(f'\t\t\t\t\t(page "{enc["page"]}")')
+    body.append("\t\t\t\t)")
+    body.append("\t\t\t)")
+    body.append("\t\t)")
+    body.append("\t)")
+
+
+def emit_hierarchical_label(
+    body: list[str], name: str, shape: str, x: float, y: float
+) -> None:
+    body.append(f'\t(hierarchical_label "{escape(name)}"')
+    body.append(f"\t\t(shape {shape})")
+    body.append(f"\t\t(at {x:.3f} {y:.3f} 0)")
+    body.append("\t\t(effects")
+    body.append("\t\t\t(font")
+    body.append("\t\t\t\t(size 1.27 1.27)")
+    body.append("\t\t\t)")
+    body.append("\t\t\t(justify left)")
+    body.append("\t\t)")
+    body.append(f'\t\t(uuid "{new_uuid()}")')
+    body.append("\t)")
+
+
+def template_ref_instances(
+    root_uuid: str, template_ref: str, encoders: list[dict]
+) -> list[tuple[str, str]]:
+    """Return (sheet path, reference) for one template component."""
+    first = encoders[0]
+    result = []
+    for enc in encoders:
+        if template_ref == first["sw_ref"]:
+            actual = enc["sw_ref"]
+        elif template_ref in first["r_refs"]:
+            actual = enc["r_refs"][first["r_refs"].index(template_ref)]
+        elif template_ref in first["c_refs"]:
+            actual = enc["c_refs"][first["c_refs"].index(template_ref)]
+        else:
+            raise KeyError(template_ref)
+        result.append((f"/{root_uuid}/{enc['uuid']}", actual))
+    return result
+
+
+def emit_wire(body: list[str], px: float, py: float, ex: float, ey: float) -> None:
+    body.append("\t(wire")
+    body.append("\t\t(pts")
+    body.append(f"\t\t\t(xy {px:.3f} {py:.3f}) (xy {ex:.3f} {ey:.3f})")
+    body.append("\t\t)")
+    body.append("\t\t(stroke")
+    body.append("\t\t\t(width 0)")
+    body.append("\t\t\t(type default)")
+    body.append("\t\t)")
+    body.append(f'\t\t(uuid "{new_uuid()}")')
+    body.append("\t)")
+
+
+def emit_net_label(
+    body: list[str], net: str, ex: float, ey: float, dx: float, dy: float
+) -> None:
+    if dy != 0:
+        # Horizontal text on a vertical stub stays clear of the stacked
+        # labels and passives in the same column.
+        angle, justify = 180, "right bottom"
+    else:
+        angle, justify = label_angle(dx, dy)
+    body.append(f'\t(label "{escape(net)}"')
+    body.append(f"\t\t(at {ex:.3f} {ey:.3f} {angle})")
+    body.append("\t\t(effects")
+    body.append("\t\t\t(font")
+    body.append("\t\t\t\t(size 1.27 1.27)")
+    body.append("\t\t\t)")
+    body.append(f"\t\t\t(justify {justify})")
+    body.append("\t\t)")
+    body.append(f'\t\t(uuid "{new_uuid()}")')
+    body.append("\t)")
+
+
+def emit_component_symbol(
+    body: list[str],
+    comp,
+    sx: float,
+    sy: float,
+    pins: list[dict],
+    instances: list[tuple[str, str]],
+) -> None:
+    body.append("\t(symbol")
+    body.append(f'\t\t(lib_id "{comp.symbol}")')
+    body.append(f"\t\t(at {sx:.3f} {sy:.3f} 0)")
+    body.append("\t\t(unit 1)")
+    body.append("\t\t(exclude_from_sim no)")
+    body.append("\t\t(in_bom yes)")
+    body.append("\t\t(on_board yes)")
+    body.append("\t\t(dnp no)")
+    body.append(f'\t\t(uuid "{new_uuid()}")')
+    for prop_name, prop_value, dx, dy, justify in component_property_layout(comp):
+        body.append(f'\t\t(property "{prop_name}" "{escape(prop_value)}"')
+        body.append(f"\t\t\t(at {sx + dx:.3f} {sy + dy:.3f} 0)")
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        if justify is not None:
+            body.append(f"\t\t\t\t(justify {justify})")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+    for prop_name, prop_value in (
+        ("Footprint", comp.footprint),
+        ("Datasheet", "~"),
+        ("Description", comp.description),
+    ):
+        body.append(f'\t\t(property "{prop_name}" "{escape(prop_value)}"')
+        body.append(f"\t\t\t(at {sx:.3f} {sy:.3f} 0)")
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        body.append("\t\t\t\t(hide yes)")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+    for pin in sorted(pins, key=lambda p: str(p["number"])):
+        body.append(f'\t\t(pin "{escape(str(pin["number"]))}"')
+        body.append(f'\t\t\t(uuid "{new_uuid()}")')
+        body.append("\t\t)")
+    body.append("\t\t(instances")
+    body.append(f'\t\t\t(project "{PROJECT_NAME}"')
+    for path, ref in instances:
+        body.append(f'\t\t\t\t(path "{path}"')
+        body.append(f'\t\t\t\t\t(reference "{escape(ref)}")')
+        body.append("\t\t\t\t\t(unit 1)")
+        body.append("\t\t\t\t)")
+    body.append("\t\t\t)")
+    body.append("\t\t)")
+    body.append("\t)")
+
+
 def to_grid(value: float) -> int:
     return int(round(value / GRID))
 
@@ -369,6 +727,8 @@ def route_manhattan(
     h_wires: set[tuple[int, int]],
     v_wires: set[tuple[int, int]],
     wire_vertices: set[tuple[int, int]],
+    max_x: int = 330,
+    max_y: int = 234,
 ) -> list[tuple[int, int]] | None:
     """A* orthogonal router on the schematic grid.
 
@@ -420,7 +780,7 @@ def route_manhattan(
 
         for nd, (dx, dy) in enumerate(dirs):
             nx, ny = x + dx, y + dy
-            if not (0 <= nx <= 330 and 0 <= ny <= 234):
+            if not (0 <= nx <= max_x and 0 <= ny <= max_y):
                 continue
             if (nx, ny) in blocked:
                 continue
@@ -465,12 +825,265 @@ def simplify_path(path: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return result
 
 
-def build():
-    root_uuid = new_uuid()
+def build_encoder_sheet(root_uuid: str, encoders: list[dict]) -> None:
+    """Generate the shared encoder sub-schematic instantiated four times."""
+    file_uuid = new_uuid()
+    components = template_encoder_components(encoders)
     lib_blocks: dict[str, str] = {}
     symbol_pins: dict[str, list[dict]] = {}
 
-    needed_symbols = {c.symbol for c in design.COMPONENTS}
+    needed_symbols = {c.symbol for c in components}
+    for lib_id in sorted(needed_symbols):
+        block, pins = get_symbol_block(lib_id)
+        lib_blocks[lib_id] = block
+        symbol_pins[lib_id] = pins
+
+    for comp in components:
+        avail = {p["number"] for p in symbol_pins[comp.symbol]}
+        missing = sorted(set(comp.pins) - avail)
+        if missing:
+            raise RuntimeError(
+                f"{comp.ref}: design pins {missing} not in symbol {comp.symbol} (has {sorted(avail)})"
+            )
+        extra = sorted(avail - set(comp.pins))
+        if extra:
+            raise RuntimeError(
+                f"{comp.ref}: symbol pins {extra} not mapped in design.py"
+            )
+
+    out: list[str] = []
+    out.append("(kicad_sch")
+    out.append("\t(version 20260306)")
+    out.append('\t(generator "eeschema")')
+    out.append('\t(generator_version "10.0")')
+    out.append(f'\t(uuid "{file_uuid}")')
+    out.append('\t(paper "A4")')
+    out.append("\t(title_block")
+    out.append('\t\t(title "SR1230 encoder assembly")')
+    out.append('\t\t(date "2027-01-01")')
+    out.append('\t\t(rev "A")')
+    out.append('\t\t(company "waynevanson")')
+    out.append(
+        '\t\t(comment 1 "Reusable hierarchical encoder block: SR1230 + 3 pull-ups + 3 RC filters")'
+    )
+    out.append("\t)")
+
+    out.append("\t(lib_symbols")
+    for lib_id in sorted(lib_blocks):
+        for line in lib_blocks[lib_id].splitlines():
+            out.append("\t\t" + line)
+    out.append("\t)")
+
+    body: list[str] = []
+    pin_records: dict[str, list[dict]] = {}
+    stub_cells: set[tuple[int, int]] = set()
+    hard_blocked: set[tuple[int, int]] = set()
+
+    for comp in components:
+        sx, sy = snap_grid(comp.sch_x), snap_grid(comp.sch_y)
+        pins = symbol_pins[comp.symbol]
+        pin_positions = [(sx + pin["x"], sy - pin["y"]) for pin in pins]
+        if pin_positions:
+            xs = [p[0] for p in pin_positions]
+            ys = [p[1] for p in pin_positions]
+            gx0, gx1 = to_grid(min(xs)) - 1, to_grid(max(xs)) + 1
+            gy0, gy1 = to_grid(min(ys)) - 1, to_grid(max(ys)) + 1
+            for gx in range(gx0, gx1 + 1):
+                for gy in range(gy0, gy1 + 1):
+                    hard_blocked.add((gx, gy))
+
+    for comp in components:
+        sx, sy = snap_grid(comp.sch_x), snap_grid(comp.sch_y)
+        pins = symbol_pins[comp.symbol]
+        pin_by_number = {p["number"]: p for p in pins}
+        emit_component_symbol(
+            body,
+            comp,
+            sx,
+            sy,
+            pins,
+            template_ref_instances(root_uuid, comp.ref, encoders),
+        )
+        pin_records[comp.ref] = []
+        for pin_number, net in comp.pins.items():
+            pin = pin_by_number[pin_number]
+            px = sx + pin["x"]
+            py = sy - pin["y"]
+            dx, dy = make_stub(px, py, pin["angle"])
+            ex = px + dx * STUB
+            ey = py + dy * STUB
+            if net == "NC":
+                body.append(
+                    f'\t(no_connect (at {px:.3f} {py:.3f}) (uuid "{new_uuid()}"))'
+                )
+                continue
+            pin_records[comp.ref].append(
+                {
+                    "ref": comp.ref,
+                    "pin": pin_number,
+                    "net": net,
+                    "ex": ex,
+                    "ey": ey,
+                }
+            )
+            mark_line(
+                stub_cells,
+                (to_grid(px), to_grid(py)),
+                (to_grid(ex), to_grid(ey)),
+            )
+            emit_wire(body, px, py, ex, ey)
+            if net not in POWER_SYMBOL_NETS:
+                emit_net_label(body, net, ex, ey, dx, dy)
+
+    hier_records = []
+    for name, y, shape in HIER_LABELS:
+        x = HIER_LABEL_X
+        emit_hierarchical_label(body, name, shape, x, y)
+        # Wires for other nets must not cross a hierarchy label anchor.
+        hard_blocked.add((to_grid(x), to_grid(y)))
+        hier_records.append({"ref": "hier", "pin": name, "net": name, "ex": x, "ey": y})
+
+    def endpoint_mm(record: dict) -> tuple[int, int]:
+        return to_grid(record["ex"]), to_grid(record["ey"])
+
+    hard_blocked |= stub_cells
+    nets: dict[str, list[dict]] = {}
+    for records in pin_records.values():
+        for record in records:
+            nets.setdefault(record["net"], []).append(record)
+    for record in hier_records:
+        nets.setdefault(record["net"], []).append(record)
+
+    h_wires: set[tuple[int, int]] = set()
+    v_wires: set[tuple[int, int]] = set()
+    wire_vertices: set[tuple[int, int]] = set()
+    routed_wire_entries: list[str] = []
+    junction_cells: set[tuple[int, int]] = set()
+    endpoint_count: dict[tuple[int, int], int] = {}
+
+    def add_wire(a: tuple[int, int], b: tuple[int, int]) -> None:
+        if a == b:
+            return
+        ax, ay = from_grid(a[0]), from_grid(a[1])
+        bx, by = from_grid(b[0]), from_grid(b[1])
+        routed_wire_entries.extend(
+            [
+                "\t(wire",
+                "\t\t(pts",
+                f"\t\t\t(xy {ax:.3f} {ay:.3f}) (xy {bx:.3f} {by:.3f})",
+                "\t\t)",
+                "\t\t(stroke",
+                "\t\t\t(width 0)",
+                "\t\t\t(type default)",
+                "\t\t)",
+                f'\t\t(uuid "{new_uuid()}")',
+                "\t)",
+            ]
+        )
+        wire_vertices.add(a)
+        wire_vertices.add(b)
+        if a[1] == b[1]:
+            step = 1 if b[0] > a[0] else -1
+            for x in range(a[0] + step, b[0], step):
+                h_wires.add((x, a[1]))
+        elif a[0] == b[0]:
+            step = 1 if b[1] > a[1] else -1
+            for y in range(a[1] + step, b[1], step):
+                v_wires.add((a[0], y))
+        else:
+            raise ValueError(f"non-orthogonal wire {a} -> {b}")
+
+    def order_pins(records: list[dict]) -> list[dict]:
+        if len(records) <= 2:
+            return records
+        best: list[dict] | None = None
+        best_cost = None
+        for perm in itertools.permutations(records):
+            cost = 0
+            for a, b in zip(perm, perm[1:]):
+                ga, gb = endpoint_mm(a), endpoint_mm(b)
+                cost += abs(ga[0] - gb[0]) + abs(ga[1] - gb[1])
+            if best_cost is None or cost < best_cost:
+                best_cost = cost
+                best = list(perm)
+        assert best is not None
+        return best
+
+    net_order = sorted(
+        nets.items(),
+        key=lambda item: (
+            max(
+                abs(endpoint_mm(a)[0] - endpoint_mm(b)[0])
+                + abs(endpoint_mm(a)[1] - endpoint_mm(b)[1])
+                for a in item[1]
+                for b in item[1]
+            ),
+            len(item[1]),
+        ),
+        reverse=True,
+    )
+
+    for net, records in net_order:
+        ordered = order_pins(records)
+        for a_rec, b_rec in zip(ordered, ordered[1:]):
+            start, goal = endpoint_mm(a_rec), endpoint_mm(b_rec)
+            path = route_manhattan(
+                start,
+                goal,
+                hard_blocked,
+                h_wires,
+                v_wires,
+                wire_vertices,
+                max_x=233,
+                max_y=165,
+            )
+            if path is None:
+                raise RuntimeError(
+                    f"could not route encoder sheet {net}: "
+                    f"{a_rec['ref']}.{a_rec['pin']} -> {b_rec['ref']}.{b_rec['pin']}"
+                )
+            simplified = simplify_path(path)
+            for p, q in zip(simplified, simplified[1:]):
+                add_wire(p, q)
+            for endpoint in (start, goal):
+                endpoint_count[endpoint] = endpoint_count.get(endpoint, 0) + 1
+
+    for records in pin_records.values():
+        for record in records:
+            cell = endpoint_mm(record)
+            endpoint_count[cell] = endpoint_count.get(cell, 0) + 1
+    for cell, count in endpoint_count.items():
+        if count >= 3:
+            junction_cells.add(cell)
+
+    body.extend(routed_wire_entries)
+    for gx, gy in sorted(junction_cells):
+        x, y = from_grid(gx), from_grid(gy)
+        body.append("\t(junction")
+        body.append(f"\t\t(at {x:.3f} {y:.3f})")
+        body.append("\t\t(diameter 0)")
+        body.append("\t\t(color 0 0 0 0)")
+        body.append(f'\t\t(uuid "{new_uuid()}")')
+        body.append("\t)")
+
+    out.extend(body)
+    out.append("\t(embedded_fonts no)")
+    out.append(")")
+
+    KICAD_DIR.mkdir(parents=True, exist_ok=True)
+    ENCODER_SCH.write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"wrote {ENCODER_SCH} ({len(components)} template components)")
+
+
+def build():
+    root_uuid = new_uuid()
+    encoders = encoder_instances()
+    encoder_refs = encoder_component_refs(encoders)
+    root_components = [c for c in design.COMPONENTS if c.ref not in encoder_refs]
+    lib_blocks: dict[str, str] = {}
+    symbol_pins: dict[str, list[dict]] = {}
+
+    needed_symbols = {c.symbol for c in root_components}
     for net in design.POWER_NETS:
         if net in ("GND", "+5V", "+3V3"):
             needed_symbols.add(f"power:{net}")
@@ -482,7 +1095,7 @@ def build():
         symbol_pins[lib_id] = pins
 
     # Sanity: every component pin in design.py exists in the symbol.
-    for comp in design.COMPONENTS:
+    for comp in root_components:
         avail = {p["number"] for p in symbol_pins[comp.symbol]}
         missing = sorted(set(comp.pins) - avail)
         if missing:
@@ -609,7 +1222,7 @@ def build():
     stub_cells: set[tuple[int, int]] = set()
     hard_blocked: set[tuple[int, int]] = set()
 
-    for comp in design.COMPONENTS:
+    for comp in root_components:
         sx, sy = snap(comp.sch_x), snap(comp.sch_y)
         pins = symbol_pins[comp.symbol]
         pin_positions = []
@@ -626,7 +1239,18 @@ def build():
                 for gy in range(gy0, gy1 + 1):
                     hard_blocked.add((gx, gy))
 
-    for comp in design.COMPONENTS:
+    # Hierarchical encoder sheet boxes are obstacles for root routing too.
+    sheet_layouts: list[tuple[dict, float, float, list[dict]]] = []
+    for enc in encoders:
+        left, top, sheet_pins = encoder_sheet_pins(enc)
+        sheet_layouts.append((enc, left, top, sheet_pins))
+        gx0, gx1 = to_grid(left), to_grid(left + SHEET_W)
+        gy0, gy1 = to_grid(top), to_grid(top + SHEET_H)
+        for gx in range(gx0, gx1 + 1):
+            for gy in range(gy0, gy1 + 1):
+                hard_blocked.add((gx, gy))
+
+    for comp in root_components:
         sx, sy = snap(comp.sch_x), snap(comp.sch_y)
         pins = symbol_pins[comp.symbol]
         pin_by_number = {p["number"]: p for p in pins}
@@ -655,58 +1279,35 @@ def build():
                 (to_grid(ex), to_grid(ey)),
             )
 
-    for comp in design.COMPONENTS:
+    for enc, left, top, sheet_pins in sheet_layouts:
+        key = f"sheet_{enc['label']}"
+        pin_records[key] = []
+        for sheet_pin in sheet_pins:
+            px, py = sheet_pin["x"], sheet_pin["y"]
+            dx, dy = sheet_pin["dx"], sheet_pin["dy"]
+            ex = px + dx * STUB
+            ey = py + dy * STUB
+            pin_records[key].append(
+                {
+                    "ref": enc["label"],
+                    "pin": sheet_pin["name"],
+                    "net": sheet_pin["net"],
+                    "ex": ex,
+                    "ey": ey,
+                }
+            )
+            mark_line(
+                stub_cells,
+                (to_grid(px), to_grid(py)),
+                (to_grid(ex), to_grid(ey)),
+            )
+
+    for comp in root_components:
         sx, sy = snap(comp.sch_x), snap(comp.sch_y)
         pins = symbol_pins[comp.symbol]
         pin_by_number = {p["number"]: p for p in pins}
 
-        body.append("\t(symbol")
-        body.append(f'\t\t(lib_id "{comp.symbol}")')
-        body.append(f"\t\t(at {sx:.3f} {sy:.3f} 0)")
-        body.append("\t\t(unit 1)")
-        body.append("\t\t(exclude_from_sim no)")
-        body.append("\t\t(in_bom yes)")
-        body.append("\t\t(on_board yes)")
-        body.append("\t\t(dnp no)")
-        body.append(f'\t\t(uuid "{new_uuid()}")')
-        for prop_name, prop_value, dx, dy, justify in component_property_layout(comp):
-            body.append(f'\t\t(property "{prop_name}" "{escape(prop_value)}"')
-            body.append(f"\t\t\t(at {sx + dx:.3f} {sy + dy:.3f} 0)")
-            body.append("\t\t\t(effects")
-            body.append("\t\t\t\t(font")
-            body.append("\t\t\t\t\t(size 1.27 1.27)")
-            body.append("\t\t\t\t)")
-            if justify is not None:
-                body.append(f"\t\t\t\t(justify {justify})")
-            body.append("\t\t\t)")
-            body.append("\t\t)")
-        for prop_name, prop_value in (
-            ("Footprint", comp.footprint),
-            ("Datasheet", "~"),
-            ("Description", comp.description),
-        ):
-            body.append(f'\t\t(property "{prop_name}" "{escape(prop_value)}"')
-            body.append(f"\t\t\t(at {sx:.3f} {sy:.3f} 0)")
-            body.append("\t\t\t(effects")
-            body.append("\t\t\t\t(font")
-            body.append("\t\t\t\t\t(size 1.27 1.27)")
-            body.append("\t\t\t\t)")
-            body.append("\t\t\t\t(hide yes)")
-            body.append("\t\t\t)")
-            body.append("\t\t)")
-        for pin in sorted(pins, key=lambda p: str(p["number"])):
-            body.append(f'\t\t(pin "{escape(str(pin["number"]))}"')
-            body.append(f'\t\t\t(uuid "{new_uuid()}")')
-            body.append("\t\t)")
-        body.append("\t\t(instances")
-        body.append(f'\t\t\t(project "{PROJECT_NAME}"')
-        body.append(f'\t\t\t\t(path "/{root_uuid}"')
-        body.append(f'\t\t\t\t\t(reference "{escape(comp.ref)}")')
-        body.append("\t\t\t\t\t(unit 1)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
-        body.append("\t)")
+        emit_component_symbol(body, comp, sx, sy, pins, [(f"/{root_uuid}", comp.ref)])
 
         # Pins, stubs, labels / power symbols.
         for pin_number, net in comp.pins.items():
@@ -724,36 +1325,25 @@ def build():
                 )
                 continue
 
-            body.append("\t(wire")
-            body.append("\t\t(pts")
-            body.append(f"\t\t\t(xy {px:.3f} {py:.3f}) (xy {ex:.3f} {ey:.3f})")
-            body.append("\t\t)")
-            body.append("\t\t(stroke")
-            body.append("\t\t\t(width 0)")
-            body.append("\t\t\t(type default)")
-            body.append("\t\t)")
-            body.append(f'\t\t(uuid "{new_uuid()}")')
-            body.append("\t)")
+            emit_wire(body, px, py, ex, ey)
 
             if net in POWER_SYMBOL_NETS:
                 append_power_symbol(net, ex, ey, dx, dy)
             else:
-                if dy != 0:
-                    # Horizontal text on a vertical stub stays clear of the
-                    # stacked labels and passives in the same column.
-                    angle, justify = 180, "right bottom"
-                else:
-                    angle, justify = label_angle(dx, dy)
-                body.append(f'\t(label "{escape(net)}"')
-                body.append(f"\t\t(at {ex:.3f} {ey:.3f} {angle})")
-                body.append("\t\t(effects")
-                body.append("\t\t\t(font")
-                body.append("\t\t\t\t(size 1.27 1.27)")
-                body.append("\t\t\t)")
-                body.append(f"\t\t\t(justify {justify})")
-                body.append("\t\t)")
-                body.append(f'\t\t(uuid "{new_uuid()}")')
-                body.append("\t)")
+                emit_net_label(body, net, ex, ey, dx, dy)
+
+    for enc, left, top, sheet_pins in sheet_layouts:
+        emit_sheet_symbol(body, root_uuid, enc, left, top, sheet_pins)
+        for sheet_pin in sheet_pins:
+            px, py = sheet_pin["x"], sheet_pin["y"]
+            dx, dy = sheet_pin["dx"], sheet_pin["dy"]
+            ex = px + dx * STUB
+            ey = py + dy * STUB
+            emit_wire(body, px, py, ex, ey)
+            if sheet_pin["net"] in POWER_SYMBOL_NETS:
+                append_power_symbol(sheet_pin["net"], ex, ey, dx, dy)
+            else:
+                emit_net_label(body, sheet_pin["net"], ex, ey, dx, dy)
 
     # ---- Routed signal wires ------------------------------------------
     def endpoint_mm(record: dict) -> tuple[int, int]:
@@ -985,7 +1575,11 @@ def build():
 
     KICAD_DIR.mkdir(parents=True, exist_ok=True)
     OUT_SCH.write_text("\n".join(out) + "\n", encoding="utf-8")
-    print(f"wrote {OUT_SCH} ({len(design.COMPONENTS)} components)")
+    print(
+        f"wrote {OUT_SCH} ({len(root_components)} root components, "
+        f"{len(encoders)} hierarchical encoder sheets)"
+    )
+    build_encoder_sheet(root_uuid, encoders)
 
 
 if __name__ == "__main__":
