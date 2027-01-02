@@ -71,7 +71,7 @@ fn main() -> ! {
     let pulses = PULSES.take();
 
     // --- Knobs ----------------------------------------------------------
-    // A/B/SW GPIOs mirror board::{HUE,SATURATION,VALUE,BRIGHTNESS}_ENCODER.
+    // A/B/SW GPIOs mirror board::{HUE,CHROMA,LIGHTNESS,BRIGHTNESS}_ENCODER.
     let mut encoders = [
         InputBinding::new(
             setup_encoder(
@@ -90,28 +90,28 @@ fn main() -> ! {
         InputBinding::new(
             setup_encoder(
                 Unit::new(peripherals.PCNT0_UNIT1),
-                peripherals.GPIO9, // SAT_A
-                peripherals.GPIO8, // SAT_B
+                peripherals.GPIO9, // CHROMA_A
+                peripherals.GPIO8, // CHROMA_B
             ),
             |state, now_ms, detents| {
-                if state.saturation_sniper.step(detents, now_ms) {
-                    state.saturation.adjust_fine(detents)
+                if state.chroma_sniper.step(detents, now_ms) {
+                    state.chroma.adjust_fine(detents)
                 } else {
-                    state.saturation.adjust(detents)
+                    state.chroma.adjust(detents)
                 }
             },
         ),
         InputBinding::new(
             setup_encoder(
                 Unit::new(peripherals.PCNT0_UNIT2),
-                peripherals.GPIO6, // VALUE_A
-                peripherals.GPIO5, // VALUE_B
+                peripherals.GPIO6, // LIGHTNESS_A
+                peripherals.GPIO5, // LIGHTNESS_B
             ),
             |state, now_ms, detents| {
-                if state.value_sniper.step(detents, now_ms) {
-                    state.value.adjust_fine(detents)
+                if state.lightness_sniper.step(detents, now_ms) {
+                    state.lightness.adjust_fine(detents)
                 } else {
-                    state.value.adjust(detents)
+                    state.lightness.adjust(detents)
                 }
             },
         ),
@@ -143,9 +143,9 @@ fn main() -> ! {
             },
         ),
         InputBinding::new(
-            DebouncedButton::new(peripherals.GPIO7), // SAT_SW
+            DebouncedButton::new(peripherals.GPIO7), // CHROMA_SW
             |state, now_ms, _| {
-                if state.saturation_sniper.press(now_ms) {
+                if state.chroma_sniper.press(now_ms) {
                     state.reset()
                 } else {
                     false
@@ -153,9 +153,9 @@ fn main() -> ! {
             },
         ),
         InputBinding::new(
-            DebouncedButton::new(peripherals.GPIO4), // VALUE_SW
+            DebouncedButton::new(peripherals.GPIO4), // LIGHTNESS_SW
             |state, now_ms, _| {
-                if state.value_sniper.press(now_ms) {
+                if state.lightness_sniper.press(now_ms) {
                     state.reset()
                 } else {
                     false
@@ -183,8 +183,8 @@ fn main() -> ! {
     loop {
         let now_ms = start.elapsed().as_millis() as u32;
         state.hue_sniper.tick(now_ms);
-        state.saturation_sniper.tick(now_ms);
-        state.value_sniper.tick(now_ms);
+        state.chroma_sniper.tick(now_ms);
+        state.lightness_sniper.tick(now_ms);
         state.brightness_sniper.tick(now_ms);
 
         changed |= apply_all(&mut encoders, &mut state, now_ms);

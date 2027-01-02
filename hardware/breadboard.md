@@ -59,10 +59,10 @@ feeds the bottom `+5V` rail so the PSU powers the whole controller; keep the
   +3V3 rail  ───────────────────────────────────────────────────────────
   GND rail   ───────────────────────────────────────────────────────────
 
-  [HUE bank]     [SAT bank]     [VALUE bank]    [BRIGHT bank]
-   A/B/SW nodes   A/B/SW nodes    A/B/SW nodes   A/B/SW nodes
-   10k pull-ups   10k pull-ups    10k pull-ups   10k pull-ups
-   10n/10n/100n   10n/10n/100n    10n/10n/100n   10n/10n/100n
+  [HUE bank]      [CHROMA bank]     [LIGHTNESS bank]    [BRIGHT bank]
+   A/B/SW nodes     A/B/SW nodes      A/B/SW nodes        A/B/SW nodes
+   10k pull-ups     10k pull-ups      10k pull-ups        10k pull-ups
+   10n/10n/100n     10n/10n/100n      10n/10n/100n        10n/10n/100n
 
   [ESP32-S3-Zero, 2 × 9 header]        [7405 DIP-14]
   [R4 10k pulldown]                    [R17–R20 470 Ω pull-ups]
@@ -88,12 +88,12 @@ feeds the bottom `+5V` rail so the PSU powers the whole controller; keep the
 Each SR1230 has quadrature contacts A and B with common C, plus pushbutton
 contacts S1 and S2. Tie **C** and **S2** to `GND` at the encoder.
 
-| Encoder      | Prefix | A (GPIO)        | B (GPIO)        | SW (GPIO)       | Pull-ups            | Capacitors                 |
-| ------------ | ------ | --------------- | --------------- | --------------- | ------------------- | -------------------------- |
-| SW1 `HUE`    | HUE    | GPIO44 (pad 11) | GPIO11 (pad 14) | GPIO10 (pad 15) | R5, R6, R7 10 kΩ    | C7, C8 10 nF; C9 100 nF    |
-| SW2 `SAT`    | SAT    | GPIO9 (pad 16)  | GPIO8 (pad 17)  | GPIO7 (pad 18)  | R8, R9, R10 10 kΩ   | C10, C11 10 nF; C12 100 nF |
-| SW3 `VALUE`  | VALUE  | GPIO6 (pad 9)   | GPIO5 (pad 8)   | GPIO4 (pad 7)   | R11, R12, R13 10 kΩ | C13, C14 10 nF; C15 100 nF |
-| SW4 `BRIGHT` | BRIGHT | GPIO3 (pad 6)   | GPIO2 (pad 5)   | GPIO1 (pad 4)   | R14, R15, R16 10 kΩ | C16, C17 10 nF; C18 100 nF |
+| Encoder         | Prefix    | A (GPIO)        | B (GPIO)        | SW (GPIO)       | Pull-ups            | Capacitors                 |
+| --------------- | --------- | --------------- | --------------- | --------------- | ------------------- | -------------------------- |
+| SW1 `HUE`       | HUE       | GPIO44 (pad 11) | GPIO11 (pad 14) | GPIO10 (pad 15) | R5, R6, R7 10 kΩ    | C7, C8 10 nF; C9 100 nF    |
+| SW2 `CHROMA`    | CHROMA    | GPIO9 (pad 16)  | GPIO8 (pad 17)  | GPIO7 (pad 18)  | R8, R9, R10 10 kΩ   | C10, C11 10 nF; C12 100 nF |
+| SW3 `LIGHTNESS` | LIGHTNESS | GPIO6 (pad 9)   | GPIO5 (pad 8)   | GPIO4 (pad 7)   | R11, R12, R13 10 kΩ | C13, C14 10 nF; C15 100 nF |
+| SW4 `BRIGHT`    | BRIGHT    | GPIO3 (pad 6)   | GPIO2 (pad 5)   | GPIO1 (pad 4)   | R14, R15, R16 10 kΩ | C16, C17 10 nF; C18 100 nF |
 
 Each pull-up goes from its signal node to `+3V3`. Each capacitor goes from its
 signal node to `GND`.
@@ -108,18 +108,18 @@ signal node to `GND`.
 |   4 | IO1        |    1 | BRIGHT_SW    | SW4 SW node                                      |
 |   5 | IO2        |    2 | BRIGHT_B     | SW4 B node                                       |
 |   6 | IO3        |    3 | BRIGHT_A     | SW4 A node                                       |
-|   7 | IO4        |    4 | VALUE_SW     | SW3 SW node                                      |
-|   8 | IO5        |    5 | VALUE_B      | SW3 B node                                       |
-|   9 | IO6        |    6 | VALUE_A      | SW3 A node                                       |
+|   7 | IO4        |    4 | LIGHTNESS_SW | SW3 SW node                                      |
+|   8 | IO5        |    5 | LIGHTNESS_B  | SW3 B node                                       |
+|   9 | IO6        |    6 | LIGHTNESS_A  | SW3 A node                                       |
 |  10 | IO43       |   43 | —            | Unconnected (UART0 TX; keep UART0 disabled)      |
 |  11 | IO44       |   44 | HUE_A        | SW1 A node (UART0 RX; keep UART0 disabled)       |
 |  12 | IO13       |   13 | LED_DATA_3V3 | R4 and 7405 pins 1 and 5                         |
 |  13 | IO12       |   12 | —            | Unconnected                                      |
 |  14 | IO11       |   11 | HUE_B        | SW1 B node                                       |
 |  15 | IO10       |   10 | HUE_SW       | SW1 SW node                                      |
-|  16 | IO9        |    9 | SAT_A        | SW2 A node                                       |
-|  17 | IO8        |    8 | SAT_B        | SW2 B node                                       |
-|  18 | IO7        |    7 | SAT_SW       | SW2 SW node                                      |
+|  16 | IO9        |    9 | CHROMA_A     | SW2 A node                                       |
+|  17 | IO8        |    8 | CHROMA_B     | SW2 B node                                       |
+|  18 | IO7        |    7 | CHROMA_SW    | SW2 SW node                                      |
 
 `LED_DATA_3V3` also has R4 (10 kΩ) to `GND` so the data line is low while the
 ESP32-S3 boots.

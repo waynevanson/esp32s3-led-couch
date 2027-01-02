@@ -1,12 +1,12 @@
-//! OKLCH lightness level for the value knob.
+//! OKLCH chroma level for the chroma knob.
 
 use super::{Detents, step_u8};
 
-/// OKLCH lightness knob level: `0` is black, `255` is full colour output.
+/// OKLCH chroma knob level: `0` is white, `255` is the gamut cusp for the hue.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
-pub struct Value(u8);
+pub struct Chroma(u8);
 
-impl Value {
+impl Chroma {
     /// Step per encoder detent.
     pub const STEP: i32 = 8;
     /// Step per encoder detent in sniper mode.

@@ -9,12 +9,12 @@ four-knob control deck that drives two 5 m / 300-LED SK6812 RGBW strips from a
 
 ## What works in step 1
 
-| Knob | Silkscreen | Turn                                                                            | Push                    |
-| ---- | ---------- | ------------------------------------------------------------------------------- | ----------------------- |
-| SW1  | `HUE`      | Endless OKLCH hue scroll; 12° per detent (30 detents = 360°; 1° in sniper mode) | Single: arm sniper mode |
-| SW2  | `SAT`      | Chroma 0..255, step 8 (1 in sniper mode)                                        | Single: arm sniper mode |
-| SW3  | `VALUE`    | OKLCH lightness 0..255, step 8 (1 in sniper mode)                               | Single: arm sniper mode |
-| SW4  | `BRIGHT`   | Master brightness 0..255, step 8 (1 in sniper mode; applies to RGB and W)       | Single: arm sniper mode |
+| Knob | Silkscreen  | Turn                                                                            | Push                    |
+| ---- | ----------- | ------------------------------------------------------------------------------- | ----------------------- |
+| SW1  | `HUE`       | Endless OKLCH hue scroll; 12° per detent (30 detents = 360°; 1° in sniper mode) | Single: arm sniper mode |
+| SW2  | `CHROMA`    | OKLCH chroma 0..255, step 8 (1 in sniper mode)                                  | Single: arm sniper mode |
+| SW3  | `LIGHTNESS` | OKLCH lightness 0..255, step 8 (1 in sniper mode)                               | Single: arm sniper mode |
+| SW4  | `BRIGHT`    | Master brightness 0..255, step 8 (1 in sniper mode; applies to RGB and W)       | Single: arm sniper mode |
 
 All four knobs are SR1230 encoders (30 detents / 15 pulses per revolution)
 with push switches, RC filtering and 10 kΩ pull-ups on the board. The encoder
@@ -25,19 +25,19 @@ Pressing a knob's button once arms sniper mode for that knob, making each
 detent adjust by the smallest step. Sniper mode exits after 3 seconds without
 encoder input or if the knob is turned in the opposite direction from its
 first sniper movement. Pressing any knob's button twice within one second
-resets all lighting values (hue, saturation, value and brightness) to their
+resets all lighting values (hue, chroma, lightness and brightness) to their
 initial defaults and exits sniper mode.
 
-The firmware converts hue, saturation and value to sRGB through the OKLCH
+The firmware converts hue, chroma and lightness to sRGB through the OKLCH
 colour space with the [`palette`](https://crates.io/crates/palette) crate and
 renders it into an RGBW pipeline that automatically moves the achromatic part
-of the colour to the dedicated warm-white emitter (so zero saturation lights
-only W, while vivid colours use only RGB). Saturation blends from white to the
-most chromatic in-gamut colour for the hue, and value scales OKLCH lightness and
-chroma. A separate perceptual (gamma ≈ 2.0) brightness knob and an integer
-current limiter keep the estimated draw inside the 8 A firmware budget (the
-supplied transformer is rated 10 A). RGB + W are sent in the strip's `GRBW`
-byte order.
+of the colour to the dedicated warm-white emitter (so zero chroma lights
+only W, while vivid colours use only RGB). Chroma blends from white to the
+most chromatic in-gamut colour for the hue, and lightness scales the result
+from black to full colour. A separate perceptual (gamma ≈ 2.0) brightness knob
+and an integer current limiter keep the estimated draw inside the 8 A firmware
+budget (the supplied transformer is rated 10 A). RGB + W are sent in the strip's
+`GRBW` byte order.
 
 ## Quick start (firmware)
 
@@ -179,15 +179,15 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 ├── src/control/
 │   ├── brightness.rs                 # Brightness struct
 │   ├── brightness_state.rs           # BrightnessState struct
+│   ├── chroma.rs                     # Chroma struct
 │   ├── detents.rs                    # Detents struct
 │   ├── hue.rs                        # Hue struct
 │   ├── hue_state.rs                  # HueState struct
+│   ├── lightness.rs                  # Lightness struct
 │   ├── lighting_state.rs             # LightingState struct
 │   ├── limits.rs                     # Limits struct
 │   ├── rgbw.rs                       # Rgbw struct
-│   ├── saturation.rs                 # Saturation struct
-│   ├── sniper.rs                     # Sniper mode/button timing struct
-│   └── value.rs                      # Value struct
+│   └── sniper.rs                     # Sniper mode/button timing struct
 ├── src/sk6812.rs                     # SK6812 protocol helpers and tests
 ├── src/sk6812/
 │   └── timing_ticks.rs               # TimingTicks struct

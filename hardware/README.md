@@ -89,18 +89,18 @@ the top of the module).
 |   4 | IO1        |    1 | BRIGHT_SW    | Brightness knob push switch                      |
 |   5 | IO2        |    2 | BRIGHT_B     | Brightness knob B                                |
 |   6 | IO3        |    3 | BRIGHT_A     | Brightness knob A                                |
-|   7 | IO4        |    4 | VALUE_SW     | Value knob push switch                           |
-|   8 | IO5        |    5 | VALUE_B      | Value knob B                                     |
-|   9 | IO6        |    6 | VALUE_A      | Value knob A                                     |
+|   7 | IO4        |    4 | LIGHTNESS_SW | Lightness knob push switch                       |
+|   8 | IO5        |    5 | LIGHTNESS_B  | Lightness knob B                                 |
+|   9 | IO6        |    6 | LIGHTNESS_A  | Lightness knob A                                 |
 |  10 | IO43       |   43 | —            | Unconnected (UART0 TX — keep UART0 disabled)     |
 |  11 | IO44       |   44 | HUE_A        | Hue knob A (also UART0 RX — keep UART0 disabled) |
 |  12 | IO13       |   13 | LED_DATA_3V3 | SK6812 data into U2 pin 2/5 (RMT)                |
 |  13 | IO12       |   12 | —            | Unconnected                                      |
 |  14 | IO11       |   11 | HUE_B        | Hue knob B                                       |
 |  15 | IO10       |   10 | HUE_SW       | Hue knob push switch                             |
-|  16 | IO9        |    9 | SAT_A        | Saturation knob A                                |
-|  17 | IO8        |    8 | SAT_B        | Saturation knob B                                |
-|  18 | IO7        |    7 | SAT_SW       | Saturation knob push switch                      |
+|  16 | IO9        |    9 | CHROMA_A     | Chroma knob A                                    |
+|  17 | IO8        |    8 | CHROMA_B     | Chroma knob B                                    |
+|  18 | IO7        |    7 | CHROMA_SW    | Chroma knob push switch                          |
 
 **Important:** GPIO43 and GPIO44 are the ESP32-S3 UART0 TX/RX pins. The carrier
 leaves GPIO43 unconnected and uses GPIO44 for the hue encoder A input. The
@@ -122,12 +122,12 @@ counts per detent). Its custom `couch-controller:SR1230` footprint uses five
 Ø1 mm signal holes (A/C/B row and S1/S2 row 14.6 mm apart, A–B and S1–S2
 5 mm apart) and two rectangular mechanical-lug slots.
 
-| Encoder      | Net prefix |      A |      B |     SW | Firmware behaviour                   |
-| ------------ | ---------- | -----: | -----: | -----: | ------------------------------------ |
-| SW1 `HUE`    | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless OKLCH hue scroll, 12°/detent |
-| SW2 `SAT`    | SAT        |  GPIO9 |  GPIO8 |  GPIO7 | OKLCH chroma 0..255, step 8          |
-| SW3 `VALUE`  | VALUE      |  GPIO6 |  GPIO5 |  GPIO4 | OKLCH lightness 0..255, step 8       |
-| SW4 `BRIGHT` | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8            |
+| Encoder         | Net prefix |      A |      B |     SW | Firmware behaviour                   |
+| --------------- | ---------- | -----: | -----: | -----: | ------------------------------------ |
+| SW1 `HUE`       | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless OKLCH hue scroll, 12°/detent |
+| SW2 `CHROMA`    | CHROMA     |  GPIO9 |  GPIO8 |  GPIO7 | OKLCH chroma 0..255, step 8          |
+| SW3 `LIGHTNESS` | LIGHTNESS  |  GPIO6 |  GPIO5 |  GPIO4 | OKLCH lightness 0..255, step 8       |
+| SW4 `BRIGHT`    | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8            |
 
 All four push switches share the same firmware gestures: a single press arms
 sniper mode for that knob, where each detent moves by the smallest step (1°

@@ -204,8 +204,8 @@ def build_board():
     # ---- Silkscreen labels --------------------------------------------
     for shaft_x, label in (
         (13.25, "HUE"),
-        (32.25, "SAT"),
-        (51.25, "VALUE"),
+        (32.25, "CHROMA"),
+        (51.25, "LIGHTNESS"),
         (70.25, "BRIGHT"),
     ):
         add_text(board, label, shaft_x, 1.35, size=1.0)

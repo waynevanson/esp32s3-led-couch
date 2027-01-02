@@ -16,7 +16,7 @@ controller:
   is the single source of truth for pins, nets and the board layout.
 
 Four SR1230 rotary encoder knobs (30 detents / 15 pulses per revolution, with
-push switches): `HUE`, `SAT`, `VALUE`, `BRIGHT`. RGBW output goes to two
+push switches): `HUE`, `CHROMA`, `LIGHTNESS`, `BRIGHT`. RGBW output goes to two
 300-LED SK6812 strips (600 LEDs total) with an 8 A firmware current budget.
 
 ## Toolchain and commands
@@ -83,28 +83,28 @@ features = ["libm"]`. Do not enable its `std` or `alloc` features: the
 
 - One file per struct under `src/control/` (`brightness.rs`,
   `brightness_state.rs`, `detents.rs`, `hue.rs`, `hue_state.rs`,
-  `lighting_state.rs`, `limits.rs`, `rgbw.rs`, `saturation.rs`, `sniper.rs`,
-  `value.rs`) and `src/sk6812/` (`timing_ticks.rs`). Re-export public types
+  `lighting_state.rs`, `limits.rs`, `rgbw.rs`, `chroma.rs`, `sniper.rs`,
+  `lightness.rs`) and `src/sk6812/` (`timing_ticks.rs`). Re-export public types
   from `src/control.rs`. Give new structs their own file.
 - Knob values are strict newtypes with private inner values (`Hue`,
-  `Saturation`, `Value`, `Brightness`, `Detents`). Preserve their invariants
+  `Chroma`, `Lightness`, `Brightness`, `Detents`). Preserve their invariants
   and pass them through the pipeline rather than raw integers.
 - `LightingState` fields are public and mutated directly through their
   newtype methods:
   - `state.hue.angle.adjust(detents)` / `adjust_fine(detents)`
-  - `state.saturation.adjust(detents)` / `adjust_fine(detents)`
-  - `state.value.adjust(detents)` / `adjust_fine(detents)`
+  - `state.chroma.adjust(detents)` / `adjust_fine(detents)`
+  - `state.lightness.adjust(detents)` / `adjust_fine(detents)`
   - `state.brightness.level.adjust(detents)` / `adjust_fine(detents)`
     Do not add single-field forwarding methods to `LightingState`.
     `LightingState::reset()` restores all defaults and clears sniper modes.
 - Per-knob sniper mode and button timing live in `Sniper`
-  (`state.hue_sniper`, `state.saturation_sniper`, `state.value_sniper`,
+  (`state.hue_sniper`, `state.chroma_sniper`, `state.lightness_sniper`,
   `state.brightness_sniper`). A single press arms fine stepping; a double
   press within 1 s triggers reset; fine mode exits after 3 s idle or on
   reversing the first direction.
-- Color pipeline is **OKLCH**, not HSV. `src/control.rs` has
+- Color pipeline is **OKLCH** (hue, chroma, lightness). `src/control.rs` has
   `oklch_color`/`oklch_to_rgb` (palette crate, sRGB gamut cusp search,
-  white→cusp saturation blend, gamut clamping). Keep hue exact, stay in the
+  white→cusp chroma blend, gamut clamping). Keep hue exact, stay in the
   sRGB gamut, and keep the tests covering all 360 hues. The achromatic part
   is extracted as `min(r, g, b)` for the dedicated W emitter.
 - Brightness curve and current limiting are integer math so host tests and
@@ -121,7 +121,7 @@ features = ["libm"]`. Do not enable its `std` or `alloc` features: the
   `couch-controller:SR1230` in `hardware/kicad/couch-controller.pretty`.
   `src/board.rs` constants must mirror it; the
   `check_pins.py` regex expects:
-  `pub const (HUE|SATURATION|VALUE|BRIGHTNESS)_ENCODER: EncoderPins = EncoderPins { a: N, b: N, sw: N };`
+  `pub const (HUE|CHROMA|LIGHTNESS|BRIGHTNESS)_ENCODER: EncoderPins = EncoderPins { a: N, b: N, sw: N };`
 - Do not edit generated KiCad files by hand. After changing hardware scripts,
   regenerate and verify:
   ```sh
