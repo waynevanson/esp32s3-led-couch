@@ -2,6 +2,12 @@
 
 Carrier board, schematic and PCB for the step 1 ESP32-S3 LED couch controller.
 
+Both the carrier board and the breadboard build use through-hole parts and a
+7406 open-collector level shifter (no SMD parts). For the breadboard layout and
+Jaycar shopping list, see [`breadboard.md`](breadboard.md). The carrier board
+below uses PCB-mount terminal blocks and fuse holder; the breadboard build uses
+off-board fuse/distribution hardware.
+
 ![Routed board, top view](preview-top.png)
 
 The project is a KiCad 10 project:
@@ -11,7 +17,7 @@ hardware/kicad/
 ├── couch-controller.kicad_pro         # project settings
 ├── couch-controller.kicad_sch         # schematic (generated from design.py)
 ├── couch-controller.kicad_pcb         # routed 2-layer board (generated)
-├── couch-controller.kicad_sym         # custom symbols (ESP32-S3-Zero, 74AHCT125)
+├── couch-controller.kicad_sym         # custom symbols (ESP32-S3-Zero, 7406)
 ├── couch-controller.pretty/           # custom ESP32-S3-Zero + SR1230 footprints
 ├── sym-lib-table / fp-lib-table       # project-local libraries
 └── ...
@@ -26,44 +32,43 @@ hardware/scripts/
 
 ## Board summary
 
-- **Size / stackup:** 83 × 60.5 mm, 1.6 mm FR4, 2 copper layers (1 oz assumed),
+- **Size / stackup:** 83 × 100 mm, 1.6 mm FR4, 2 copper layers (1 oz assumed),
   1.5 mm copper-to-edge clearance for pours.
-- **Mounting:** 4 × M3 holes (3.2 mm) at (3.1, 36.0), (3.1, 55.5), (27.4, 34.5)
+- **Mounting:** 4 × M3 holes (3.2 mm) at (3.1, 36.0), (3.1, 55.5), (25.0, 56.0)
   and (75.0, 44.5) mm.
 - **USB access:** 14 × 6 mm notch in the bottom edge (x = 7.5..21.5 mm,
-  y = 54.5..60.5 mm) in front of the ESP32-S3-Zero USB-C connector.
+  y = 94.0..100.0 mm) in front of the ESP32-S3-Zero USB-C connector.
 - **Knob row:** 4 × SR1230 rotary encoders (30 detents / 15 pulses per
   revolution) with push switches, shaft centres at x = 13.25, 32.25, 51.25,
   70.25 mm and y = 10.0 mm (19 mm spacing).
 - **Connectors (bottom edge, 5.08 mm pitch Phoenix MKDS 1.5, wire entries
   facing the bottom edge):**
-  - J2 `STRIP 1`: 1 = +5V (37.835, 54.765), 2 = DATA 1 (32.755, 54.765),
-    3 = GND (27.675, 54.765) mm
-  - J3 `STRIP 2`: 1 = +5V (54.925, 54.765), 2 = DATA 2 (49.845, 54.765),
-    3 = GND (44.765, 54.765) mm
-  - J4 `5V AUX`: 1 = +5V (66.945, 54.765), 2 = GND (61.865, 54.765) mm
-  - J1 `5V IN`: 1 = 5V_IN (78.965, 54.765), 2 = GND (73.885, 54.765) mm
-  - F1: 10 A ATO blade fuse holder at (61.5, 45.5) mm; pin 1 = 5V_IN at
-    (61.5, 45.5), pin 2 = +5V at (52.3, 45.5)
+  - J2 `STRIP 1`: 1 = +5V (37.835, 94.265), 2 = DATA 1 (32.755, 94.265),
+    3 = GND (27.675, 94.265) mm
+  - J3 `STRIP 2`: 1 = +5V (54.925, 94.265), 2 = DATA 2 (49.845, 94.265),
+    3 = GND (44.765, 94.265) mm
+  - J4 `5V AUX`: 1 = +5V (66.945, 94.265), 2 = GND (61.865, 94.265) mm
+  - J1 `5V IN`: 1 = 5V_IN (78.965, 94.265), 2 = GND (73.885, 94.265) mm
+  - F1: 10 A ATO blade fuse holder at (61.5, 85.0) mm; pin 1 = 5V_IN at
+    (61.5, 85.0), pin 2 = +5V at (52.3, 85.0)
 
 - **Power path:** J1 → 3.0 mm B.Cu 5V_IN trace → F1 (10 A) → `+5V` F.Cu copper
-  pour (x = 23.8..81.5 mm, y = 26.5..59.0 mm) → J2/J3/J4 pin 1. A B.Cu +5V
-  bridge (0.8 mm) ties the pour regions through the C2/C3 via at
-  (25.05, 33.4), U2 pin 14 and F1 pin 2. Return path is a full B.Cu GND plane
-  plus an F.Cu GND bus at y = 25.5 mm under the encoder capacitors, tied to U2
-  pin 7 with stubs to the GND pads of C2/C3/C4/C5/R4, vias at y = 24.6 mm for
-  the encoder capacitors, and a via for C6 at (45.35, 46.0) mm.
-- **Level shifter:** U2 SN74AHCT125N (DIP-14). Buffers 1 and 2 both take
-  `LED_DATA_3V3` (with 10 kΩ pulldown R4) and drive `LED1_DATA` / `LED2_DATA`
-  through 330 Ω resistors R2 / R3. All four /OE pins are grounded; unused
-  inputs 3A/4A are grounded; unused outputs 3Y/4Y are left open.
-- **Decoupling:** C1 1000 µF 16 V bulk at (64.5, 34.0) mm; C2 100 nF, C3 10 µF
-  and C4 100 nF in the row above U2 (y = 28 mm); C5 100 nF at U2 VCC; C6
-  100 nF near the fuse at (44.4, 44.6) mm; R1 1 kΩ + D1 5 mm power LED at
-  (26.5, 43.8) mm between U1 and the strip terminals.
-- **Routing:** signal traces nominal 0.35 mm, 3V3/GND buses/stubs 0.5 mm,
-  +5V bridges/feeds 0.8 mm, 5V_IN 3.0 mm; vias 0.6 mm drill 0.3 mm.
-  DRC: **0 violations, 0 unconnected pads**.
+  pour (x = 23.8..81.5 mm, y = 34.0..98.5 mm) → J2/J3/J4 pin 1. Return path is
+  the full B.Cu GND plane; all GND pads are through-hole and connect directly
+  to the plane.
+- **Level shifter:** U2 7406 (DIP-14, open-collector hex inverter). Gates 1–2
+  level-shift strip 1 and gates 3–4 level-shift strip 2 from `LED_DATA_3V3`
+  (with 10 kΩ pulldown R4). R17–R20 are 470 Ω pull-ups to +5V on the four gate
+  outputs (`LED1_PRE`, `LED_DATA_OUT1`, `LED2_PRE`, `LED_DATA_OUT2`); R2/R3 are
+  330 Ω series resistors to `LED1_DATA` / `LED2_DATA`. Unused inputs 5A/6A
+  (pins 11/13) are grounded; unused outputs 5Y/6Y (pins 10/12) are open.
+- **Decoupling:** C1 1000 µF 16 V bulk at (64.5, 72.5) mm; C2 100 nF at
+  (9.0, 41.0) mm, C3 10 µF at (16.5, 41.0) mm, C4 100 nF at (9.0, 49.0) mm,
+  C5 100 nF at (54.5, 48.0) mm near U2 VCC, C6 100 nF near the fuse at
+  (40.0, 82.0) mm; R1 1 kΩ + D1 5 mm power LED at (39.0, 64.0) /
+  (31.0, 64.0) mm.
+- **Routing:** signal traces nominal 0.35 mm, +5V feed 0.8 mm, 5V_IN 3.0 mm;
+  vias 0.6 mm drill 0.3 mm. DRC: **0 violations, 0 unconnected pads**.
 
 ## ESP32-S3-Zero pin map
 
@@ -158,24 +163,27 @@ level shifter and wiring.
 
 ## BOM
 
-| Refs    | Value         | Footprint                                         | Notes                                                   |
-| ------- | ------------- | ------------------------------------------------- | ------------------------------------------------------- |
-| U1      | ESP32-S3-Zero | custom 2×9 THT pads, 2.54 mm pitch, 15.24 mm rows | Waveshare ESP32-S3-Zero (ESP32-S3FH4R2)                 |
-| U2      | SN74AHCT125N  | Package_DIP:DIP-14_W7.62mm                        | 3.3 V → 5 V level shifter                               |
-| SW1–SW4 | SR1230        | couch-controller:SR1230 (custom)                  | Jaycar SR1230, 30 detents / 15 pulses, with push switch |
-| R5–R16  | 10 kΩ         | R_0805_2012Metric                                 | Encoder A/B/SW pull-ups                                 |
-| R2, R3  | 330 Ω         | R_0805_2012Metric                                 | Strip data series resistors                             |
-| R4      | 10 kΩ         | R_0805_2012Metric                                 | LED data pulldown                                       |
+For a breadboard build, see the Jaycar through-hole BOM and wiring in
+[`breadboard.md`](breadboard.md).
 
-| R1 | 1 kΩ | R_0805_2012Metric | Power LED series resistor |
-| C7–C18 | 10 nF (A/B), 100 nF (SW) | C_0805_2012Metric | Encoder filter capacitors (8 × 10 nF, 4 × 100 nF) |
-| C1 | 1000 µF 16 V | CP_Radial_D12.5mm_P5.00mm | Bulk 5 V reservoir |
-| C2, C4, C5, C6 | 100 nF | C_0805_2012Metric | 5 V / 3V3 / U2 decoupling |
-| C3 | 10 µF | C_0805_2012Metric | 5 V decoupling near ESP32 |
-| D1 | 5 mm LED (red) | LED_D5.0mm | 5 V power indicator |
-| F1 | 10 A ATO blade fuse holder + fuse | Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin | Protects the 5 V rail |
-| J1, J4 | MKDS 1,5/2-5,08 | TerminalBlock_Phoenix …1x02 | 5V IN, 5V AUX |
-| J2, J3 | MKDS 1,5/3-5,08 | TerminalBlock_Phoenix …1x03 | STRIP 1, STRIP 2 |
+| Refs           | Value                             | Footprint                                                                 | Notes                                                                            |
+| -------------- | --------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| U1             | ESP32-S3-Zero                     | custom 2×9 THT pads, 2.54 mm pitch, 15.24 mm rows                         | Waveshare ESP32-S3-Zero (ESP32-S3FH4R2)                                          |
+| U2             | 7406                              | Package_DIP:DIP-14_W7.62mm                                                | Open-collector hex inverter, 3.3 V → 5 V level shifter                           |
+| SW1–SW4        | SR1230                            | couch-controller:SR1230 (custom)                                          | Jaycar SR1230, 30 detents / 15 pulses, with push switch                          |
+| R5–R16         | 10 kΩ                             | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | Encoder A/B/SW pull-ups (mounted vertically)                                     |
+| R2, R3         | 330 Ω                             | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | Strip data series resistors                                                      |
+| R4             | 10 kΩ                             | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | LED data pulldown                                                                |
+| R1             | 1 kΩ                              | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | Power LED series resistor                                                        |
+| R17–R20        | 470 Ω                             | Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal            | 7406 open-collector pull-ups (4 ×)                                               |
+| C7–C18         | 10 nF (A/B), 100 nF (SW)          | Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm / C_Disc_D5.0mm_W2.5mm_P2.50mm | Encoder filter capacitors (8 × 10 nF, 4 × 100 nF)                                |
+| C1             | 1000 µF 16 V                      | Capacitor_THT:CP_Radial_D12.5mm_P5.00mm                                   | Bulk 5 V reservoir                                                               |
+| C2, C4, C5, C6 | 100 nF                            | Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm                                | 5 V / 3V3 / U2 decoupling                                                        |
+| C3             | 10 µF                             | Capacitor_THT:CP_Radial_D5.0mm_P2.50mm                                    | 5 V decoupling near ESP32                                                        |
+| D1             | 5 mm LED (red)                    | LED_THT:LED_D5.0mm                                                        | 5 V power indicator                                                              |
+| F1             | 10 A ATO blade fuse holder + fuse | Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin                              | Protects the 5 V rail (PCB-mount holder; breadboard guide uses off-board holder) |
+| J1, J4         | MKDS 1,5/2-5,08                   | TerminalBlock_Phoenix …1x02                                               | 5V IN, 5V AUX (PCB-mount terminals)                                              |
+| J2, J3         | MKDS 1,5/3-5,08                   | TerminalBlock_Phoenix …1x03                                               | STRIP 1, STRIP 2 (PCB-mount terminals)                                           |
 
 | H1–H4 | M3 mounting hole | MountingHole_3.2mm_M3 | 3.2 mm drill |
 
@@ -211,7 +219,7 @@ kicad hardware/kicad/couch-controller.kicad_pro
 Verification status for the committed board:
 
 - Schematic netlist exported with `kicad-cli sch export netlist --format
-kicadsexpr` matches `design.py`: **MATCH 22 design nets, 22 netlist nets**.
+kicadsexpr` matches `design.py`: **MATCH 24 design nets, 24 netlist nets**.
 - `kicad-cli pcb drc`: **0 violations, 0 unconnected pads**.
 - `kicad-cli sch erc`: only environment library-table lookup warnings
   (`lib_symbol_issues` / `footprint_link_issues`) because the Nix KiCad
@@ -220,11 +228,11 @@ kicadsexpr` matches `design.py`: **MATCH 22 design nets, 22 netlist nets**.
 
 Notes on `gen_pcb.py`:
 
-- Placement, the `5V_IN`/`+5V` feeds, the SMD ground vias, the F.Cu GND bus and
-  the copper pours are generated deterministically from `design.py`. The
-  `+5V` pour polygon and the fixed power routes are tied to the current compact
-  placement, so update their coordinates in `gen_pcb.py` if `design.py`
-  placement changes.
+- Placement, the `5V_IN` feed, the `+5V` pour and the GND plane are generated
+  deterministically from `design.py`. All GND pads are through-hole and connect
+  directly to the B.Cu plane. The `+5V` pour polygon and the fixed `5V_IN`
+  route are tied to the current placement, so update their coordinates in
+  `gen_pcb.py` if `design.py` placement changes.
 - `--route` exports a Specctra DSN, runs `freerouting`, imports the session
   and adds/refills the copper pours. The hand-routed power tracks are marked
   protected in the DSN so they survive the round-trip; freerouting's GND/+5V
@@ -238,8 +246,8 @@ Notes on `gen_pcb.py`:
 
 1. Confirm the LED transformer is switched to **5 V** (never 12 V/24 V).
 2. Check for shorts between `5V_IN`/`+5V` and `GND` before inserting the fuse.
-3. Solder the connectors, 74AHCT125, encoders, passives and the 2×9 headers for
-   the ESP32-S3-Zero; verify C1 and D1 polarity.
+3. Solder the connectors, 7406, encoders, through-hole passives and the 2×9
+   headers for the ESP32-S3-Zero; verify C1, C3 and D1 polarity.
 4. Flash the firmware with the strip outputs disconnected and confirm the
    Wi-Fi/ESP32 module boots and prints over USB Serial/JTAG.
 5. Insert the 10 A fuse, connect the 5 V supply (with J1 polarity correct) and

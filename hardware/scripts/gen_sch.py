@@ -313,7 +313,7 @@ def build():
     out.append('\t\t(company "waynevanson")')
     out.append('\t\t(comment 1 "4x SR1230 knobs -> ESP32-S3-Zero -> SK6812 RGBW")')
     out.append(
-        '\t\t(comment 2 "5 V 10 A PSU, 8 A firmware current budget, 90 x 66 mm carrier board")'
+        '\t\t(comment 2 "5 V 10 A PSU, 8 A firmware current budget, 83 x 100 mm carrier board")'
     )
     out.append("\t)")
 

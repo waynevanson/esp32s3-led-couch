@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid "d3937da5-341d-4df2-8ff3-4146427b8590")
+	(uuid "a39203b3-fe86-493f-8cb1-cabd9d21cf40")
 	(paper "A3")
 	(title_block
 		(title "Couch LED Control Deck")
@@ -10,7 +10,7 @@
 		(rev "A")
 		(company "waynevanson")
 		(comment 1 "4x SR1230 knobs -> ESP32-S3-Zero -> SK6812 RGBW")
-		(comment 2 "5 V 10 A PSU, 8 A firmware current budget, 90 x 66 mm carrier board")
+		(comment 2 "5 V 10 A PSU, 8 A firmware current budget, 83 x 100 mm carrier board")
 	)
 	(lib_symbols
 		(symbol "Connector:Screw_Terminal_01x02"
@@ -1806,7 +1806,7 @@
 				)
 				(embedded_fonts no)
 			)
-		(symbol "couch-controller:74AHCT125"
+		(symbol "couch-controller:7406"
 				(pin_names
 					(offset 0.508)
 				)
@@ -1825,7 +1825,7 @@
 						)
 					)
 				)
-				(property "Value" "74AHCT125"
+				(property "Value" "7406"
 					(at 0 -16.51 0)
 					(show_name no)
 					(do_not_autoplace no)
@@ -1846,7 +1846,7 @@
 						)
 					)
 				)
-				(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf"
+				(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn7406.pdf"
 					(at 0 0 0)
 					(show_name no)
 					(do_not_autoplace no)
@@ -1857,7 +1857,7 @@
 						)
 					)
 				)
-				(property "Description" "Quadruple bus buffer gate with 3-state outputs, TTL-compatible inputs, 5V VCC"
+				(property "Description" "Hex inverter buffer/driver with open-collector outputs, TTL inputs, 5 V VCC"
 					(at 0 0 0)
 					(show_name no)
 					(do_not_autoplace no)
@@ -1868,7 +1868,7 @@
 						)
 					)
 				)
-				(symbol "74AHCT125_0_1"
+				(symbol "7406_0_1"
 					(rectangle
 						(start -10.16 12.7)
 						(end 10.16 -12.7)
@@ -1881,11 +1881,11 @@
 						)
 					)
 				)
-				(symbol "74AHCT125_1_1"
-					(pin input inverted
+				(symbol "7406_1_1"
+					(pin input line
 						(at -12.7 10.16 0)
 						(length 2.54)
-						(name "1OE"
+						(name "1A"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -1903,25 +1903,7 @@
 					(pin input line
 						(at -12.7 7.62 0)
 						(length 2.54)
-						(name "1A"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "2"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin tri_state line
-						(at 12.7 7.62 180)
-						(length 2.54)
-						(name "1Y"
+						(name "2A"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -1936,28 +1918,10 @@
 							)
 						)
 					)
-					(pin input inverted
+					(pin input line
 						(at -12.7 5.08 0)
 						(length 2.54)
-						(name "2OE"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "4"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin input line
-						(at -12.7 2.54 0)
-						(length 2.54)
-						(name "2A"
+						(name "3A"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -1972,8 +1936,80 @@
 							)
 						)
 					)
-					(pin tri_state line
-						(at 12.7 2.54 180)
+					(pin input line
+						(at -12.7 2.54 0)
+						(length 2.54)
+						(name "4A"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "9"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin input line
+						(at -12.7 0.0 0)
+						(length 2.54)
+						(name "5A"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "11"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin input line
+						(at -12.7 -2.54 0)
+						(length 2.54)
+						(name "6A"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "13"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin open_collector line
+						(at 12.7 10.16 180)
+						(length 2.54)
+						(name "1Y"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "2"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin open_collector line
+						(at 12.7 7.62 180)
 						(length 2.54)
 						(name "2Y"
 							(effects
@@ -1982,7 +2018,79 @@
 								)
 							)
 						)
+						(number "4"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin open_collector line
+						(at 12.7 5.08 180)
+						(length 2.54)
+						(name "3Y"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
 						(number "6"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin open_collector line
+						(at 12.7 2.54 180)
+						(length 2.54)
+						(name "4Y"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "8"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin open_collector line
+						(at 12.7 0.0 180)
+						(length 2.54)
+						(name "5Y"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "10"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+					)
+					(pin open_collector line
+						(at 12.7 -2.54 180)
+						(length 2.54)
+						(name "6Y"
+							(effects
+								(font
+									(size 1.27 1.27)
+								)
+							)
+						)
+						(number "12"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -2001,114 +2109,6 @@
 							)
 						)
 						(number "7"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin tri_state line
-						(at 12.7 -2.54 180)
-						(length 2.54)
-						(name "3Y"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "8"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin input line
-						(at -12.7 -2.54 0)
-						(length 2.54)
-						(name "3A"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "9"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin input inverted
-						(at -12.7 0 0)
-						(length 2.54)
-						(name "3OE"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "10"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin tri_state line
-						(at 12.7 -7.62 180)
-						(length 2.54)
-						(name "4Y"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "11"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin input line
-						(at -12.7 -7.62 0)
-						(length 2.54)
-						(name "4A"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "12"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-					)
-					(pin input inverted
-						(at -12.7 -5.08 0)
-						(length 2.54)
-						(name "4OE"
-							(effects
-								(font
-									(size 1.27 1.27)
-								)
-							)
-						)
-						(number "13"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -3068,7 +3068,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "19514f92-7f6f-45c1-8e11-41d8bc0b3b6d")
+		(uuid "cb398c04-ace8-4c8d-b206-2c1071808e34")
 		(property "Reference" "U1"
 			(at 72.390 125.700 0)
 			(effects
@@ -3113,62 +3113,62 @@
 			)
 		)
 		(pin "1"
-			(uuid "e3cc7b60-06f1-424d-ac60-5eb882870bb1")
+			(uuid "1c2d5493-4a81-45a3-bc22-34c843afa4c8")
 		)
 		(pin "10"
-			(uuid "bbb9196e-3082-4bd5-91ed-faba8d54adfb")
+			(uuid "4624804a-dafe-4993-8846-997e844a4bad")
 		)
 		(pin "11"
-			(uuid "1391cd2e-4e08-41c5-a744-0095e1e58c86")
+			(uuid "382d6a38-d586-4744-b22b-54eddcaf77ba")
 		)
 		(pin "12"
-			(uuid "bfccd486-4c58-4fbe-b5ec-e35f8d12b59b")
+			(uuid "fbed5963-56d3-4a7b-9927-db8afbd24603")
 		)
 		(pin "13"
-			(uuid "2c969bf0-c56a-4d57-b4e2-850241b716c7")
+			(uuid "e219ef48-11e8-443c-ba61-592a4a85e1d9")
 		)
 		(pin "14"
-			(uuid "61094bbc-bf6e-4dd2-b850-94be5a5ff294")
+			(uuid "11fdd68c-0dff-4449-b28b-d355baf0f471")
 		)
 		(pin "15"
-			(uuid "50057e59-3839-4cd4-bbb2-429c26366031")
+			(uuid "efb7f42b-66c9-440f-801a-0b7142d2f42a")
 		)
 		(pin "16"
-			(uuid "6309e1bd-0eec-4376-ad24-a537c14261f8")
+			(uuid "2298143f-12b0-4b57-beae-a41b7e96f795")
 		)
 		(pin "17"
-			(uuid "83ebdb8d-d62b-4852-a599-f8f19fa967ca")
+			(uuid "1096d9de-9687-4ee6-bead-242122efeee6")
 		)
 		(pin "18"
-			(uuid "f19e714d-19f4-4d0a-af54-31fda65b3d96")
+			(uuid "22460908-0661-4aaf-96be-227ffac70883")
 		)
 		(pin "2"
-			(uuid "c740f99a-a7e4-4cd2-b59e-ae3ee97b9440")
+			(uuid "35bc067d-6995-4fe5-a442-5dae5bd68a6b")
 		)
 		(pin "3"
-			(uuid "f6ca230f-154b-4f00-96e9-b7d17e415932")
+			(uuid "3245034d-c0a1-4dce-874c-90c2b0add099")
 		)
 		(pin "4"
-			(uuid "ed889868-860f-49ad-937d-bbb506a488f6")
+			(uuid "757dd814-5803-4eee-a3b9-3734527ff5d3")
 		)
 		(pin "5"
-			(uuid "1368db5b-c0eb-4870-8fd4-8d455c41a5f2")
+			(uuid "bc73c7b3-cd25-4bcd-af7d-558101bde478")
 		)
 		(pin "6"
-			(uuid "0363711c-fafc-425f-baf3-71f67b59372f")
+			(uuid "37ac0fcd-c390-4796-8cd7-0c57a23a53e9")
 		)
 		(pin "7"
-			(uuid "9f1c33c4-9bbb-4ee8-a24e-10c746b582db")
+			(uuid "68c76b1e-7a49-44ff-95c8-174893b5e67c")
 		)
 		(pin "8"
-			(uuid "3a3237f3-031e-4f01-aa96-1c53f7860a2f")
+			(uuid "0b2e3a01-5531-43e8-b512-201567898eaf")
 		)
 		(pin "9"
-			(uuid "f3d8bb25-2bc4-4adf-aaaa-7ddd8657e2d6")
+			(uuid "60a3a85e-e93f-4142-9a71-ad332e9186c4")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "U1")
 					(unit 1)
 				)
@@ -3183,7 +3183,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f6734a81-58ff-4a60-aa13-a473bbd836d4")
+		(uuid "c14a4b09-ef5a-49a1-9d57-2a39db9a32a2")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -3193,7 +3193,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e7968f3f-478e-458c-9340-caa09655b7c8")
+		(uuid "20a45153-b81e-46c7-b02f-4424d8b9653a")
 		(property "Reference" "#PWR01"
 			(at 52.070 135.890 0)
 			(effects
@@ -3239,11 +3239,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "a79b80f1-19b5-4310-b9b0-41f0c794d308")
+			(uuid "f9b3c47c-1ac7-4df3-ba11-bea965de9873")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR01")
 					(unit 1)
 				)
@@ -3258,7 +3258,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "db4bfdee-ca27-4d0e-bd7d-3847229accc5")
+		(uuid "c10b5f91-4d79-41c8-99c4-36c9d1890532")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3268,7 +3268,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "19ee0d6f-c5f3-4b2c-9828-8a81b74bd068")
+		(uuid "8af52204-8323-4f1a-82b6-ef94cd3a9bc7")
 		(property "Reference" "#PWR02"
 			(at 52.070 138.430 0)
 			(effects
@@ -3314,11 +3314,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "51ace4b6-80cc-4b71-94ec-d051f12cfd9d")
+			(uuid "1b439eaa-fd0d-4f58-95af-6aff392f1add")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR02")
 					(unit 1)
 				)
@@ -3333,7 +3333,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "42385a5c-5552-400e-b7bc-d68a0d26f61c")
+		(uuid "1b201baf-dc03-4a1c-94b8-7ec68bbf00c4")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -3343,7 +3343,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fbc22c71-d051-4b17-9b0c-be0d28d81ef9")
+		(uuid "49237220-8c60-453b-a529-606e308471ae")
 		(property "Reference" "#PWR03"
 			(at 52.070 140.970 0)
 			(effects
@@ -3389,11 +3389,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "e1a3dc3f-9917-4353-ae15-09f354ea81f1")
+			(uuid "88b9e8fe-bcff-46e2-9c67-e493e73463c9")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR03")
 					(unit 1)
 				)
@@ -3408,7 +3408,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0b6a8fb9-4619-489c-b742-126e631bce44")
+		(uuid "2f7357cc-c50a-4139-b99c-a25d816b435c")
 	)
 	(label "BRIGHT_SW"
 		(at 52.070 137.160 180)
@@ -3418,7 +3418,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "64e47fa0-f46e-4360-ad24-295094f3bc41")
+		(uuid "e391f5ad-1a4f-4eff-8676-802fc70a62e3")
 	)
 	(wire
 		(pts
@@ -3428,7 +3428,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c3facf8e-3980-4eb9-a229-cc6c79012d96")
+		(uuid "8143d800-e0f8-47e0-ad2d-2034767eac63")
 	)
 	(label "BRIGHT_B"
 		(at 52.070 139.700 180)
@@ -3438,7 +3438,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "04a277a6-c181-4367-8975-f8e248a89b66")
+		(uuid "c70f391c-b812-4d56-8424-fd1474cacd5a")
 	)
 	(wire
 		(pts
@@ -3448,7 +3448,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "be3617a9-697d-4804-8506-b0358fe35efd")
+		(uuid "226f9001-e885-4fb4-9634-9125ef2ad146")
 	)
 	(label "BRIGHT_A"
 		(at 52.070 142.240 180)
@@ -3458,7 +3458,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2e1aad2a-7e25-46dd-8792-6391deb9cb1e")
+		(uuid "4c421735-6909-40a5-92ea-2e5f5379e4b3")
 	)
 	(wire
 		(pts
@@ -3468,7 +3468,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5d4b8706-481e-436f-a548-8e1a33a0557e")
+		(uuid "12113955-2e66-4618-994f-a9cc23c79ed7")
 	)
 	(label "VALUE_SW"
 		(at 52.070 144.780 180)
@@ -3478,7 +3478,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d54db62f-33fe-41b0-8131-7fa1c2fd5633")
+		(uuid "6750ce40-6024-4015-8625-1d6a2fd36e7e")
 	)
 	(wire
 		(pts
@@ -3488,7 +3488,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "31dad277-eab8-4ed2-9fb6-2c85406a38fa")
+		(uuid "d5cef9a9-cd78-4864-955e-427812d35b85")
 	)
 	(label "VALUE_B"
 		(at 52.070 147.320 180)
@@ -3498,7 +3498,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "be9dfc7d-10bc-40ea-b9a6-4a574328f500")
+		(uuid "1d2aa3a5-e049-437f-a7ed-9e5b9caf3b99")
 	)
 	(wire
 		(pts
@@ -3508,7 +3508,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bb07ed1a-cb21-481e-956b-20fb29e4ac86")
+		(uuid "71ba0a17-8f6f-409a-94da-696be990f9e9")
 	)
 	(label "VALUE_A"
 		(at 52.070 149.860 180)
@@ -3518,9 +3518,9 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e03a73ed-f70e-4c50-839f-7beab11bc79d")
+		(uuid "0ef92f8c-c254-4dfc-a660-4577bf14c937")
 	)
-	(no_connect (at 90.170 129.540) (uuid "6f5145f8-35d0-42d3-ae0f-74f242e56354"))
+	(no_connect (at 90.170 129.540) (uuid "bd702b2a-3090-42f8-8cc2-22215168c051"))
 	(wire
 		(pts
 			(xy 90.170 132.080) (xy 92.710 132.080)
@@ -3529,7 +3529,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1924eb6f-943c-484f-8be4-95e4e361ac5e")
+		(uuid "0204107e-a7a1-4547-b056-65460af5f484")
 	)
 	(label "HUE_A"
 		(at 92.710 132.080 0)
@@ -3539,7 +3539,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a506f237-1f75-43e3-9ce2-23f4d4587e83")
+		(uuid "1203d805-ed5e-447e-abf7-02b8c7b5ad35")
 	)
 	(wire
 		(pts
@@ -3549,7 +3549,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "170079f9-cf22-4b68-b590-40476f6075aa")
+		(uuid "fde9b385-f687-42ef-99a0-a0d21e5b34eb")
 	)
 	(label "LED_DATA_3V3"
 		(at 92.710 134.620 0)
@@ -3559,9 +3559,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d86ba7ab-541e-410a-9b8d-1000980d6c06")
+		(uuid "2b647b2a-e504-40fe-bcee-5a623bef08b2")
 	)
-	(no_connect (at 90.170 137.160) (uuid "a7760055-9b3b-478d-8039-5b1af58deb6c"))
+	(no_connect (at 90.170 137.160) (uuid "e29bd7e8-ae53-46fd-9ae7-612e7cc95a32"))
 	(wire
 		(pts
 			(xy 90.170 139.700) (xy 92.710 139.700)
@@ -3570,7 +3570,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7af0570c-bd7b-421e-b026-997cbad60f14")
+		(uuid "50a3ed08-996d-42d5-980f-5901fe5aeb3e")
 	)
 	(label "HUE_B"
 		(at 92.710 139.700 0)
@@ -3580,7 +3580,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "da328eda-6d5e-4453-b787-b133a5ad6f6f")
+		(uuid "c02b4df1-055d-41a5-b511-efca53983a31")
 	)
 	(wire
 		(pts
@@ -3590,7 +3590,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "eaebdbfa-0567-4c24-81f0-bbe787562472")
+		(uuid "40ca28f8-9c4d-422d-abdf-14796f68a7da")
 	)
 	(label "HUE_SW"
 		(at 92.710 142.240 0)
@@ -3600,7 +3600,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "07605b01-7605-47d2-9f3e-3aad48721b14")
+		(uuid "267159bd-47e5-403a-bb66-e96f9b8158f1")
 	)
 	(wire
 		(pts
@@ -3610,7 +3610,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ee0e29b0-32e9-466e-8f1a-77a9e3410def")
+		(uuid "610b0cc6-8042-428e-a35c-d227b16b5424")
 	)
 	(label "SAT_A"
 		(at 92.710 144.780 0)
@@ -3620,7 +3620,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "bf23db5f-521c-4fe7-985b-a3db0740da77")
+		(uuid "a3b834c1-f896-41e3-a120-6fedb769c879")
 	)
 	(wire
 		(pts
@@ -3630,7 +3630,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "750b93da-5af3-4726-9148-65657de44dcd")
+		(uuid "f7818025-1da1-4bd6-ac03-d2549e016db2")
 	)
 	(label "SAT_B"
 		(at 92.710 147.320 0)
@@ -3640,7 +3640,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d8a30931-6ea8-4943-9fc1-6b6149ad9f60")
+		(uuid "498608f6-7370-4816-843e-ebe212424535")
 	)
 	(wire
 		(pts
@@ -3650,7 +3650,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "992b93ab-9fd6-4599-95b6-6a1d19e6f00c")
+		(uuid "284d09ca-e512-40ac-b7c7-9a3e50adb3ba")
 	)
 	(label "SAT_SW"
 		(at 92.710 149.860 0)
@@ -3660,17 +3660,17 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7488a663-0713-4d79-843a-a039b50e64cd")
+		(uuid "58f7b405-2c42-4079-9d06-cb79700eb19a")
 	)
 	(symbol
-		(lib_id "couch-controller:74AHCT125")
+		(lib_id "couch-controller:7406")
 		(at 209.550 139.700 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7259b154-da22-4a34-b352-57cd473bd9ef")
+		(uuid "e980ed98-8b92-41ab-979f-e555e4efdf6a")
 		(property "Reference" "U2"
 			(at 209.550 125.700 0)
 			(effects
@@ -3679,7 +3679,7 @@
 				)
 			)
 		)
-		(property "Value" "74AHCT125N"
+		(property "Value" "7406"
 			(at 209.550 153.700 0)
 			(effects
 				(font
@@ -3705,7 +3705,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad 3-state buffer, TTL inputs, 3.3 V to 5 V level shifter for SK6812 data"
+		(property "Description" "Hex inverter buffer/driver with open-collector outputs, TTL inputs, two-gate 3.3 V to 5 V level shifter per SK6812 data output"
 			(at 209.550 139.700 0)
 			(effects
 				(font
@@ -3715,50 +3715,50 @@
 			)
 		)
 		(pin "1"
-			(uuid "edb30e74-e185-4f04-99a7-ea3f25a95a7f")
+			(uuid "4f932167-81cd-453a-860f-40650beb76c7")
 		)
 		(pin "10"
-			(uuid "6957a3c2-6d07-40db-b136-08db69835512")
+			(uuid "e88e2445-38e7-46b4-b327-a14de7caafff")
 		)
 		(pin "11"
-			(uuid "eb53a8be-76f2-40d3-ac5c-8e670927a651")
+			(uuid "3d712092-c96a-418f-a4e0-64a877581749")
 		)
 		(pin "12"
-			(uuid "940036a7-6fb6-4fa8-b669-c004ba27e2a3")
+			(uuid "d1f426c2-8fed-4435-b693-3c77b2ac42da")
 		)
 		(pin "13"
-			(uuid "d280223c-434e-43db-9a5e-928bbc41e895")
+			(uuid "ba0bdd23-7adf-4f0d-8d48-21d213cc3632")
 		)
 		(pin "14"
-			(uuid "c6c22659-033f-487e-8e7a-a98714dc0f7c")
+			(uuid "8530483f-ded5-43bf-90f4-93227d57c1e1")
 		)
 		(pin "2"
-			(uuid "65c51afd-9480-4628-8acc-77aa39abe4d9")
+			(uuid "74681066-97cd-41ee-88c9-3e310abe9739")
 		)
 		(pin "3"
-			(uuid "5efcddeb-925b-4179-860f-62b653bf29a8")
+			(uuid "319dc382-a712-4ef8-b4d8-5aa708e76014")
 		)
 		(pin "4"
-			(uuid "3c0cd83b-b539-4903-a48b-20bf74b7874e")
+			(uuid "535a1ed2-3047-45ff-9333-841a325f5b71")
 		)
 		(pin "5"
-			(uuid "8b9de200-ba8b-41e1-b167-76c92e4e41b3")
+			(uuid "f5e5fb7f-7f68-4b6f-9029-9b374e8f405e")
 		)
 		(pin "6"
-			(uuid "61859be6-07e8-441d-a9e9-b105c9c5b804")
+			(uuid "760ea7d8-45f6-45e8-a718-241dedc89dba")
 		)
 		(pin "7"
-			(uuid "1c0156e4-9ca0-4e9e-a42e-83a4df49611c")
+			(uuid "354684b7-708b-4585-b377-ae41b5712a35")
 		)
 		(pin "8"
-			(uuid "27cd02a2-654a-4dc7-aa58-39324ac0ddbf")
+			(uuid "fe101eaf-e502-4653-9d96-ec7e9a3958fd")
 		)
 		(pin "9"
-			(uuid "4528e19f-bea7-480b-9f40-4adf8fcc3977")
+			(uuid "f962ec6e-e566-432e-afa2-416e02d81170")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "U2")
 					(unit 1)
 				)
@@ -3773,72 +3773,37 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4ea36561-a258-4584-bc67-9b1cffe383e4")
+		(uuid "81b96b2e-df4e-42bb-8d54-731e819daf85")
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 194.310 129.540 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e7946beb-3157-46cb-a958-c45cd23ffaca")
-		(property "Reference" "#PWR04"
-			(at 194.310 135.890 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
+	(label "LED_DATA_3V3"
+		(at 194.310 129.540 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right bottom)
 		)
-		(property "Value" "GND"
-			(at 194.310 129.540 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+		(uuid "9639642c-ecb3-4902-b39e-6b84c76c1c34")
+	)
+	(wire
+		(pts
+			(xy 222.250 129.540) (xy 224.790 129.540)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e7d48c3a-8b2f-407e-886c-ffa8940c36a6")
+	)
+	(label "LED1_PRE"
+		(at 224.790 129.540 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Footprint" ""
-			(at 194.310 129.540 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 194.310 129.540 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol"
-			(at 194.310 129.540 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "9737408a-b6a9-4a71-80d1-bfb807a229fe")
-		)
-		(instances
-			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR04")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "48ecc507-2e54-4077-9e14-5046be91a893")
 	)
 	(wire
 		(pts
@@ -3848,9 +3813,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "820482f8-f512-4854-8f4c-deae04054951")
+		(uuid "74530e76-8bc4-4872-a340-6d680df35575")
 	)
-	(label "LED_DATA_3V3"
+	(label "LED1_PRE"
 		(at 194.310 132.080 180)
 		(effects
 			(font
@@ -3858,7 +3823,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "7d964fc0-4347-4cb8-bead-f150c10b826c")
+		(uuid "dbbfce72-8164-49a8-bbad-47410ba6c1e3")
 	)
 	(wire
 		(pts
@@ -3868,7 +3833,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d37e9dc4-4f3a-4794-9893-ecdd4078b424")
+		(uuid "a0311f14-4f97-426e-8e25-1af08ae4a7d9")
 	)
 	(label "LED_DATA_OUT1"
 		(at 224.790 132.080 0)
@@ -3878,7 +3843,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c0d5a759-2773-4148-9931-ae66a2e46154")
+		(uuid "18337c2a-679b-4fbf-a873-36953bca99ed")
 	)
 	(wire
 		(pts
@@ -3888,112 +3853,37 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9ddba825-16cc-46c1-8025-f347464305d0")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 194.310 134.620 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "15b7f581-99bc-4e4c-a0a6-030abc597e01")
-		(property "Reference" "#PWR05"
-			(at 194.310 140.970 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 194.310 134.620 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 194.310 134.620 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 194.310 134.620 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol"
-			(at 194.310 134.620 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "69871995-b6a9-4aaf-8acb-63301b5d006e")
-		)
-		(instances
-			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR05")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 196.850 137.160) (xy 194.310 137.160)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eda209f1-1a5e-493f-857d-6ee4e7c80d42")
+		(uuid "66003850-71be-4605-81d9-eb6d8a48094b")
 	)
 	(label "LED_DATA_3V3"
-		(at 194.310 137.160 180)
+		(at 194.310 134.620 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "2c1cc294-9164-45bb-a93f-09194ac20a72")
+		(uuid "3848e8c4-e03f-4d0c-b69a-2d96fb450a11")
 	)
 	(wire
 		(pts
-			(xy 222.250 137.160) (xy 224.790 137.160)
+			(xy 222.250 134.620) (xy 224.790 134.620)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "2e9d2c75-c327-4e79-9a59-02322705ad46")
+		(uuid "1fe951a7-351c-42e0-ba06-80feea1bef54")
 	)
-	(label "LED_DATA_OUT2"
-		(at 224.790 137.160 0)
+	(label "LED2_PRE"
+		(at 224.790 134.620 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "fa526e58-9b51-41dc-995d-175d3cffb0da")
+		(uuid "69f53b52-0f24-4a41-95d8-dc46b3fa17e0")
 	)
 	(wire
 		(pts
@@ -4003,7 +3893,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d0aa47f6-c3ee-4725-94b5-098956ba6d47")
+		(uuid "d7779e51-fa52-45e3-ba81-c6c9dd48dee4")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4013,8 +3903,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e45e3acd-b1ba-42c5-90bf-e6eb626c89a5")
-		(property "Reference" "#PWR06"
+		(uuid "1b2082ce-6e06-4b42-adfb-46a79061e117")
+		(property "Reference" "#PWR04"
 			(at 209.550 163.830 0)
 			(effects
 				(font
@@ -4059,93 +3949,58 @@
 			)
 		)
 		(pin "1"
-			(uuid "6e1fa557-4052-4206-ad6e-6313d69a18bd")
+			(uuid "693fe3fc-f74f-4056-a5e7-3230240f3062")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR06")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR04")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(no_connect (at 222.250 142.240) (uuid "84f9cf11-52ad-40f2-9b64-8aa7a7683785"))
 	(wire
 		(pts
-			(xy 196.850 142.240) (xy 194.310 142.240)
+			(xy 222.250 137.160) (xy 224.790 137.160)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b4798ae8-18ac-43a7-9a11-260ee9ae5dc6")
+		(uuid "0f4dad1d-fb2d-4585-8137-172970fbd8d1")
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 194.310 142.240 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "937323cf-673f-462e-b73e-a90d787c8b19")
-		(property "Reference" "#PWR07"
-			(at 194.310 148.590 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
+	(label "LED_DATA_OUT2"
+		(at 224.790 137.160 0)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left bottom)
 		)
-		(property "Value" "GND"
-			(at 194.310 142.240 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 194.310 142.240 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 194.310 142.240 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol"
-			(at 194.310 142.240 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "07ea8045-4e95-42b0-88a8-dff0f0d31b74")
-		)
-		(instances
-			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR07")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "e7c170d9-ac5d-4273-9288-b304cf3e6a98")
 	)
+	(wire
+		(pts
+			(xy 196.850 137.160) (xy 194.310 137.160)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae6a1121-b377-4f94-ac50-b80095a58160")
+	)
+	(label "LED2_PRE"
+		(at 194.310 137.160 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c6b1ccdf-2be1-4d32-bd7d-8c85b4b28802")
+	)
+	(no_connect (at 222.250 139.700) (uuid "8be82c56-9fee-4d0a-9894-eee5199bd3ee"))
 	(wire
 		(pts
 			(xy 196.850 139.700) (xy 194.310 139.700)
@@ -4154,7 +4009,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0d353b05-d671-4c84-a211-7d76ff842f3d")
+		(uuid "8e6fa196-b4c0-4cd6-b8ff-50d2026abd6a")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4164,8 +4019,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fbe885ef-fcc8-45d2-99d5-02adc5437778")
-		(property "Reference" "#PWR08"
+		(uuid "64e2f604-971a-48b2-8016-1264c542dbb3")
+		(property "Reference" "#PWR05"
 			(at 194.310 146.050 0)
 			(effects
 				(font
@@ -4210,39 +4065,39 @@
 			)
 		)
 		(pin "1"
-			(uuid "c40e3bee-63b2-4265-8cf1-9e20967df2e7")
+			(uuid "0d4242f8-05d6-4d98-bb3a-2656d3b75d42")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR08")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR05")
 					(unit 1)
 				)
 			)
 		)
 	)
-	(no_connect (at 222.250 147.320) (uuid "1be0c8db-df5a-4515-9969-b78df4eef3de"))
+	(no_connect (at 222.250 142.240) (uuid "e16924dc-67fb-423c-bd83-2cc5b31e39d4"))
 	(wire
 		(pts
-			(xy 196.850 147.320) (xy 194.310 147.320)
+			(xy 196.850 142.240) (xy 194.310 142.240)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f08b00ee-8b1f-4e31-b016-ac058a2692d2")
+		(uuid "9835f85d-0920-4b16-a6a9-f736acf1afb9")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 194.310 147.320 0)
+		(at 194.310 142.240 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7cd9f122-f5b0-4185-9c65-c108799d6d8c")
-		(property "Reference" "#PWR09"
-			(at 194.310 153.670 0)
+		(uuid "4dbf8be5-480a-4e44-9b73-479e099cd175")
+		(property "Reference" "#PWR06"
+			(at 194.310 148.590 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4251,7 +4106,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 194.310 147.320 0)
+			(at 194.310 142.240 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4259,7 +4114,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 194.310 147.320 0)
+			(at 194.310 142.240 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4268,7 +4123,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 194.310 147.320 0)
+			(at 194.310 142.240 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4277,7 +4132,7 @@
 			)
 		)
 		(property "Description" "Power symbol"
-			(at 194.310 147.320 0)
+			(at 194.310 142.240 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4286,87 +4141,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "86d105d4-8140-4e63-8c7a-6348063de634")
+			(uuid "daa5186c-0ecb-4d9e-ade4-60111dc9a628")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR09")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 196.850 144.780) (xy 194.310 144.780)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c55d0dd8-dc24-4a87-a961-765162946620")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 194.310 144.780 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "08cf6243-ac59-4b34-ace3-d379d588db4c")
-		(property "Reference" "#PWR10"
-			(at 194.310 151.130 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 194.310 144.780 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 194.310 144.780 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 194.310 144.780 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol"
-			(at 194.310 144.780 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "f0a4752c-7c6d-4fc9-a74b-20d978d66245")
-		)
-		(instances
-			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR10")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR06")
 					(unit 1)
 				)
 			)
@@ -4380,7 +4160,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ed6288fe-b153-41d1-9465-114c6925c2c3")
+		(uuid "8ead4a07-30bf-47bc-88b9-9937b0e3ad61")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -4390,8 +4170,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9ea34acc-86e7-4daf-8e85-95c5741e9314")
-		(property "Reference" "#PWR11"
+		(uuid "575e3ee4-ff0a-4a7a-ad68-b563a3da8f59")
+		(property "Reference" "#PWR07"
 			(at 209.550 128.270 0)
 			(effects
 				(font
@@ -4436,12 +4216,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c5bd1c0d-4ac0-4c1f-b135-4903f88e1350")
+			(uuid "c054274c-42aa-45e2-8c50-c0bfecb052f3")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR11")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR07")
 					(unit 1)
 				)
 			)
@@ -4455,7 +4235,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "49ab40cd-51a1-4db0-9f76-c9b99137f28e")
+		(uuid "e606980e-86d2-4571-a6f7-7cf2cf66bc96")
 		(property "Reference" "SW1"
 			(at 54.610 190.470 0)
 			(effects
@@ -4500,23 +4280,23 @@
 			)
 		)
 		(pin "A"
-			(uuid "21d7a1a4-57af-4626-89c2-05274b6eabb0")
+			(uuid "416b2166-e36e-4615-830f-1c773b1815c5")
 		)
 		(pin "B"
-			(uuid "ef83c96b-2d8c-4c06-85ca-993ba62d55b3")
+			(uuid "4aeb608d-78bd-49ce-9e33-410097669994")
 		)
 		(pin "C"
-			(uuid "d4b326a1-aece-4664-b32e-e8fa67f01d3b")
+			(uuid "f5211117-afe7-4074-a182-507fc7a8c7c6")
 		)
 		(pin "S1"
-			(uuid "03dc74eb-7306-4eb6-b4fa-6fb8f476402b")
+			(uuid "f946cc2c-885a-436c-96ed-7039ea3e14d7")
 		)
 		(pin "S2"
-			(uuid "8619f410-1b12-4580-9c01-c9dd618f1e1e")
+			(uuid "1a611d5f-b236-4cd1-972b-d5abf43f1ecb")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "SW1")
 					(unit 1)
 				)
@@ -4531,7 +4311,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1afc2541-1d05-441e-bbdc-3cb79f35e7b1")
+		(uuid "8d28986c-b7a2-4b33-bc56-9a4071176e96")
 	)
 	(label "HUE_A"
 		(at 44.450 201.930 180)
@@ -4541,7 +4321,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3c59c8b7-1382-404f-8c7b-34ffba0d1990")
+		(uuid "deae523b-f975-4195-a82a-7e43cf815fff")
 	)
 	(wire
 		(pts
@@ -4551,7 +4331,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "94a13b29-d46d-435e-8b0f-17dfe38251a4")
+		(uuid "d99e85a5-6808-4c72-8e00-d04c7162eba9")
 	)
 	(label "HUE_B"
 		(at 44.450 207.010 180)
@@ -4561,7 +4341,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1ae3f14a-c935-4b7c-8233-cc583216bafa")
+		(uuid "fa013f5a-e038-4f5f-8ebc-2787a4762fbe")
 	)
 	(wire
 		(pts
@@ -4571,7 +4351,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "adf6ba99-1209-4da4-99e9-88d61eb7ebc7")
+		(uuid "eef7893d-7811-4000-9616-ce969f7330e6")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4581,8 +4361,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c9cf025b-de9e-41a9-bed8-da4049ec44fc")
-		(property "Reference" "#PWR12"
+		(uuid "63458183-10c5-40b2-9e9c-7554477246eb")
+		(property "Reference" "#PWR08"
 			(at 44.450 210.820 0)
 			(effects
 				(font
@@ -4627,12 +4407,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d9046a14-9ab2-4cc1-a6d9-2ae9847c1335")
+			(uuid "9a4082f1-865a-43df-bf3d-4f53933f687a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR12")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -4646,7 +4426,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7a033872-ccc2-4a72-ba29-cd8be089ecdd")
+		(uuid "a3a60a75-b1c1-4c7e-8d34-bd38b009968c")
 	)
 	(label "HUE_SW"
 		(at 64.770 201.930 0)
@@ -4656,7 +4436,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0bc47cfb-dcdd-4986-a977-f2de1e5f09ce")
+		(uuid "374fca78-d5b6-4503-a46f-617970d544c8")
 	)
 	(wire
 		(pts
@@ -4666,7 +4446,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dab2cda7-52b5-44cf-beb7-c8fe873ab3c6")
+		(uuid "ed98ee47-fa56-4a3b-9b30-40f7e77ad72c")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4676,8 +4456,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "44a3ab97-9af1-4856-921f-8bded57c9b26")
-		(property "Reference" "#PWR13"
+		(uuid "08c2344c-1552-4ef5-adf1-78b45b9a082b")
+		(property "Reference" "#PWR09"
 			(at 64.770 213.360 0)
 			(effects
 				(font
@@ -4722,12 +4502,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c40e64f2-231d-4efd-a25d-7bc8f5119207")
+			(uuid "125343aa-4056-4fe6-ae0a-7bd216575c06")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR13")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR09")
 					(unit 1)
 				)
 			)
@@ -4741,7 +4521,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "efd5d6f1-2824-4069-9fca-2703ce2d190d")
+		(uuid "354c8ffc-007b-422e-b271-1f893d6eddc8")
 		(property "Reference" "R5"
 			(at 36.830 222.100 0)
 			(effects
@@ -4758,7 +4538,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 36.830 228.600 0)
 			(effects
 				(font
@@ -4786,14 +4566,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "2f14a499-9ccc-43c8-8762-2d0c7dcb07a0")
+			(uuid "83517baf-c3aa-4847-8f20-4684f0298fd9")
 		)
 		(pin "2"
-			(uuid "b5966196-bd94-4d2e-8ce2-e08cd3b62e15")
+			(uuid "31f096e3-4957-4146-b6b2-379742bc7b4a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R5")
 					(unit 1)
 				)
@@ -4808,7 +4588,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6fcb4cd3-5c68-44cd-bce7-8156a41e25b7")
+		(uuid "58e39b1a-051c-44bf-ac52-5671137f7f62")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -4818,8 +4598,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "936526ab-2620-4e0c-bf08-ef9e2325400e")
-		(property "Reference" "#PWR14"
+		(uuid "b269a0d1-ea3f-4d6e-ba4e-083b0f646db1")
+		(property "Reference" "#PWR10"
 			(at 36.830 228.600 0)
 			(effects
 				(font
@@ -4864,12 +4644,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a6eda5ad-e6a7-4de3-9dc0-05b45a06321d")
+			(uuid "d18e72cb-f94f-41ae-a11e-d7b23bc9afab")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR14")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR10")
 					(unit 1)
 				)
 			)
@@ -4883,7 +4663,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0e1f2e3a-880e-49ec-8cb7-bcbb48088d9c")
+		(uuid "740c5b69-84b2-4cc9-9c08-8f205fc2fe99")
 	)
 	(label "HUE_A"
 		(at 36.830 234.950 270)
@@ -4893,7 +4673,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4407919d-93c2-41f1-927f-cb46b1cd5277")
+		(uuid "f09ea9d8-7863-46f5-a0f3-ecbaba99bfdd")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -4903,7 +4683,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e9f67c18-2325-4607-a0ce-47e6a48078b4")
+		(uuid "7780c71c-1c3e-4114-9857-ff89eccca74b")
 		(property "Reference" "R6"
 			(at 54.610 222.100 0)
 			(effects
@@ -4920,7 +4700,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 54.610 228.600 0)
 			(effects
 				(font
@@ -4948,14 +4728,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "8730aff5-5ace-40f3-99f8-05626810869e")
+			(uuid "2182fb63-e45f-471f-85ce-9a4598fbe20f")
 		)
 		(pin "2"
-			(uuid "9b10885d-0e71-45b6-b7f1-e1f5a4bad85d")
+			(uuid "32a38d78-8bf5-4135-a382-efbfd9ccef8a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R6")
 					(unit 1)
 				)
@@ -4970,7 +4750,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "51a6a3af-f50e-45ea-8838-30fde0d029cc")
+		(uuid "abf5d28e-aab0-4b3f-98b8-cd6f844b80d1")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -4980,8 +4760,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "593f392b-398a-4b76-a25e-a14b136153dd")
-		(property "Reference" "#PWR15"
+		(uuid "1277380b-fd30-4796-b33e-e723b9f9a4ab")
+		(property "Reference" "#PWR11"
 			(at 54.610 228.600 0)
 			(effects
 				(font
@@ -5026,12 +4806,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "35917024-42db-40b8-96a2-baf998876677")
+			(uuid "25cb1b8e-822f-41c8-a564-541a497bb31e")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR15")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR11")
 					(unit 1)
 				)
 			)
@@ -5045,7 +4825,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8490719f-0ff2-4bac-8828-67328dd8690e")
+		(uuid "0acdb882-cf84-4fa0-afa3-ba481f351987")
 	)
 	(label "HUE_B"
 		(at 54.610 234.950 270)
@@ -5055,7 +4835,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "0c2b7a3e-d5ed-4c7b-88af-622f3c8ba828")
+		(uuid "d9d612ff-811c-40aa-89da-fef8929b294e")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5065,7 +4845,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "84979317-f381-429b-a9c8-aead6707374e")
+		(uuid "f1d46ba6-127d-4669-86ee-abaa067c4b8b")
 		(property "Reference" "R7"
 			(at 72.390 222.100 0)
 			(effects
@@ -5082,7 +4862,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 72.390 228.600 0)
 			(effects
 				(font
@@ -5110,14 +4890,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "022e61d9-a417-47c2-a79a-1e62ef9dcbfd")
+			(uuid "98e6e40a-dd7f-42b2-8cd0-34112446e492")
 		)
 		(pin "2"
-			(uuid "e743333e-3712-44b3-ab31-8baee361e8ee")
+			(uuid "4c32ba87-2624-47c2-8b26-c80997b35ddf")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R7")
 					(unit 1)
 				)
@@ -5132,7 +4912,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e434a0eb-2586-492e-8d8a-55e9504f09a4")
+		(uuid "c4a87313-898c-4228-93d0-e5f9764b55ed")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -5142,8 +4922,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e99546d6-d77c-4115-a836-11d4cf7dc0da")
-		(property "Reference" "#PWR16"
+		(uuid "52a18e35-efea-4979-a241-472c192a31c4")
+		(property "Reference" "#PWR12"
 			(at 72.390 228.600 0)
 			(effects
 				(font
@@ -5188,12 +4968,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d0a8e7ff-0dbe-4cad-98f2-82bee9bffed1")
+			(uuid "57fd358b-2c26-4524-a56b-892de36263b8")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR16")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR12")
 					(unit 1)
 				)
 			)
@@ -5207,7 +4987,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1fada5b3-adae-4c83-9287-db1a555f9c05")
+		(uuid "02111902-42c3-4803-a801-95aa60588025")
 	)
 	(label "HUE_SW"
 		(at 72.390 234.950 270)
@@ -5217,7 +4997,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d47c9e01-e789-4ba6-9fef-c804d3eb5139")
+		(uuid "cae436c2-c355-4a61-bceb-bc294f5d1f86")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -5227,7 +5007,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "be14b159-e113-444b-8e3b-d8b1cc56ade2")
+		(uuid "b32d446d-b4fe-4fb7-9666-ee8639f0360f")
 		(property "Reference" "C7"
 			(at 36.830 238.610 0)
 			(effects
@@ -5244,7 +5024,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 36.830 245.110 0)
 			(effects
 				(font
@@ -5272,14 +5052,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "1db72976-3853-4314-9447-60eb70e597fa")
+			(uuid "e5fafa0a-36a1-420a-95b2-80df54d40971")
 		)
 		(pin "2"
-			(uuid "650e59a6-7cd2-4b8a-b324-b610a7cba59c")
+			(uuid "336cbba3-6d2b-4c78-834a-d7409e2b6a9d")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C7")
 					(unit 1)
 				)
@@ -5294,7 +5074,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f451e175-038f-4471-bec6-6e027b40a219")
+		(uuid "8b41ebe2-b3f9-46fa-96dd-0e08ee5de720")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5304,8 +5084,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "47a0c044-8318-41e9-a54f-22a87e3892ee")
-		(property "Reference" "#PWR17"
+		(uuid "211e3810-785f-48ae-b841-66ebcdb4fe61")
+		(property "Reference" "#PWR13"
 			(at 36.830 245.110 0)
 			(effects
 				(font
@@ -5350,12 +5130,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7b4e9fa0-78e6-41ff-b1ee-05c9d5d8d495")
+			(uuid "104b9ad1-adb9-435f-aed2-25c045c48a61")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR17")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR13")
 					(unit 1)
 				)
 			)
@@ -5369,7 +5149,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4351e969-550a-44dc-bf9e-ea2dc00a5a35")
+		(uuid "25f94694-3396-4af7-a3ef-22ddab080140")
 	)
 	(label "HUE_A"
 		(at 36.830 251.460 270)
@@ -5379,7 +5159,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8d8df3c8-435f-4908-a132-2b9df1c4850b")
+		(uuid "2279ec31-f9fe-49b1-b1f8-8d8f0f0c5852")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -5389,7 +5169,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8e7e555e-a25f-41ba-8b1d-d60e48b56b69")
+		(uuid "1d771af0-bd4c-45cb-98fd-25fe0d572dc2")
 		(property "Reference" "C8"
 			(at 54.610 238.610 0)
 			(effects
@@ -5406,7 +5186,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 54.610 245.110 0)
 			(effects
 				(font
@@ -5434,14 +5214,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "b70ef3d7-d507-461b-b4fc-1f3637fbfaf2")
+			(uuid "ac6e6b3f-c883-4fe9-8fa3-464cc78967ad")
 		)
 		(pin "2"
-			(uuid "9f5b288e-4ebc-46ac-afbc-400d4f74ea2b")
+			(uuid "b56ae4ed-03db-43a0-9668-72978fd4d0b0")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C8")
 					(unit 1)
 				)
@@ -5456,7 +5236,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "02e4aa11-762c-486f-a0e2-07618c88d5cb")
+		(uuid "4ce11b2a-de51-4900-bf01-773263156983")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5466,8 +5246,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fa05536e-1faa-45ec-b6d2-6c8e33e16716")
-		(property "Reference" "#PWR18"
+		(uuid "d26723ad-d07f-43b0-b595-09f4faf0d5ab")
+		(property "Reference" "#PWR14"
 			(at 54.610 245.110 0)
 			(effects
 				(font
@@ -5512,12 +5292,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "cbcac127-57fe-4772-bf34-b966dac5c260")
+			(uuid "44b0918c-6b48-4f8d-b7cf-5d9c15df3616")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR18")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR14")
 					(unit 1)
 				)
 			)
@@ -5531,7 +5311,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f2c94681-4e49-4fff-b008-992192ba9e8a")
+		(uuid "6fec9837-b5cd-42a3-ae13-b58755ddf31f")
 	)
 	(label "HUE_B"
 		(at 54.610 251.460 270)
@@ -5541,7 +5321,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "0edb8aba-46ea-46f8-b727-2c61242529e4")
+		(uuid "a2c48457-2cc0-4c60-9b57-909458f0e17f")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -5551,7 +5331,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "67cac755-5918-49ae-9198-6e6b84a91e16")
+		(uuid "cd94ebbd-ae4a-43ae-9699-cc6e088c06d0")
 		(property "Reference" "C9"
 			(at 72.390 238.610 0)
 			(effects
@@ -5568,7 +5348,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 72.390 245.110 0)
 			(effects
 				(font
@@ -5596,14 +5376,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "29668da1-0b7c-4e26-a345-cac24d3908e7")
+			(uuid "f5ef7805-b7e0-443c-9b83-b7743bdcca9d")
 		)
 		(pin "2"
-			(uuid "471c6fa5-34ee-46a4-abd2-a32538eb4957")
+			(uuid "764786b9-44a8-4f63-892b-34a3b477205c")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C9")
 					(unit 1)
 				)
@@ -5618,7 +5398,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4f327615-d7aa-4169-b913-44d84e2b2f79")
+		(uuid "70b45d27-e540-4dcd-8fbd-b2d817fb5dba")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5628,8 +5408,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3cc298d9-a87c-43e1-96e6-c1f225797316")
-		(property "Reference" "#PWR19"
+		(uuid "ed17202f-be67-4319-8715-bf1a33202e6e")
+		(property "Reference" "#PWR15"
 			(at 72.390 245.110 0)
 			(effects
 				(font
@@ -5674,12 +5454,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e8180e12-a24a-456a-a573-7c71de1e0d3a")
+			(uuid "deda8cea-de03-4056-98bf-87965e1c0e81")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR19")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR15")
 					(unit 1)
 				)
 			)
@@ -5693,7 +5473,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9d2b526c-e8e0-4c03-8457-8950892d952f")
+		(uuid "9f960a1c-fb47-467b-bad6-38028a41a68e")
 	)
 	(label "HUE_SW"
 		(at 72.390 251.460 270)
@@ -5703,7 +5483,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "df0a4574-1004-40f1-9980-bd8fbc11b1a5")
+		(uuid "a13096b1-5a04-47a2-8ea7-3de562641cf7")
 	)
 	(symbol
 		(lib_id "Device:RotaryEncoder_Switch")
@@ -5713,7 +5493,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "94bd2960-2ac1-4f3d-9256-ccdd5213c165")
+		(uuid "222d087f-27d2-4d7e-9465-2a99e2a7337f")
 		(property "Reference" "SW2"
 			(at 154.940 190.470 0)
 			(effects
@@ -5758,23 +5538,23 @@
 			)
 		)
 		(pin "A"
-			(uuid "d44df085-9c6e-41b7-9074-3ab9a88ce63d")
+			(uuid "0d973f3f-08a8-4390-ac0a-76d2ae1b7c17")
 		)
 		(pin "B"
-			(uuid "431a1775-28fd-4e82-8c51-aa14659f1291")
+			(uuid "8da4f789-1417-444e-9037-de050dbaec3a")
 		)
 		(pin "C"
-			(uuid "8f8f4ec1-4c3d-44fb-b47d-34fe0f46feae")
+			(uuid "66d846fe-43b5-4b0f-a799-f62904630fff")
 		)
 		(pin "S1"
-			(uuid "e8361dd5-3e5a-42d9-b974-28527e1c617b")
+			(uuid "dde26ed7-f741-4b4f-a222-cd1231cc4ab4")
 		)
 		(pin "S2"
-			(uuid "f3b1bb97-f13d-4a4c-8e82-948422df8525")
+			(uuid "c4295773-71b1-4a3b-9185-d36dc565f8f5")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "SW2")
 					(unit 1)
 				)
@@ -5789,7 +5569,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b519bd8a-e508-43c0-8f19-75084ef2b1c2")
+		(uuid "f4772e5c-ad00-4aea-9ee7-39ed09e59887")
 	)
 	(label "SAT_A"
 		(at 144.780 201.930 180)
@@ -5799,7 +5579,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "80116821-04c7-4354-8572-05e8a6f5e1ec")
+		(uuid "358e95e3-24f5-4d88-9451-864f5e1b1a54")
 	)
 	(wire
 		(pts
@@ -5809,7 +5589,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b56ba3cf-da54-4256-adc3-be6111bbe702")
+		(uuid "08585cbe-533c-47c9-8296-6081d2991e80")
 	)
 	(label "SAT_B"
 		(at 144.780 207.010 180)
@@ -5819,7 +5599,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4e928c4a-66ad-47c6-aa80-acc8711d1b5c")
+		(uuid "42b97f98-4f65-43ab-8cd7-fdb6368260bb")
 	)
 	(wire
 		(pts
@@ -5829,7 +5609,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "39710d98-24de-447f-b416-d5fea35f5191")
+		(uuid "10036e2e-83f6-4b58-9d40-df561418632d")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5839,8 +5619,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "59608b31-6b0f-43f4-99df-5eebeee23629")
-		(property "Reference" "#PWR20"
+		(uuid "4a987ebf-9ae5-4798-be31-d250a3b2fd43")
+		(property "Reference" "#PWR16"
 			(at 144.780 210.820 0)
 			(effects
 				(font
@@ -5885,12 +5665,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e2865139-c61f-463e-9a57-5811cc9b136e")
+			(uuid "dd4a075e-6d98-4028-bc7f-74ecffffd85a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR20")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR16")
 					(unit 1)
 				)
 			)
@@ -5904,7 +5684,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6d8986a8-4c49-4cc4-b7a8-f4f045e7297c")
+		(uuid "3f4d9ff2-64a7-4f89-9634-1a7b09d005e9")
 	)
 	(label "SAT_SW"
 		(at 165.100 201.930 0)
@@ -5914,7 +5694,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "c553924d-2813-4838-a3f3-b016b27394af")
+		(uuid "4a18dd7d-5eea-4d06-ab25-330658bee44c")
 	)
 	(wire
 		(pts
@@ -5924,7 +5704,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bf754c8c-d502-43b9-baa0-25be5700d150")
+		(uuid "d764b016-a373-42e9-b8eb-3fffb9b9977f")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -5934,8 +5714,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "df09332d-0bc8-4b1d-83c2-9c87e3465894")
-		(property "Reference" "#PWR21"
+		(uuid "287a57cb-725d-429d-a2ed-2e828f90a27e")
+		(property "Reference" "#PWR17"
 			(at 165.100 213.360 0)
 			(effects
 				(font
@@ -5980,12 +5760,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a0f3b1a9-a241-4977-a216-de63ecbcab36")
+			(uuid "ca639acf-05db-494d-b85f-f262a1f94c3f")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR21")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR17")
 					(unit 1)
 				)
 			)
@@ -5999,7 +5779,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "16d629cd-1eef-4d2a-bb18-056166acdbe8")
+		(uuid "cb88de80-52a9-468b-b129-1bbc01a15a9c")
 		(property "Reference" "R8"
 			(at 137.160 222.100 0)
 			(effects
@@ -6016,7 +5796,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 137.160 228.600 0)
 			(effects
 				(font
@@ -6044,14 +5824,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "f4d6565e-d066-4913-9b84-0a9f88af35f9")
+			(uuid "24678448-8de9-4126-b5fb-ede78b6b30a3")
 		)
 		(pin "2"
-			(uuid "a7c7368e-2479-40ec-82d9-8d4a5fc75ea8")
+			(uuid "944c92ff-9154-445d-b1e8-c5fe1f954b35")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R8")
 					(unit 1)
 				)
@@ -6066,7 +5846,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "26174ebf-611c-4c96-b03e-4d0723d37df5")
+		(uuid "6c97d870-fc14-4f4a-92c6-14211c790da2")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -6076,8 +5856,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9513632e-7c6b-4735-b8b6-9afc96b51fc0")
-		(property "Reference" "#PWR22"
+		(uuid "c4e9da6f-5483-4f30-b7c9-4b953f5edf03")
+		(property "Reference" "#PWR18"
 			(at 137.160 228.600 0)
 			(effects
 				(font
@@ -6122,12 +5902,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "85e6884f-cd65-4339-afdf-8fa2559fec90")
+			(uuid "c4616041-c907-4914-94d8-57a67cd616bf")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR22")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR18")
 					(unit 1)
 				)
 			)
@@ -6141,7 +5921,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "13c9cd01-9eff-4fc8-bfb8-19e5b7106fd4")
+		(uuid "57bfb60d-2aa4-4348-87df-07edfd72c640")
 	)
 	(label "SAT_A"
 		(at 137.160 234.950 270)
@@ -6151,7 +5931,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "04d9a07b-e901-4aec-945f-ff48fe1ae0e4")
+		(uuid "ec0b2f2c-6fb6-4cbc-ac3c-086868f34a2d")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -6161,7 +5941,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2386a173-5b3a-4ea3-b75f-99b84f2d32b0")
+		(uuid "e7523bd3-9ae7-40e1-931f-df6e5c80e61b")
 		(property "Reference" "R9"
 			(at 154.940 222.100 0)
 			(effects
@@ -6178,7 +5958,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 154.940 228.600 0)
 			(effects
 				(font
@@ -6206,14 +5986,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "20f9ae5f-bbe3-422d-899d-6540f30f9297")
+			(uuid "7af6dabc-2349-415b-9161-0c2645cb5348")
 		)
 		(pin "2"
-			(uuid "204605f2-d099-4e35-89f4-b922f4292a81")
+			(uuid "3900abbf-eadc-4d8a-b1fe-e54d7963ff07")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R9")
 					(unit 1)
 				)
@@ -6228,7 +6008,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "94863a7a-6e2c-4795-8f65-22bc4f701b1a")
+		(uuid "fd848028-7d01-4f5f-9737-074329f53156")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -6238,8 +6018,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c665d81e-fc44-459d-8af7-2185f08c6599")
-		(property "Reference" "#PWR23"
+		(uuid "fd0b6860-2c5e-4fb9-87d4-3f1f5fa5b331")
+		(property "Reference" "#PWR19"
 			(at 154.940 228.600 0)
 			(effects
 				(font
@@ -6284,12 +6064,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1543edc0-b8a6-45f9-bd43-6e5589282be8")
+			(uuid "7984ee72-0e2a-4dc9-81e0-a19f2cee9f3d")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR23")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR19")
 					(unit 1)
 				)
 			)
@@ -6303,7 +6083,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7d2126a0-188a-4677-bb0a-ad1ac0d7ae08")
+		(uuid "e49ea0a0-966f-4454-9930-1b1ab8b286f5")
 	)
 	(label "SAT_B"
 		(at 154.940 234.950 270)
@@ -6313,7 +6093,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a2f6e6f5-1412-4522-997b-4686df43658c")
+		(uuid "1cd3ce27-061f-4a0a-9770-de314ede2ab7")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -6323,7 +6103,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a5aadf48-f21b-434c-9821-aad9c986d8ac")
+		(uuid "1c3f06eb-6aed-448a-bdda-9b5a93574a47")
 		(property "Reference" "R10"
 			(at 172.720 222.100 0)
 			(effects
@@ -6340,7 +6120,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 172.720 228.600 0)
 			(effects
 				(font
@@ -6368,14 +6148,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "b7d39fd5-87ee-4c4c-81d5-26d1356529f6")
+			(uuid "5d237036-5176-498e-b27f-a4f4e4cbe9df")
 		)
 		(pin "2"
-			(uuid "b31be90d-a469-4ea9-98e3-95ce9fc8a8c5")
+			(uuid "34e85a87-27fc-4c4a-ac9c-cecf05f5aaa6")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R10")
 					(unit 1)
 				)
@@ -6390,7 +6170,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5624d156-a3fd-4c76-8443-a09b9e2579aa")
+		(uuid "ac36781a-9bc6-4350-bf64-0516b1a1bbcc")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -6400,8 +6180,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a997fa92-92f9-4f3a-afaf-91e0d78916bb")
-		(property "Reference" "#PWR24"
+		(uuid "04684b5f-cb17-4d3b-b492-fbe781b6ed0e")
+		(property "Reference" "#PWR20"
 			(at 172.720 228.600 0)
 			(effects
 				(font
@@ -6446,12 +6226,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "abeef287-8124-4228-b208-83fca5705583")
+			(uuid "f9ff8dd2-4218-4bf3-bd94-7ac936bf02f1")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR24")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR20")
 					(unit 1)
 				)
 			)
@@ -6465,7 +6245,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "afa5ea14-43d7-463c-8882-33a783bf16d9")
+		(uuid "d1f8b90b-9620-4945-8879-d3cedf4f0a1d")
 	)
 	(label "SAT_SW"
 		(at 172.720 234.950 270)
@@ -6475,7 +6255,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1d2b79bf-7cea-4b6e-bcbf-82f09dc7fcc7")
+		(uuid "d250df47-dee9-41a0-a2e2-d714459163de")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -6485,7 +6265,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "95c98cce-c093-4140-a156-d06a59c1466a")
+		(uuid "8dda64fa-c126-4391-b8a8-bafeb2e93740")
 		(property "Reference" "C10"
 			(at 137.160 238.610 0)
 			(effects
@@ -6502,7 +6282,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 137.160 245.110 0)
 			(effects
 				(font
@@ -6530,14 +6310,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "4d79d174-e297-4a0b-bbb4-860f9e9b8c2a")
+			(uuid "2fe9d772-f069-4005-ab1b-3fae06040d76")
 		)
 		(pin "2"
-			(uuid "1083df8a-86ba-4e33-8c4c-905fac9112a4")
+			(uuid "f8e2d992-67db-461f-ba6b-d6a664047675")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C10")
 					(unit 1)
 				)
@@ -6552,7 +6332,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3e4d7afa-5ce1-4ed2-8720-1c26d36418a0")
+		(uuid "aee1bc8d-ffb9-452f-a105-38925a9016ee")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -6562,8 +6342,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "964c972e-a94e-4d48-b7b1-ae7ffdd7e6b6")
-		(property "Reference" "#PWR25"
+		(uuid "dccd8389-bf4d-429b-9adf-bae944de2b67")
+		(property "Reference" "#PWR21"
 			(at 137.160 245.110 0)
 			(effects
 				(font
@@ -6608,12 +6388,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b08db333-146b-4b4c-b54d-c62f8bc19046")
+			(uuid "d536aee3-5bd1-4c1a-8764-630a7d4c979a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR25")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR21")
 					(unit 1)
 				)
 			)
@@ -6627,7 +6407,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "293cd341-60f8-471d-a726-68fa2f72edbd")
+		(uuid "b4b9addd-dc4d-4720-a156-7a24e66ecaed")
 	)
 	(label "SAT_A"
 		(at 137.160 251.460 270)
@@ -6637,7 +6417,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "9d1bb20b-e691-47ac-90e8-d49a6e2b3aa1")
+		(uuid "5daeb7a8-b8e0-4636-846f-8b1cb79ae396")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -6647,7 +6427,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b7aed7a3-66e5-455d-afe3-efd1a95c4bd5")
+		(uuid "28f848e2-03a3-4d5e-bed5-beda10ad0b33")
 		(property "Reference" "C11"
 			(at 154.940 238.610 0)
 			(effects
@@ -6664,7 +6444,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 154.940 245.110 0)
 			(effects
 				(font
@@ -6692,14 +6472,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "3a58d18c-6d86-479e-9120-812a158b4c59")
+			(uuid "5da3b098-36a0-45c2-8d13-505e8c479fb3")
 		)
 		(pin "2"
-			(uuid "48144362-7b8e-4b03-82f8-61fb1ba3c058")
+			(uuid "eadd3f67-da68-4d63-9cec-60d7e227dddb")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C11")
 					(unit 1)
 				)
@@ -6714,7 +6494,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d204277f-a7ef-4bfe-ba46-9b7923690814")
+		(uuid "a7be127e-c528-4333-90a4-a7f4442c1331")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -6724,8 +6504,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4c2c0601-df3b-4394-8bf9-dc0d6834176b")
-		(property "Reference" "#PWR26"
+		(uuid "9c69110c-fa51-499c-a883-668239328d41")
+		(property "Reference" "#PWR22"
 			(at 154.940 245.110 0)
 			(effects
 				(font
@@ -6770,12 +6550,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "475e39f7-d8c5-4006-83be-f14bb46bd076")
+			(uuid "a5a4580f-e776-48f8-bdcb-8c90b4ce6cde")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR26")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR22")
 					(unit 1)
 				)
 			)
@@ -6789,7 +6569,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2366ff52-fb7a-4723-a1eb-3a76666da424")
+		(uuid "5412e3f5-c955-4827-95cd-3ae13df066c0")
 	)
 	(label "SAT_B"
 		(at 154.940 251.460 270)
@@ -6799,7 +6579,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "0850649d-74d3-4d4f-a7ff-c6d89f6d01d9")
+		(uuid "3fc2423e-b339-4300-8a25-ab27a4023241")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -6809,7 +6589,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "76e6813d-74e2-48b8-97c8-580b6a9c8672")
+		(uuid "d588bd8b-0ce8-47be-8fa6-3656d08b603b")
 		(property "Reference" "C12"
 			(at 172.720 238.610 0)
 			(effects
@@ -6826,7 +6606,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 172.720 245.110 0)
 			(effects
 				(font
@@ -6854,14 +6634,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "8e000fb6-8a47-4361-8bf1-e01e671e0761")
+			(uuid "ffb4c782-19c6-4c06-ae92-1f3ab97637ca")
 		)
 		(pin "2"
-			(uuid "a84d8773-7ba6-4c65-8db0-d865b2fccf73")
+			(uuid "6887a383-dbf6-4adc-b926-00bcf098005d")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C12")
 					(unit 1)
 				)
@@ -6876,7 +6656,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "12d5ee9c-19a1-41c0-9325-856b6552832b")
+		(uuid "be55e0d7-9f0d-4e89-9dac-fb8a8fec3e4e")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -6886,8 +6666,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8167d4ed-14e8-4eeb-9880-bff48c81a224")
-		(property "Reference" "#PWR27"
+		(uuid "2ce325de-f3fd-4e8c-b542-742c1bb71d5a")
+		(property "Reference" "#PWR23"
 			(at 172.720 245.110 0)
 			(effects
 				(font
@@ -6932,12 +6712,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5a400ab0-1dac-4791-933a-5a7a00964903")
+			(uuid "bb42e93b-db16-4fb8-a96c-b637c47f25a8")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR27")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR23")
 					(unit 1)
 				)
 			)
@@ -6951,7 +6731,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "752c372e-e470-4ac0-bd0b-4b0273ca92b4")
+		(uuid "4f649b4a-5295-4566-8453-5950e8261cba")
 	)
 	(label "SAT_SW"
 		(at 172.720 251.460 270)
@@ -6961,7 +6741,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a4fd70be-fbd2-4438-952c-76f5c501a356")
+		(uuid "5eefdaea-f270-4676-95c5-5939aaddf919")
 	)
 	(symbol
 		(lib_id "Device:RotaryEncoder_Switch")
@@ -6971,7 +6751,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "30c8d582-cee2-4852-a109-342446fa1b02")
+		(uuid "ec33cf23-1135-4cbd-bc08-7929e152c6af")
 		(property "Reference" "SW3"
 			(at 255.270 190.470 0)
 			(effects
@@ -7016,23 +6796,23 @@
 			)
 		)
 		(pin "A"
-			(uuid "1d29aaf3-ffa7-4e78-8164-8fcebf31cea7")
+			(uuid "74f1a8ce-4c08-408b-91f2-04aab8028cc0")
 		)
 		(pin "B"
-			(uuid "faa44c73-468f-4f15-acff-3a37e5cdfed7")
+			(uuid "79bb5c08-eba7-4ca6-8e09-f5ccebb8c76c")
 		)
 		(pin "C"
-			(uuid "dca2fb1c-9d30-4250-a068-01393622f1b1")
+			(uuid "baee7ac0-1986-4922-916d-817941e8754f")
 		)
 		(pin "S1"
-			(uuid "775b9502-b580-4e70-a6a9-523c6412819d")
+			(uuid "fa0dfec4-1f41-4c12-913b-b92ae2b0efe1")
 		)
 		(pin "S2"
-			(uuid "3fb07db4-f8e1-46d1-83e1-c6fc7e770070")
+			(uuid "da1f3d3d-3638-4c49-ad5a-19795953231d")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "SW3")
 					(unit 1)
 				)
@@ -7047,7 +6827,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0290d797-6bb5-4604-9db3-137a62cef5d6")
+		(uuid "940a2d9f-3236-4dae-b9f4-0da5c990f5e7")
 	)
 	(label "VALUE_A"
 		(at 245.110 201.930 180)
@@ -7057,7 +6837,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8fb469b1-cf55-4cf6-8b4d-2578b02ac931")
+		(uuid "85ec65df-081b-47b8-aef3-389a58326eea")
 	)
 	(wire
 		(pts
@@ -7067,7 +6847,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2a6a6f58-9638-4d28-905e-9be748cc04be")
+		(uuid "cbc47fda-0b42-4ffc-9d9e-697020e8acb9")
 	)
 	(label "VALUE_B"
 		(at 245.110 207.010 180)
@@ -7077,7 +6857,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "165ab336-30b5-4328-8a49-5c09c54ed208")
+		(uuid "da085cb2-a6c9-4701-9deb-14bf42e250ed")
 	)
 	(wire
 		(pts
@@ -7087,7 +6867,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9996f5fc-5344-4002-8723-b9be3929ab8a")
+		(uuid "5f5de8fe-6d7f-41d0-acfa-a980d0d76133")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7097,8 +6877,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5ffa3e96-7ea7-4244-9e50-5e326e6ff84c")
-		(property "Reference" "#PWR28"
+		(uuid "16d3f544-a7ab-4309-a769-c946bbdd3ed8")
+		(property "Reference" "#PWR24"
 			(at 245.110 210.820 0)
 			(effects
 				(font
@@ -7143,12 +6923,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "10bc4add-5a7e-4d41-82c6-241c9d789ab0")
+			(uuid "a255a372-a44f-4772-b4d3-cc351e656f22")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR28")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR24")
 					(unit 1)
 				)
 			)
@@ -7162,7 +6942,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "57943f63-4c60-4c7c-a06c-426e4e4cf211")
+		(uuid "2feefd05-86ea-41b6-a780-b613c359d9d5")
 	)
 	(label "VALUE_SW"
 		(at 265.430 201.930 0)
@@ -7172,7 +6952,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6d7b789a-fb3e-4e7a-b719-79f415a07b29")
+		(uuid "a184774f-81d0-422f-8974-afc983ae1002")
 	)
 	(wire
 		(pts
@@ -7182,7 +6962,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "133adc1d-dc8f-4a16-9670-1a9e955c7e3a")
+		(uuid "70036c91-e1c7-46ab-99ee-437b3736ca2d")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7192,8 +6972,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c1c3eb96-c7b3-4710-9267-893761b94c3a")
-		(property "Reference" "#PWR29"
+		(uuid "c34189cd-766f-4ebf-b641-85c0388dcf4d")
+		(property "Reference" "#PWR25"
 			(at 265.430 213.360 0)
 			(effects
 				(font
@@ -7238,12 +7018,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "78638849-ef87-4da7-8144-ac426715cf2e")
+			(uuid "3068af91-785e-4b1b-a7a3-969f735031f0")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR29")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR25")
 					(unit 1)
 				)
 			)
@@ -7257,7 +7037,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "92ac096d-0784-40c2-90b2-69953583153f")
+		(uuid "66cc20ea-33fc-4195-9a94-7d5a97561a74")
 		(property "Reference" "R11"
 			(at 237.490 222.100 0)
 			(effects
@@ -7274,7 +7054,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 237.490 228.600 0)
 			(effects
 				(font
@@ -7302,14 +7082,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "754c2c31-08d3-41c5-b688-60eaa963140a")
+			(uuid "a868ed0f-55de-4cab-abdf-b861a914c149")
 		)
 		(pin "2"
-			(uuid "fa339e3e-ed95-4170-a318-2b61d2ac7144")
+			(uuid "52d5b15f-1c63-4cb7-a0eb-a6736216e2d7")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R11")
 					(unit 1)
 				)
@@ -7324,7 +7104,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9be6e41c-77b2-4a64-837e-add3a4064aa7")
+		(uuid "03ee672b-6c23-4ef8-90ff-f8b550d6bda2")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -7334,8 +7114,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "44bc8cc7-bf58-481d-a81b-395e8932919e")
-		(property "Reference" "#PWR30"
+		(uuid "1d060b76-5c1b-4797-aee2-dc5d2ab75ee9")
+		(property "Reference" "#PWR26"
 			(at 237.490 228.600 0)
 			(effects
 				(font
@@ -7380,12 +7160,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "63a96252-ac71-4d10-914e-dea4a4111b66")
+			(uuid "f1273578-14d3-4809-a39e-718e923bc946")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR30")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR26")
 					(unit 1)
 				)
 			)
@@ -7399,7 +7179,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "27259fbc-daf2-40d7-bb19-1d8673efd8e6")
+		(uuid "1c033355-57ae-4488-b015-c020c5331bd6")
 	)
 	(label "VALUE_A"
 		(at 237.490 234.950 270)
@@ -7409,7 +7189,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "60e3b96d-01bb-4061-bcdf-b8cec0d1defc")
+		(uuid "b31ef72b-f1b6-4461-ba3d-81c5b7dca379")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -7419,7 +7199,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2bfb83d6-c12c-41ea-a0f8-8893f88e0933")
+		(uuid "d633cbfa-41b3-423f-b784-08e36830264e")
 		(property "Reference" "R12"
 			(at 255.270 222.100 0)
 			(effects
@@ -7436,7 +7216,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 255.270 228.600 0)
 			(effects
 				(font
@@ -7464,14 +7244,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "17ffeebf-afdf-40d7-ac36-cfe3671217d2")
+			(uuid "df62bfd6-1d76-4fc0-92b9-c88903a50811")
 		)
 		(pin "2"
-			(uuid "8db184de-fac3-41f9-88ef-8c3a1eff3a03")
+			(uuid "bdd33cbf-f443-43c0-b176-94d2490810d9")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R12")
 					(unit 1)
 				)
@@ -7486,7 +7266,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5aa71abb-c796-49fb-b725-30abcb6d359e")
+		(uuid "6d7d3b8c-586a-4f38-81f5-d334f5cbd5c3")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -7496,8 +7276,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2bc65d24-51e2-48be-a985-7bce5e144fa4")
-		(property "Reference" "#PWR31"
+		(uuid "3e384b97-baf5-46b5-8b3a-dc369d385317")
+		(property "Reference" "#PWR27"
 			(at 255.270 228.600 0)
 			(effects
 				(font
@@ -7542,12 +7322,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b997994c-8e27-4deb-9687-7c7df207afd3")
+			(uuid "2c9feb28-8704-4f40-b54e-e7f94c7c196c")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR31")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR27")
 					(unit 1)
 				)
 			)
@@ -7561,7 +7341,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "667c7ed9-8baa-4dee-8527-c3004c429881")
+		(uuid "553c518b-ad1a-49bf-805b-1e008a8fdd12")
 	)
 	(label "VALUE_B"
 		(at 255.270 234.950 270)
@@ -7571,7 +7351,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "55c65c5e-6bec-4589-a6ff-298cd48751e0")
+		(uuid "de6bde50-8106-40c0-9161-419ce5c55f97")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -7581,7 +7361,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f3f929a4-fb56-4bfd-ab5d-7a3c77bdea0f")
+		(uuid "56f8402f-852b-477f-bb59-655edde8db51")
 		(property "Reference" "R13"
 			(at 273.050 222.100 0)
 			(effects
@@ -7598,7 +7378,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 273.050 228.600 0)
 			(effects
 				(font
@@ -7626,14 +7406,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "b8afad82-02e6-4ee1-ade2-ee528c2bc010")
+			(uuid "e1de528e-f4d0-4ab7-8306-80a31ab1d115")
 		)
 		(pin "2"
-			(uuid "71d208c1-3283-4456-afff-71ac146ee8f3")
+			(uuid "c1dbfb6d-9243-4a6c-85d7-73a492d53b52")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R13")
 					(unit 1)
 				)
@@ -7648,7 +7428,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "23e627f4-6a9d-4302-bba8-608fe4db1300")
+		(uuid "aed609dd-33f0-4593-912a-a77153e2b175")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -7658,8 +7438,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d563cdca-9f7c-4869-a718-9b1a20540eb3")
-		(property "Reference" "#PWR32"
+		(uuid "b453ca78-8afb-43ef-8c91-4da0ab31be01")
+		(property "Reference" "#PWR28"
 			(at 273.050 228.600 0)
 			(effects
 				(font
@@ -7704,12 +7484,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e8dbb43-2443-4236-b034-161895d0fb9d")
+			(uuid "a5768102-7669-4c81-a387-23a582df5986")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR32")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR28")
 					(unit 1)
 				)
 			)
@@ -7723,7 +7503,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "91df8b1a-cf3f-4b75-8d7b-97e59685ab7b")
+		(uuid "a874cb8a-1e5c-4dfd-be25-25e58be52ec8")
 	)
 	(label "VALUE_SW"
 		(at 273.050 234.950 270)
@@ -7733,7 +7513,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4569078f-e1f2-4c7b-acfa-5b5c2de4fe1b")
+		(uuid "18e23b9a-70ee-490d-86dc-321979a0721f")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -7743,7 +7523,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "16d11a49-40bb-40ea-b7de-10b150694e90")
+		(uuid "9be6476f-d97f-4a0d-9e07-9dadd23cb887")
 		(property "Reference" "C13"
 			(at 237.490 238.610 0)
 			(effects
@@ -7760,7 +7540,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 237.490 245.110 0)
 			(effects
 				(font
@@ -7788,14 +7568,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "e5b990d7-9af1-4f47-8361-c402f95e82ea")
+			(uuid "54727e19-021b-40c2-ab92-37e09231407a")
 		)
 		(pin "2"
-			(uuid "c33275cc-f583-49dc-afdd-73f79cba337a")
+			(uuid "20287376-8609-4b62-8fe7-3fc3e2f77f77")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C13")
 					(unit 1)
 				)
@@ -7810,7 +7590,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a874a08b-bb31-4f40-9f55-a4c266cfca52")
+		(uuid "123eb1ee-03e8-4cb5-8058-65747bcd8b21")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7820,8 +7600,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7764b21f-76a0-4c02-a8f4-07706da1039c")
-		(property "Reference" "#PWR33"
+		(uuid "c0d32385-4338-4651-81e1-47f229d9db11")
+		(property "Reference" "#PWR29"
 			(at 237.490 245.110 0)
 			(effects
 				(font
@@ -7866,12 +7646,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "839c48f4-588d-4c35-9593-584e4868b3b1")
+			(uuid "826522d8-64c6-41e7-a7e1-144021de46f8")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR33")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR29")
 					(unit 1)
 				)
 			)
@@ -7885,7 +7665,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c2a96a32-4fd4-47cd-94e8-4fc126acd4ae")
+		(uuid "d5182d0b-566e-489b-8edc-087ec0f78f0b")
 	)
 	(label "VALUE_A"
 		(at 237.490 251.460 270)
@@ -7895,7 +7675,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "b2d26bc7-7b75-4ffd-af70-3192e1bbbdbc")
+		(uuid "679ce8bf-7b6f-47e6-a092-9a6c1bfa9d62")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -7905,7 +7685,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4a20ee68-f3d4-4b14-a8f2-f88a2be0fff5")
+		(uuid "4fd13be4-1871-4770-8580-31e9c4e8632d")
 		(property "Reference" "C14"
 			(at 255.270 238.610 0)
 			(effects
@@ -7922,7 +7702,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 255.270 245.110 0)
 			(effects
 				(font
@@ -7950,14 +7730,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "c5499511-9cba-44f3-a036-09bbb229bed9")
+			(uuid "1f8c1d11-3aa8-4d5a-916a-af5cd4acdfd1")
 		)
 		(pin "2"
-			(uuid "5ee4c0c2-edad-4cc5-8d06-4f2f84c900c4")
+			(uuid "67a2a773-93f5-4bf4-9d87-a772740c1a67")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C14")
 					(unit 1)
 				)
@@ -7972,7 +7752,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e03254bd-7a77-4f08-bfac-d58fd9615ae8")
+		(uuid "e72c6623-3dfe-4638-88f8-1d95859c17fc")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -7982,8 +7762,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1460ff99-e559-4f66-876d-f4820f2bddd7")
-		(property "Reference" "#PWR34"
+		(uuid "d3fda720-cc33-41c3-8de8-3fe429e5fd7a")
+		(property "Reference" "#PWR30"
 			(at 255.270 245.110 0)
 			(effects
 				(font
@@ -8028,12 +7808,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bd055ee3-e5db-4c03-b555-231e2b413a94")
+			(uuid "cedc61e4-37df-4601-bb08-b0c9e88f2ccd")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR34")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR30")
 					(unit 1)
 				)
 			)
@@ -8047,7 +7827,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0a6abfef-930b-4e3d-9361-f0037bf6c91f")
+		(uuid "04f52302-fe90-4d6c-848f-55b8042376db")
 	)
 	(label "VALUE_B"
 		(at 255.270 251.460 270)
@@ -8057,7 +7837,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f92e24af-6910-4f63-b445-dc39b4a24743")
+		(uuid "9a7c2c18-770d-4ce4-bec7-931e8144d7a5")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -8067,7 +7847,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b34cdc69-434e-4b28-ac9b-839c638827d6")
+		(uuid "6278c809-166a-43c7-a285-0ae508acf023")
 		(property "Reference" "C15"
 			(at 273.050 238.610 0)
 			(effects
@@ -8084,7 +7864,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 273.050 245.110 0)
 			(effects
 				(font
@@ -8112,14 +7892,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "1eba950b-15c7-49ec-97b6-0292e6c9c64f")
+			(uuid "4d402eb1-7252-4a2c-99e5-5f69caac2bd3")
 		)
 		(pin "2"
-			(uuid "0420195a-4c56-45b7-a079-c0f5e7fedfba")
+			(uuid "ae3513ac-4be6-459d-beb2-a4febadfa7be")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C15")
 					(unit 1)
 				)
@@ -8134,7 +7914,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "04af8984-80da-45d6-8a37-f22dc01f094f")
+		(uuid "6ac3f674-10e7-419a-9f7c-fab5ac012d81")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8144,8 +7924,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "26c92f9d-7f7f-408f-a5ff-eacca23bfbe3")
-		(property "Reference" "#PWR35"
+		(uuid "cdb7fc2e-38aa-458d-bcd2-8ab4ed12370f")
+		(property "Reference" "#PWR31"
 			(at 273.050 245.110 0)
 			(effects
 				(font
@@ -8190,12 +7970,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "08aaf608-c98e-4793-9e4c-bc4fbf687112")
+			(uuid "4339ffdf-422b-4556-8fe6-4381b46ef763")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR35")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR31")
 					(unit 1)
 				)
 			)
@@ -8209,7 +7989,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "13888699-b9f0-4f7a-89d4-f7939fcb6358")
+		(uuid "dbe92cc2-8a3e-467b-a35c-a51bb31b0b63")
 	)
 	(label "VALUE_SW"
 		(at 273.050 251.460 270)
@@ -8219,7 +7999,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "69ecf788-75b0-4657-8d43-533dc560b5e8")
+		(uuid "a63b04f1-fbd8-4229-aa95-e63af2edad7c")
 	)
 	(symbol
 		(lib_id "Device:RotaryEncoder_Switch")
@@ -8229,7 +8009,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2ad7c384-8f67-4233-bf77-351efa0db894")
+		(uuid "225b51d3-13fa-4eaf-b847-4a83b9ffaf5c")
 		(property "Reference" "SW4"
 			(at 355.600 190.470 0)
 			(effects
@@ -8274,23 +8054,23 @@
 			)
 		)
 		(pin "A"
-			(uuid "f55e8c9b-5e31-40c5-b36d-110c94db9794")
+			(uuid "66caeef7-c1bc-4a48-9c03-19e910583f7c")
 		)
 		(pin "B"
-			(uuid "94214618-e5b7-4ccd-b5b6-736a40baa12c")
+			(uuid "706b02b6-d59c-4be9-9fee-82726bc4b638")
 		)
 		(pin "C"
-			(uuid "dfd635a3-afe1-4ff6-ba5c-65bc3e399309")
+			(uuid "e4d5efc9-29a9-4bd9-98ef-1e8ef61d70f3")
 		)
 		(pin "S1"
-			(uuid "589f2b17-0c6d-4024-a59c-4718eeee0cd1")
+			(uuid "8b321b78-01f3-4c7f-88c2-959714130d01")
 		)
 		(pin "S2"
-			(uuid "93992fd8-aa94-47b7-bce0-4f6123bed0c5")
+			(uuid "7e922c61-f715-42ae-ad5c-b40a78aad994")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "SW4")
 					(unit 1)
 				)
@@ -8305,7 +8085,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "542a9c7d-12d0-4c97-b87f-7a54eefbb112")
+		(uuid "4a8d7c98-a4af-470d-ac46-accbe9475cb0")
 	)
 	(label "BRIGHT_A"
 		(at 345.440 201.930 180)
@@ -8315,7 +8095,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "38d8a0d1-592f-4f76-8d8d-72c17f2b1267")
+		(uuid "ba29c53b-0297-4974-9a8b-c5ce0c72c45d")
 	)
 	(wire
 		(pts
@@ -8325,7 +8105,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3ab9b56b-0109-49a1-b759-ecd64a25abc0")
+		(uuid "e131ee5f-cbb6-45f5-81e3-8b8268abca38")
 	)
 	(label "BRIGHT_B"
 		(at 345.440 207.010 180)
@@ -8335,7 +8115,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "4579404b-29e3-4e2b-a6ad-417bebe6130f")
+		(uuid "35aa9ff1-5258-4366-aa71-ac1b58975639")
 	)
 	(wire
 		(pts
@@ -8345,7 +8125,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3513cde0-39cd-478e-99a8-190dbaadfcf7")
+		(uuid "326915a4-786d-411e-b55f-dbee46c69503")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8355,8 +8135,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3db37f76-bd63-4776-9aa7-136fae11fe10")
-		(property "Reference" "#PWR36"
+		(uuid "e2ebba45-0f03-49ed-98ab-c595a2bbf99a")
+		(property "Reference" "#PWR32"
 			(at 345.440 210.820 0)
 			(effects
 				(font
@@ -8401,12 +8181,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4177f6e6-15dc-42ed-8192-33ac783a78e7")
+			(uuid "b8ba0c0d-7c23-43fb-8539-a7108038693f")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR36")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR32")
 					(unit 1)
 				)
 			)
@@ -8420,7 +8200,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9ed8c95d-2795-415e-97be-6178e326a2bb")
+		(uuid "83037cde-e079-4194-8c32-e3e3cf3de182")
 	)
 	(label "BRIGHT_SW"
 		(at 365.760 201.930 0)
@@ -8430,7 +8210,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2d41339c-85f6-4500-a56a-e672ed260e47")
+		(uuid "bd02b7d2-d0d9-4098-9dd0-fe6fe87b21b3")
 	)
 	(wire
 		(pts
@@ -8440,7 +8220,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e6c1050a-6b28-4cac-bc6e-7639ca595936")
+		(uuid "6be9d91e-f429-4603-b653-cf9672fe9549")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -8450,8 +8230,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5c294667-f1f3-41ee-853b-5152ed064f5a")
-		(property "Reference" "#PWR37"
+		(uuid "8599b73c-06b5-4715-87ab-1aaae25bc4f8")
+		(property "Reference" "#PWR33"
 			(at 365.760 213.360 0)
 			(effects
 				(font
@@ -8496,12 +8276,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "88a931e8-5600-46d5-bb54-727dabcc703d")
+			(uuid "44267f09-e6d7-4e0c-8b78-35f457c31fac")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR37")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR33")
 					(unit 1)
 				)
 			)
@@ -8515,7 +8295,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a4c8c912-04a6-425e-a803-db13aae5a8d0")
+		(uuid "cbd7f6d3-8633-4407-a31a-1e9d6d4d20b8")
 		(property "Reference" "R14"
 			(at 336.550 222.100 0)
 			(effects
@@ -8532,7 +8312,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 336.550 228.600 0)
 			(effects
 				(font
@@ -8560,14 +8340,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "cab48440-5a5d-4108-b1a3-c386002f4ea1")
+			(uuid "31322192-aaed-45ab-9190-e637c335e339")
 		)
 		(pin "2"
-			(uuid "b260d6d4-fc20-48e7-8d41-b8898605ff34")
+			(uuid "10f67d2f-571b-4150-93e2-e7c74e609bb1")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R14")
 					(unit 1)
 				)
@@ -8582,7 +8362,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0955e6fa-3ebd-436d-966d-bf33e383908e")
+		(uuid "ce3b593e-48b9-4039-91c9-407b65ebf979")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -8592,8 +8372,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6d5cdb55-52fc-4271-b106-36867052fcaf")
-		(property "Reference" "#PWR38"
+		(uuid "4c5854b9-48de-46d7-9518-f62d854ce7df")
+		(property "Reference" "#PWR34"
 			(at 336.550 228.600 0)
 			(effects
 				(font
@@ -8638,12 +8418,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "61290ffe-9515-40cb-887e-5d22026c14b6")
+			(uuid "c9b2f199-e199-4829-a92d-8cfe86346dac")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR38")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR34")
 					(unit 1)
 				)
 			)
@@ -8657,7 +8437,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1811ad2d-a8e7-4ebf-9cc3-c4ed70156831")
+		(uuid "79676ba9-64e7-4781-80f3-e7de9a077ab3")
 	)
 	(label "BRIGHT_A"
 		(at 336.550 234.950 270)
@@ -8667,7 +8447,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f35a3733-159b-4e57-a675-5f053cc81c82")
+		(uuid "1fc125a5-5b7c-44bd-be61-f4437cf24f80")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -8677,7 +8457,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3728b9ea-7d33-4a21-897c-59a27c54e8f1")
+		(uuid "3b68714e-3614-486f-ba8a-5fd5ed825856")
 		(property "Reference" "R15"
 			(at 355.600 222.100 0)
 			(effects
@@ -8694,7 +8474,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 355.600 228.600 0)
 			(effects
 				(font
@@ -8722,14 +8502,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "c7d56a3d-050d-42f4-bc9d-9bc0abaaddf4")
+			(uuid "5555586c-f6d2-4570-8162-674d3c257a18")
 		)
 		(pin "2"
-			(uuid "d11e7cda-0148-4c10-b883-107b42f18e1a")
+			(uuid "bb6d8b9e-b721-4110-b822-bd409a1aa1e7")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R15")
 					(unit 1)
 				)
@@ -8744,7 +8524,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "715d5d12-06e1-434d-8aca-780bcfdd25c9")
+		(uuid "49062cd8-231b-4ff3-8119-5117b4b2321e")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -8754,8 +8534,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0e2ca26d-49e3-4459-8aa7-3f326e3f6429")
-		(property "Reference" "#PWR39"
+		(uuid "441dcc3a-a1c5-4ccf-b149-b847dae152b0")
+		(property "Reference" "#PWR35"
 			(at 355.600 228.600 0)
 			(effects
 				(font
@@ -8800,12 +8580,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8d354b30-52a1-48b7-adfa-24f161ab99f2")
+			(uuid "6517e594-90cd-4f27-84f0-833cf47233dc")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR39")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR35")
 					(unit 1)
 				)
 			)
@@ -8819,7 +8599,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "67d51cf0-fb04-45e6-8894-cea00cac1e6e")
+		(uuid "764ca8af-9334-4c32-9978-a7547a4e87a7")
 	)
 	(label "BRIGHT_B"
 		(at 355.600 234.950 270)
@@ -8829,7 +8609,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a8b3ebd5-2f1f-4a2e-9277-23164eb6663e")
+		(uuid "6328a72b-8c3e-4446-87cf-cc65c1c2c2a7")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -8839,7 +8619,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1014090d-ddc6-48bb-bdff-dadf6010b3b9")
+		(uuid "c033f81a-7888-44ef-88be-7c8fd919d640")
 		(property "Reference" "R16"
 			(at 373.380 222.100 0)
 			(effects
@@ -8856,7 +8636,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 373.380 228.600 0)
 			(effects
 				(font
@@ -8884,14 +8664,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "284d01b5-1c79-4c10-9bd8-19c358433660")
+			(uuid "a22af0b6-e3cc-485c-b002-baec8ff1b870")
 		)
 		(pin "2"
-			(uuid "88a2d334-c304-4666-a8e6-7848b437e269")
+			(uuid "f5460533-5a56-4f51-a608-9923489aa20c")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R16")
 					(unit 1)
 				)
@@ -8906,7 +8686,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "892c5c22-5592-4f58-8f46-66a3dde6c64a")
+		(uuid "a6997784-f0a5-432a-aeed-95844deaf600")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -8916,8 +8696,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d164d14c-5880-461b-837f-550906846124")
-		(property "Reference" "#PWR40"
+		(uuid "f50afdf0-9991-4785-b5de-fc9a9684a392")
+		(property "Reference" "#PWR36"
 			(at 373.380 228.600 0)
 			(effects
 				(font
@@ -8962,12 +8742,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "402a07a9-72a5-43ab-a0c4-cfd46c0a679d")
+			(uuid "e007538c-c6d7-4125-a9b9-56ecb413b582")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR40")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR36")
 					(unit 1)
 				)
 			)
@@ -8981,7 +8761,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f555ee29-e3de-48d4-a8f3-6335b7274acf")
+		(uuid "c011e9cf-63b9-4ce1-b7cf-60027bc9b9e0")
 	)
 	(label "BRIGHT_SW"
 		(at 373.380 234.950 270)
@@ -8991,7 +8771,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "350251cf-9156-4821-9c69-362326eacfe8")
+		(uuid "40a6f779-f87e-4339-86a7-20abae953ba2")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -9001,7 +8781,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ea0b75ae-28e4-43f9-b263-307740b97f3b")
+		(uuid "0ea102b6-bd67-40db-ba2e-626f84757c7d")
 		(property "Reference" "C16"
 			(at 336.550 238.610 0)
 			(effects
@@ -9018,7 +8798,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 336.550 245.110 0)
 			(effects
 				(font
@@ -9046,14 +8826,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "3fdecc29-f77a-4a93-bf5b-45b983ef91a9")
+			(uuid "fd15cf41-4fa5-4f3d-901f-0d3b6e869ade")
 		)
 		(pin "2"
-			(uuid "3f01150b-e2f5-4b35-b961-980c0373a1f8")
+			(uuid "f1c88158-267b-41dd-ba9b-22cc8ac2717a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C16")
 					(unit 1)
 				)
@@ -9068,7 +8848,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d90e9071-eef2-4551-af97-13137ff7c210")
+		(uuid "47d5591f-73f5-4a2c-8a31-316ec3c8672d")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -9078,8 +8858,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4b004b48-7305-47ea-ae23-abbcc3feda1d")
-		(property "Reference" "#PWR41"
+		(uuid "52ec6dfe-8bcc-4b1a-947d-26022ce59ef5")
+		(property "Reference" "#PWR37"
 			(at 336.550 245.110 0)
 			(effects
 				(font
@@ -9124,12 +8904,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bca80c44-79e4-448c-80c3-954843ae6fc8")
+			(uuid "579d434d-cc27-4dfd-a3f2-e37b1ffe3cc7")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR41")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR37")
 					(unit 1)
 				)
 			)
@@ -9143,7 +8923,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d34efe35-60ca-49c9-8280-db1bcb5dcb3b")
+		(uuid "bcebc337-4093-4e4d-845f-d45bf7233a5f")
 	)
 	(label "BRIGHT_A"
 		(at 336.550 251.460 270)
@@ -9153,7 +8933,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "847fee3c-b5f6-4ab8-afe5-7571cb35a012")
+		(uuid "594a0c7d-c956-48fc-9376-bd7dcf8bfab3")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -9163,7 +8943,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b092c889-77ea-4df2-8339-cd82b639eb6b")
+		(uuid "6515815f-4a60-41db-b122-ad9f23a02aea")
 		(property "Reference" "C17"
 			(at 355.600 238.610 0)
 			(effects
@@ -9180,7 +8960,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
 			(at 355.600 245.110 0)
 			(effects
 				(font
@@ -9208,14 +8988,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "630f71eb-cc8a-41cd-a071-0918bb580ff8")
+			(uuid "65f2ac2d-c4fd-43df-98c0-e62ccd451950")
 		)
 		(pin "2"
-			(uuid "fa6311fe-bcc1-4edd-b18b-e92217c157a3")
+			(uuid "e789d75e-f5d6-49a1-8ec0-d0db7e2f1618")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C17")
 					(unit 1)
 				)
@@ -9230,7 +9010,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9de13b45-3225-4d4b-9e35-3ac43fff9ba5")
+		(uuid "cba92ba0-0e64-4aa2-89d0-877e40b6b28e")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -9240,8 +9020,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0a73af71-60a7-4b96-ae91-90ea77750eba")
-		(property "Reference" "#PWR42"
+		(uuid "a8a1eb1d-b53a-4854-b04c-87aaf75f1d19")
+		(property "Reference" "#PWR38"
 			(at 355.600 245.110 0)
 			(effects
 				(font
@@ -9286,12 +9066,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f6e40de4-6470-4341-b494-82939b4b956a")
+			(uuid "67d4569a-3ef3-445b-b616-ac9f696a1f38")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR42")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR38")
 					(unit 1)
 				)
 			)
@@ -9305,7 +9085,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8f6ac8b8-fe53-4164-9f9d-c36a74197564")
+		(uuid "1e07f408-148a-4132-93f2-e6b57d028a40")
 	)
 	(label "BRIGHT_B"
 		(at 355.600 251.460 270)
@@ -9315,7 +9095,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "e17b193a-dd48-4056-96e6-5cdf37b0307b")
+		(uuid "6ef4199a-e9de-4646-bc45-8f05189fd387")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -9325,7 +9105,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ed90fa96-90be-49da-b622-1ff3b5a26097")
+		(uuid "dfefc1c8-581f-4a4a-97d9-b01e75dcd0b8")
 		(property "Reference" "C18"
 			(at 373.380 238.610 0)
 			(effects
@@ -9342,7 +9122,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 373.380 245.110 0)
 			(effects
 				(font
@@ -9370,14 +9150,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "bf1cfd88-de0c-437c-9cc2-e5f1447ac1e6")
+			(uuid "fe4b7f2f-d76e-4a4d-9d35-5b9d9c9de343")
 		)
 		(pin "2"
-			(uuid "69ddabbe-11af-43a4-80c3-03b1528786b7")
+			(uuid "3e5aed5b-add1-4c0a-9825-063a186d3e31")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C18")
 					(unit 1)
 				)
@@ -9392,7 +9172,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5075136e-f55a-4fe5-a99b-0008e531d74a")
+		(uuid "e69e97de-e804-4e62-ac48-6fb0206d6945")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -9402,8 +9182,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0de3a2ea-9394-44f2-9408-f57f891be8da")
-		(property "Reference" "#PWR43"
+		(uuid "7eb47c81-5d51-4d08-8400-66055561e568")
+		(property "Reference" "#PWR39"
 			(at 373.380 245.110 0)
 			(effects
 				(font
@@ -9448,12 +9228,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "43201cba-e29f-4e73-abeb-01bb9e4a8b2b")
+			(uuid "5b81222b-f59c-4e22-b4fc-853802f19efa")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR43")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR39")
 					(unit 1)
 				)
 			)
@@ -9467,7 +9247,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8734b86c-d306-4626-be82-ac7fcc6e2ce2")
+		(uuid "1f4d00ef-1d15-415d-b07e-566d528b4f17")
 	)
 	(label "BRIGHT_SW"
 		(at 373.380 251.460 270)
@@ -9477,7 +9257,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "acd0a7d0-52fb-4985-af65-e59094a6149c")
+		(uuid "54ceb6c3-fea5-4f2b-99cf-92099a1a72b4")
 	)
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x02")
@@ -9487,7 +9267,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ea5e8c8b-10d5-41ec-831c-592ad61c7377")
+		(uuid "a0ef0b58-f615-4883-9bb5-ddca0f9e3e96")
 		(property "Reference" "J1"
 			(at 30.480 35.530 0)
 			(effects
@@ -9532,14 +9312,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "6444e1de-0397-4e20-bde7-72ef8e411987")
+			(uuid "fc3697fb-265a-4f33-9ee4-42d52deda392")
 		)
 		(pin "2"
-			(uuid "abeee757-7cd9-4141-8dbf-1d189ce7219e")
+			(uuid "1a6417f8-7943-4aad-be07-55137d2d67ad")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "J1")
 					(unit 1)
 				)
@@ -9554,7 +9334,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4a915e8b-0183-4953-b4df-f3ed235ae727")
+		(uuid "fd9830af-1504-43b7-a41e-daa81203568f")
 	)
 	(label "5V_IN"
 		(at 22.860 49.530 180)
@@ -9564,7 +9344,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ad257800-5fc3-4a0f-b843-946d32daf3e6")
+		(uuid "a3456845-e7f6-444b-92d0-77debfe7090b")
 	)
 	(wire
 		(pts
@@ -9574,7 +9354,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6d64b0c4-443b-418a-aeef-3dd9ec9175f1")
+		(uuid "70d1b5a4-de49-44e6-96ad-ec31e3523514")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -9584,8 +9364,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d960946c-0d53-4466-b259-274a86d40477")
-		(property "Reference" "#PWR44"
+		(uuid "2f70e94a-1634-496c-8f53-223ba6e3e92e")
+		(property "Reference" "#PWR40"
 			(at 22.860 58.420 0)
 			(effects
 				(font
@@ -9630,12 +9410,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "645ea21a-54c2-407c-ad5b-b0190863ebac")
+			(uuid "38891725-9d98-4daf-8a85-0dc6b58cd75d")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR44")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR40")
 					(unit 1)
 				)
 			)
@@ -9649,7 +9429,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d2682bf8-dbae-430e-a2d7-46a3488a1e48")
+		(uuid "321fea34-1a02-4873-9d04-8856058413d4")
 		(property "Reference" "F1"
 			(at 69.850 43.030 0)
 			(effects
@@ -9684,7 +9464,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "10 A automotive blade fuse protecting the 5 V rail (PSU max 10 A)"
+		(property "Description" "10 A automotive blade fuse protecting the 5 V rail"
 			(at 69.850 49.530 0)
 			(effects
 				(font
@@ -9694,14 +9474,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "512e93c5-ae57-49f2-b077-7b3317d3a8ad")
+			(uuid "9263d77d-f639-4ad9-80ec-862283873877")
 		)
 		(pin "2"
-			(uuid "f02d2b2d-18ca-4a89-9017-3e1ea4bdf273")
+			(uuid "041d702c-6be7-45bc-b8e0-aa9ccabbfd70")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "F1")
 					(unit 1)
 				)
@@ -9716,7 +9496,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3aab5d8d-c6db-443b-90a0-d4a5287ed118")
+		(uuid "53664fa0-193b-4467-a266-91faf6b3270f")
 	)
 	(label "5V_IN"
 		(at 69.850 43.180 90)
@@ -9726,7 +9506,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "35bbef01-74b0-4b12-8ddb-df676cf81542")
+		(uuid "139cf543-a7e2-4d26-b376-caac3e110add")
 	)
 	(wire
 		(pts
@@ -9736,7 +9516,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "615e1b09-6dae-4122-8a90-05c6197c855c")
+		(uuid "1be357fe-b8b9-47e2-a553-2817a55adad5")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -9746,8 +9526,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "96e14f99-4464-4f2b-b4b4-3b01042d1834")
-		(property "Reference" "#PWR45"
+		(uuid "2fc470f5-2e31-4e9d-85eb-f54edb489127")
+		(property "Reference" "#PWR41"
 			(at 69.850 62.230 0)
 			(effects
 				(font
@@ -9792,12 +9572,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1f02b20d-34de-4543-a898-7da429e99d05")
+			(uuid "05d1088d-5f3e-4700-bf81-310ce626abe9")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR45")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR41")
 					(unit 1)
 				)
 			)
@@ -9811,7 +9591,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c5000a5c-ce4d-41cd-920c-43727a8c99e8")
+		(uuid "4103fa4d-6729-4724-90f6-ab72a78ab0ee")
 		(property "Reference" "J2"
 			(at 270.510 35.530 0)
 			(effects
@@ -9856,17 +9636,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "9b677fb7-f1ad-4d83-85b2-e010c892711b")
+			(uuid "3dde96de-c69f-44cf-93f5-2beae8d28828")
 		)
 		(pin "2"
-			(uuid "209db156-7f04-4d05-9d92-44e1a53f9733")
+			(uuid "5e809bc5-3f64-4d9b-8752-b0f0668ae948")
 		)
 		(pin "3"
-			(uuid "d5277d07-ac4a-4214-b109-e15b521bec20")
+			(uuid "d4350bb1-076a-4f55-bd95-4bc8bdabadc0")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "J2")
 					(unit 1)
 				)
@@ -9881,7 +9661,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f52e6eec-9f02-46d3-b7c9-2929ab652e71")
+		(uuid "7a6fdc98-9a67-4871-b591-6d364806d8d5")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -9891,8 +9671,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1334b235-9fc9-45d5-b428-21fb2e723fac")
-		(property "Reference" "#PWR46"
+		(uuid "16ac1a37-8d18-4d19-9086-4106bb8ab1ed")
+		(property "Reference" "#PWR42"
 			(at 262.890 53.340 0)
 			(effects
 				(font
@@ -9937,12 +9717,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0ecf5d9a-2774-4cb4-9f6f-10aa86851602")
+			(uuid "3724419c-d40e-42f2-81b5-5837bd72556b")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR46")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR42")
 					(unit 1)
 				)
 			)
@@ -9956,7 +9736,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6d3b6fe3-af27-461e-94b2-362d7140eae8")
+		(uuid "06ea1569-111c-43b3-bd51-f2eb1557e318")
 	)
 	(label "LED1_DATA"
 		(at 262.890 49.530 180)
@@ -9966,7 +9746,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3164a4b0-4733-43af-baec-9dfa80afbcc1")
+		(uuid "9e6f8cb3-2fa7-43a4-b5db-88e657556895")
 	)
 	(wire
 		(pts
@@ -9976,7 +9756,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "916c3be6-279b-490f-a9e8-997dfcc5052e")
+		(uuid "213aac64-85e3-4887-9fb5-c93724a8a81e")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -9986,8 +9766,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fcdcabfc-c80b-46bb-9c9c-7444e2acb13f")
-		(property "Reference" "#PWR47"
+		(uuid "8c8b790e-77c4-41fa-8e52-fcb64bcffaec")
+		(property "Reference" "#PWR43"
 			(at 262.890 58.420 0)
 			(effects
 				(font
@@ -10032,12 +9812,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "039d54fe-00cd-457a-93ab-3c08549a2e8e")
+			(uuid "4ea8713c-8e95-4f72-8cf4-b65e470e1710")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR47")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR43")
 					(unit 1)
 				)
 			)
@@ -10051,7 +9831,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "831a7558-90e0-4f34-8753-f6b59e30a056")
+		(uuid "ba13764a-e926-4469-a479-68d32fc4f42b")
 		(property "Reference" "J3"
 			(at 304.800 35.530 0)
 			(effects
@@ -10096,17 +9876,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "95224ab1-63bb-4e0f-8902-c549ce9879ed")
+			(uuid "14c749b2-570d-4b3f-966b-502879301542")
 		)
 		(pin "2"
-			(uuid "231350fb-48b0-4a70-83cb-833d7d38aaed")
+			(uuid "a7d21c0d-609f-4be3-8a2d-4c07d9167039")
 		)
 		(pin "3"
-			(uuid "39775401-81c2-4dd5-9179-6ae13e58185e")
+			(uuid "da065a30-6c03-4055-a9f8-5945bcfa94f4")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "J3")
 					(unit 1)
 				)
@@ -10121,7 +9901,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ebb579e5-9f7d-4cb3-a13b-a5b98f354905")
+		(uuid "549c09b6-aac9-4a2e-baa4-91c64f74297c")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -10131,8 +9911,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b714545e-1cf3-4c2b-9610-acad44b74fb7")
-		(property "Reference" "#PWR48"
+		(uuid "b760b531-5f6c-4cce-b72f-0885f33994f6")
+		(property "Reference" "#PWR44"
 			(at 297.180 53.340 0)
 			(effects
 				(font
@@ -10177,12 +9957,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e1834886-3bad-410b-b58a-44a98e8e27e7")
+			(uuid "b3b5a355-2fe4-407d-80de-bdd31f739aa5")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR48")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR44")
 					(unit 1)
 				)
 			)
@@ -10196,7 +9976,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8a3e9d4a-40d7-4d21-8eca-aaf5193d9204")
+		(uuid "8fc950bb-80da-4c24-af62-fcc2648cc914")
 	)
 	(label "LED2_DATA"
 		(at 297.180 49.530 180)
@@ -10206,7 +9986,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "843b75ac-516b-4b30-abb2-7c4387a8780e")
+		(uuid "7c497150-43bb-4d36-b95d-2d4ea9cc75f8")
 	)
 	(wire
 		(pts
@@ -10216,7 +9996,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1094a8e5-0d63-48a4-b54a-ccd2c74400a2")
+		(uuid "eebf519a-8bce-46f8-9c73-5072bbb922f6")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -10226,8 +10006,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d0541c9e-2646-4ad7-b870-bac2984471ff")
-		(property "Reference" "#PWR49"
+		(uuid "db02e231-0dbb-47d5-a237-13a507a69d74")
+		(property "Reference" "#PWR45"
 			(at 297.180 58.420 0)
 			(effects
 				(font
@@ -10272,12 +10052,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bdd7e9d0-b285-4380-917e-67eeb00dce24")
+			(uuid "ff179b49-b7bb-436a-a5a2-a64c882509bb")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR49")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR45")
 					(unit 1)
 				)
 			)
@@ -10291,7 +10071,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "431ab824-3181-4471-9c27-85ec86fc4f21")
+		(uuid "81da32db-0e7e-40cc-b69a-a4dd99c770d3")
 		(property "Reference" "J4"
 			(at 234.950 35.530 0)
 			(effects
@@ -10336,14 +10116,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "3cc63219-0781-4cae-871e-5aea484cd681")
+			(uuid "495603a3-3e2d-4a96-bfc9-8606610253d4")
 		)
 		(pin "2"
-			(uuid "c5ee52cd-0165-40c9-8d4c-c92b36b6d4e1")
+			(uuid "9f34edd2-72ce-4bd4-a72d-e2594d85ceed")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "J4")
 					(unit 1)
 				)
@@ -10358,7 +10138,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9bf5bace-cf1c-4dfb-95ee-e0a2c37b325c")
+		(uuid "2b2efc7b-0b36-4cb7-865a-219f7a00e8bd")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -10368,8 +10148,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "76e79e1f-5651-43a5-b0fc-0fdfa92634a2")
-		(property "Reference" "#PWR50"
+		(uuid "3af58016-3fe2-4270-9f57-ed1560cd670e")
+		(property "Reference" "#PWR46"
 			(at 227.330 55.880 0)
 			(effects
 				(font
@@ -10414,12 +10194,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b409a817-dd32-418c-8a60-a1a6ebc6b209")
+			(uuid "d278f79d-939a-477b-abc8-8330e332c177")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR50")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR46")
 					(unit 1)
 				)
 			)
@@ -10433,7 +10213,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ce8c49e4-74bd-4304-9f59-fbbb3eeb8d7c")
+		(uuid "4ffe0947-a1c8-4243-bbc5-7ff33e8732aa")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -10443,8 +10223,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c32c3d9d-6d21-4908-9de8-8cb21916cd75")
-		(property "Reference" "#PWR51"
+		(uuid "a48ea2c4-65a9-46ad-be83-07842ba6bc86")
+		(property "Reference" "#PWR47"
 			(at 227.330 58.420 0)
 			(effects
 				(font
@@ -10489,12 +10269,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c71550f9-de47-4da8-83df-01a6cfe50fb3")
+			(uuid "d07bed1a-46d7-42b2-8538-7110b544eb6a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
-					(reference "#PWR51")
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR47")
 					(unit 1)
 				)
 			)
@@ -10508,7 +10288,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bbc70326-e484-47f5-bf87-c54c5b1a2308")
+		(uuid "5202238e-b2ab-4f57-989e-d8ee00eff8ee")
 		(property "Reference" "R2"
 			(at 250.190 112.880 0)
 			(effects
@@ -10525,7 +10305,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 250.190 119.380 0)
 			(effects
 				(font
@@ -10553,14 +10333,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "115edcb9-d22c-4485-a673-1b445d39f989")
+			(uuid "ce8986d6-a61b-452f-a43f-0e655c0b2bab")
 		)
 		(pin "2"
-			(uuid "8d3cf51a-eef3-4067-b49d-d6d8fa7977d3")
+			(uuid "7dc49467-f802-4f29-bc53-2c8d11808759")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R2")
 					(unit 1)
 				)
@@ -10575,7 +10355,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7d2cfdc2-9fe9-48ed-89b2-bfb2243e12af")
+		(uuid "45f3758a-03d0-40d5-8b60-d167d86d5750")
 	)
 	(label "LED_DATA_OUT1"
 		(at 250.190 113.030 90)
@@ -10585,7 +10365,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "abaed218-1da1-4346-be7d-75e260b95eea")
+		(uuid "ee0a867b-8957-407f-ba5b-ad6e686748e2")
 	)
 	(wire
 		(pts
@@ -10595,7 +10375,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ef2188ba-4380-411f-adc8-d81efb5c7a38")
+		(uuid "20a1cb7c-4a23-4836-8d84-38cae535ed13")
 	)
 	(label "LED1_DATA"
 		(at 250.190 125.730 270)
@@ -10605,7 +10385,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "023c0a56-8ddd-49de-8c62-a0d4e4c13b2a")
+		(uuid "daf8f48b-3023-49e6-8085-c75e1978f783")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -10615,7 +10395,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2482d055-1e9b-48d8-8550-7331a9e85ad8")
+		(uuid "80a3cbf9-25a3-499c-9c1a-27046f99b128")
 		(property "Reference" "R3"
 			(at 250.190 138.280 0)
 			(effects
@@ -10632,7 +10412,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 250.190 144.780 0)
 			(effects
 				(font
@@ -10660,14 +10440,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "9c6c0b5f-585b-4ac3-8e51-9aaf885ca3a5")
+			(uuid "d5be3f15-a9bf-4dfd-94bf-25ea51c6d57f")
 		)
 		(pin "2"
-			(uuid "9568a5fb-5212-48be-84c5-74683ffbacc9")
+			(uuid "acd0991c-41bb-42c4-833f-a05ef96d287c")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R3")
 					(unit 1)
 				)
@@ -10682,7 +10462,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0e0593f3-8110-4f75-adda-abc413afed8e")
+		(uuid "92be8dca-75b0-4591-a120-edf63ef6080e")
 	)
 	(label "LED_DATA_OUT2"
 		(at 250.190 138.430 90)
@@ -10692,7 +10472,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5b747110-b211-49b1-8936-3251b10e517e")
+		(uuid "3e12eae0-5b50-4b7d-ab06-2b82c921776a")
 	)
 	(wire
 		(pts
@@ -10702,7 +10482,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e05e1b27-115a-4469-8ebc-679d7ef2436e")
+		(uuid "84cc3e51-0b03-4506-83b3-1d4aff9ad688")
 	)
 	(label "LED2_DATA"
 		(at 250.190 151.130 270)
@@ -10712,7 +10492,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c3ad711d-d6ed-46cb-b4f3-6ef587e1901d")
+		(uuid "e6bcaf71-8122-4cdf-89ed-7a0d02c71934")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -10722,7 +10502,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1c490ae4-8a58-48b3-9e24-43c83ab50825")
+		(uuid "eb802090-94ab-4dd3-a30d-d26e82f96f51")
 		(property "Reference" "R4"
 			(at 250.190 163.680 0)
 			(effects
@@ -10739,7 +10519,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 250.190 170.180 0)
 			(effects
 				(font
@@ -10767,14 +10547,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "b0d7b2c2-d977-4b3d-bdb7-29e9d0eabb8f")
+			(uuid "b7ee123c-d615-4096-8fa1-0aa185818bff")
 		)
 		(pin "2"
-			(uuid "1bef5b22-3130-4663-ba72-9afb8d6e081f")
+			(uuid "006b543a-d971-434b-93b0-6d341a1f26bb")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R4")
 					(unit 1)
 				)
@@ -10789,7 +10569,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a62957af-396a-4c57-b8fb-091935689dc6")
+		(uuid "807a4043-d6e2-4996-91d1-dc98cddc9fcd")
 	)
 	(label "LED_DATA_3V3"
 		(at 250.190 163.830 90)
@@ -10799,7 +10579,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1ff89845-e205-4856-95fe-abae962dd26e")
+		(uuid "e7ff3413-007f-41af-ae5f-28fb2e507195")
 	)
 	(wire
 		(pts
@@ -10809,7 +10589,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6c9af577-0f69-4b25-93a8-8f785cc1123e")
+		(uuid "efe07eb7-fa0c-4d53-bbe1-e16e18c8a7f1")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -10819,8 +10599,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c5856513-1f6d-44c9-a61a-c61a2375186b")
-		(property "Reference" "#PWR52"
+		(uuid "2486d7db-4052-46cb-9ebf-dfe160ff15c4")
+		(property "Reference" "#PWR48"
 			(at 250.190 182.880 0)
 			(effects
 				(font
@@ -10865,16 +10645,664 @@
 			)
 		)
 		(pin "1"
-			(uuid "f0f60217-6ab4-46c6-b2ad-8000c6191ced")
+			(uuid "47420c58-d316-4e9d-ab4b-5d6bdace44a2")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR48")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 170.180 100.330 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "79867570-2492-41fa-a4ed-1efa006ccf97")
+		(property "Reference" "R17"
+			(at 170.180 93.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470R"
+			(at 170.180 106.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
+			(at 170.180 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 170.180 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "7406 open-collector pull-up to +5V for LED1_PRE"
+			(at 170.180 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "8fa4dd79-3cb7-48fe-8f42-4644803001a9")
+		)
+		(pin "2"
+			(uuid "d7864680-ea11-4252-a07c-47a74049b670")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "R17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.180 96.520) (xy 170.180 93.980)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1cba8c8f-cba8-4165-aff2-fce0ec65e418")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 170.180 93.980 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "104aeaf2-eadb-4b7b-9c4e-ea5efee5f5d3")
+		(property "Reference" "#PWR49"
+			(at 170.180 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 170.180 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 170.180 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.180 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol"
+			(at 170.180 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5e49c122-10c5-45c8-8a50-0bf89957a690")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR49")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.180 104.140) (xy 170.180 106.680)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3aeb6342-d6a2-4edf-99cc-367b1870a78d")
+	)
+	(label "LED1_PRE"
+		(at 170.180 106.680 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3acc3d09-0d2b-42cb-a45b-f7b3b4943aa0")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 199.390 100.330 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "93dfd493-47df-44e3-908b-fc23fe7c12ef")
+		(property "Reference" "R18"
+			(at 199.390 93.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470R"
+			(at 199.390 106.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
+			(at 199.390 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 199.390 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "7406 open-collector pull-up to +5V for LED_DATA_OUT1"
+			(at 199.390 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "aba37a63-624e-4519-8e1f-01d22e7351fd")
+		)
+		(pin "2"
+			(uuid "0736df74-53e8-4b74-8f9e-18ff5a3a8e2e")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "R18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 199.390 96.520) (xy 199.390 93.980)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "16c4357d-7b25-4f65-b6ba-1193fdef2baa")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 199.390 93.980 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "144dbbd9-497f-4124-ac6d-67e2ed283ea3")
+		(property "Reference" "#PWR50"
+			(at 199.390 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 199.390 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 199.390 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 199.390 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol"
+			(at 199.390 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "2fc8ccc3-55ab-4b37-a887-d3ea68a6148c")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR50")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 199.390 104.140) (xy 199.390 106.680)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a25df09-bd8c-4f11-addd-cc395f1059b1")
+	)
+	(label "LED_DATA_OUT1"
+		(at 199.390 106.680 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "291d1443-ac73-407d-bb4a-9175490d93a6")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 229.870 100.330 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a8421c3a-d00f-4889-a441-7c29ecd2c367")
+		(property "Reference" "R19"
+			(at 229.870 93.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470R"
+			(at 229.870 106.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
+			(at 229.870 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 229.870 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "7406 open-collector pull-up to +5V for LED2_PRE"
+			(at 229.870 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b9e5d140-1c4b-4697-bcca-167bb27ed28f")
+		)
+		(pin "2"
+			(uuid "37836433-5a25-45c4-bc31-b3f7207e95c9")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "R19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 229.870 96.520) (xy 229.870 93.980)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d17bd53c-5b58-40d8-aebf-2df6cddd981e")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 229.870 93.980 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e3af4e86-1ef4-47bc-ad7b-9e3af61268fc")
+		(property "Reference" "#PWR51"
+			(at 229.870 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 229.870 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 229.870 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 229.870 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol"
+			(at 229.870 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "522dd626-bab2-4dc4-9347-cd15d7036c33")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "#PWR51")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 229.870 104.140) (xy 229.870 106.680)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "48d13a03-0630-425c-a3d2-f15a3a1d41d1")
+	)
+	(label "LED2_PRE"
+		(at 229.870 106.680 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "784a60e9-0406-4993-b64f-90c5e2e3d14b")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 260.350 100.330 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5e8f522d-a664-4503-937f-68539fde7d01")
+		(property "Reference" "R20"
+			(at 260.350 93.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470R"
+			(at 260.350 106.830 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
+			(at 260.350 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 260.350 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "7406 open-collector pull-up to +5V for LED_DATA_OUT2"
+			(at 260.350 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "42cb22a5-4d79-43ef-b99a-a11d675bf12e")
+		)
+		(pin "2"
+			(uuid "3df182e8-be26-437b-8b9c-6f8da5c09941")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
+					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 260.350 96.520) (xy 260.350 93.980)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13c2fa25-b1a2-44fe-97d9-856af3a86fb8")
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 260.350 93.980 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f06a9ce8-d22d-40ab-92b9-ccdd0d5960bb")
+		(property "Reference" "#PWR52"
+			(at 260.350 100.330 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+5V"
+			(at 260.350 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 260.350 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 260.350 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol"
+			(at 260.350 93.980 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c90cda04-48bc-4a3c-9afa-119f2b430dae")
+		)
+		(instances
+			(project "couch-controller"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR52")
 					(unit 1)
 				)
 			)
 		)
+	)
+	(wire
+		(pts
+			(xy 260.350 104.140) (xy 260.350 106.680)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e70d4613-4b23-451f-be3a-e83b558d9424")
+	)
+	(label "LED_DATA_OUT2"
+		(at 260.350 106.680 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8818a4c2-1ce8-4c96-8c56-8b2763dfcc41")
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
@@ -10884,7 +11312,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "34fd4ac2-b2ad-4a67-be9b-960ac3a981bb")
+		(uuid "bc638194-3a4e-4b75-917b-26d4708b8085")
 		(property "Reference" "C1"
 			(at 110.490 43.030 0)
 			(effects
@@ -10929,14 +11357,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "8e182a65-3546-47c0-8913-63d7b43caf35")
+			(uuid "a9bcd28a-96e6-4d84-a8e7-8f0008f3303a")
 		)
 		(pin "2"
-			(uuid "be394689-816d-4176-a716-af92cea193b4")
+			(uuid "615477c3-242d-4add-afd8-b641ef4b4cd7")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C1")
 					(unit 1)
 				)
@@ -10951,7 +11379,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4eac90cb-24ba-4d82-8a30-a6bbd9ddba93")
+		(uuid "50f0ca13-a961-4463-a0cb-17c35fc2263e")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -10961,7 +11389,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6f7dc8fb-75e7-4c09-9c74-42ddbd11e3d3")
+		(uuid "749d246e-85a2-4949-89f1-6c80800327d3")
 		(property "Reference" "#PWR53"
 			(at 110.490 49.530 0)
 			(effects
@@ -11007,11 +11435,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "70c78af5-8319-4922-ba24-661635a2520f")
+			(uuid "d445fe4d-46f7-455b-bb32-2d0d20abb379")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR53")
 					(unit 1)
 				)
@@ -11026,7 +11454,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7879aa02-980b-4e1b-87e4-d8cb13097bb5")
+		(uuid "d1556fe0-3172-4719-917a-1724a61f11a6")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11036,7 +11464,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "530b337a-5094-41d8-a919-f9598e3ca5b5")
+		(uuid "8ce9d5a2-a2c9-4985-bae9-78298faf13e4")
 		(property "Reference" "#PWR54"
 			(at 110.490 62.230 0)
 			(effects
@@ -11082,11 +11510,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "6d168f88-678f-4fdf-9e77-733e6f04dd3d")
+			(uuid "1f80557f-f3eb-4d10-943a-d49329cbcfe8")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR54")
 					(unit 1)
 				)
@@ -11101,7 +11529,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "70d3a3a6-6c74-41d3-bca1-598ec32eaa7c")
+		(uuid "c89c8c61-8c5e-48c8-a803-250594c582c3")
 		(property "Reference" "C6"
 			(at 139.700 43.030 0)
 			(effects
@@ -11118,7 +11546,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 139.700 49.530 0)
 			(effects
 				(font
@@ -11146,14 +11574,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "f32689cd-6ae1-4b77-998b-cee29381537f")
+			(uuid "6680b67f-6f59-4fc4-8251-67a209a3fc13")
 		)
 		(pin "2"
-			(uuid "a4dc993d-015b-4ee2-af04-265cee4c8939")
+			(uuid "8f0ee1b2-eacb-40bf-8e83-1793bbe7b3de")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C6")
 					(unit 1)
 				)
@@ -11168,7 +11596,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d27cdca4-f371-4e97-bd8b-6ce9050bb97c")
+		(uuid "efe46f5d-9ef0-49b0-be99-26d20a452275")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -11178,7 +11606,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "58f9747f-0f8a-4714-81b1-ef0233e38c07")
+		(uuid "5f674f24-66b8-431a-aeb2-05806bdd517f")
 		(property "Reference" "#PWR55"
 			(at 139.700 49.530 0)
 			(effects
@@ -11224,11 +11652,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "2d0040c7-0eba-4c09-b547-af4d32dc631f")
+			(uuid "fc003222-b549-42f2-9535-f2ef5fdd6b9c")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR55")
 					(unit 1)
 				)
@@ -11243,7 +11671,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c6080815-54e3-4d74-a80c-ff4d87a5d911")
+		(uuid "0bf882d4-7c65-4dd8-a27f-17581561ff43")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11253,7 +11681,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "69690369-1c51-4798-9da4-e8a3f928832c")
+		(uuid "10ada9fe-e178-4a4e-82b1-7eabbc3a818f")
 		(property "Reference" "#PWR56"
 			(at 139.700 62.230 0)
 			(effects
@@ -11299,11 +11727,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "1fd258ab-5a40-4abf-9c41-b0a6229c2817")
+			(uuid "30fe665f-2f9e-4b42-af99-897714994b70")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR56")
 					(unit 1)
 				)
@@ -11318,7 +11746,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "85c1a083-71dd-4373-98f7-983375b0108d")
+		(uuid "5eb48769-e8da-46d3-8838-d1964dc49e7f")
 		(property "Reference" "C2"
 			(at 340.360 43.030 0)
 			(effects
@@ -11335,7 +11763,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 340.360 49.530 0)
 			(effects
 				(font
@@ -11363,14 +11791,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "c52bfe29-7e8e-4ff3-9de5-cb2bd14d887e")
+			(uuid "f8b71297-e1a6-45e5-be37-49a938e31b2a")
 		)
 		(pin "2"
-			(uuid "75f59dcc-2463-45fe-a980-81caf2220201")
+			(uuid "4a78e43b-2a7f-4f59-9433-4a3c15fde400")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C2")
 					(unit 1)
 				)
@@ -11385,7 +11813,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "233eaee2-50f3-4bbb-822a-0da4dd84ff7e")
+		(uuid "68bb77c6-9b15-47ca-809a-2dfb8574dc06")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -11395,7 +11823,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d5073111-d962-484b-9360-6a45c0f16895")
+		(uuid "a7225016-2ea3-4190-9127-6bf5fb8a736f")
 		(property "Reference" "#PWR57"
 			(at 340.360 49.530 0)
 			(effects
@@ -11441,11 +11869,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "3218b48e-4828-4108-9eb8-1fcf017e2075")
+			(uuid "1a80e2f3-2756-4526-b936-8d5c794c4a3a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR57")
 					(unit 1)
 				)
@@ -11460,7 +11888,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "76f8d0c5-dc32-4eb3-97de-e44209e94815")
+		(uuid "c35fd428-4800-41ef-a630-c95c5de2c122")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11470,7 +11898,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c0501442-b0fe-4944-9f2e-cec2e71012ee")
+		(uuid "822e07ce-8535-4da2-9f1a-37cff6be8ee8")
 		(property "Reference" "#PWR58"
 			(at 340.360 62.230 0)
 			(effects
@@ -11516,11 +11944,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "58d3f5c8-7c5b-4f61-9d32-6680bbbd2ef0")
+			(uuid "638233c9-8cc1-4a38-92ce-45e8dabab421")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR58")
 					(unit 1)
 				)
@@ -11535,7 +11963,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "12df1508-5299-44a5-86ae-d988cfd24954")
+		(uuid "507ef14d-4d68-4594-a5ff-0b5635e0d1d2")
 		(property "Reference" "C3"
 			(at 364.490 43.030 0)
 			(effects
@@ -11552,7 +11980,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.50mm"
 			(at 364.490 49.530 0)
 			(effects
 				(font
@@ -11580,14 +12008,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "20b2174e-5512-4862-a5a5-7c8d1f83fff0")
+			(uuid "cc3be267-527f-4c3b-8aec-1e81363a84bf")
 		)
 		(pin "2"
-			(uuid "f6a80eaf-8659-46a2-ad93-22d922fb0448")
+			(uuid "06dc9496-2ac1-4891-865b-8e50f80d48e0")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C3")
 					(unit 1)
 				)
@@ -11602,7 +12030,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "75266409-247a-4f7b-b461-6a3390e8433d")
+		(uuid "24423faf-034e-4370-9b7e-fa13f5096071")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -11612,7 +12040,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e9fbe83d-d38e-425b-bb67-7a8e5eca60af")
+		(uuid "ed6865d5-da8d-4324-b3b6-23042ae0eef3")
 		(property "Reference" "#PWR59"
 			(at 364.490 49.530 0)
 			(effects
@@ -11658,11 +12086,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "9d48830d-cc72-45a8-8b1a-3f145d71b471")
+			(uuid "0957ac72-3957-477e-8bd6-2da9038e8cb5")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR59")
 					(unit 1)
 				)
@@ -11677,7 +12105,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "a1ebda71-40bf-497f-9686-2c2529aaa63a")
+		(uuid "5893d780-1bd8-4ed5-bfe3-743bc769c8af")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11687,7 +12115,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "59ffad3e-f515-4b2d-92c8-7331e6d626d3")
+		(uuid "e1864af4-5bc4-4f52-8f26-cccdcf289331")
 		(property "Reference" "#PWR60"
 			(at 364.490 62.230 0)
 			(effects
@@ -11733,11 +12161,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "88f67ef2-9f73-44af-9109-0ee40245962a")
+			(uuid "4cc4fba8-83cf-4053-9fa8-db2e47394317")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR60")
 					(unit 1)
 				)
@@ -11752,7 +12180,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "78fdfc4d-f2bc-44df-bab1-1a7990ce1807")
+		(uuid "f7a37857-4702-4fdf-b5ce-0fa821749867")
 		(property "Reference" "C4"
 			(at 340.360 78.590 0)
 			(effects
@@ -11769,7 +12197,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 340.360 85.090 0)
 			(effects
 				(font
@@ -11797,14 +12225,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "3528d5b9-2d5d-4d3a-a31f-187ea759bd7c")
+			(uuid "d9ae010f-be61-4a89-9cd1-3b3ca30cd2fa")
 		)
 		(pin "2"
-			(uuid "18d126fc-054c-40fd-a501-9b822db3d6f7")
+			(uuid "91519ba2-918b-4b62-a982-a3f32f0b0e53")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C4")
 					(unit 1)
 				)
@@ -11819,7 +12247,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "571e8151-878f-495b-8005-47ce4cf901a0")
+		(uuid "8fe53bb4-dd5b-4299-a87f-b5a43030bfe8")
 	)
 	(symbol
 		(lib_id "power:+3V3")
@@ -11829,7 +12257,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "96953ee5-172e-417f-9558-5141b5f11ed7")
+		(uuid "9a9093eb-69c9-4cc9-a836-6b3bdb030047")
 		(property "Reference" "#PWR61"
 			(at 340.360 85.090 0)
 			(effects
@@ -11875,11 +12303,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "99eb3c4e-3748-4e99-ace0-7ce670f74448")
+			(uuid "b0cc7b30-3af0-49ed-9a84-14f5eec92d81")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR61")
 					(unit 1)
 				)
@@ -11894,7 +12322,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "19ee80b2-6195-448c-83c3-d27aa9a4472e")
+		(uuid "096c7562-3814-4014-b47f-cf28f760c6bc")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -11904,7 +12332,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6b9f6296-0686-4d67-bc5e-be4ac20f4b6e")
+		(uuid "b81bed7d-385f-454e-8b22-67d84f3335d2")
 		(property "Reference" "#PWR62"
 			(at 340.360 97.790 0)
 			(effects
@@ -11950,11 +12378,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "01a935d7-dec4-4707-9408-f8031b06e092")
+			(uuid "5e9291a8-6a52-44c7-bcca-ff2de61a34e4")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR62")
 					(unit 1)
 				)
@@ -11969,7 +12397,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bc50cd94-2171-4075-8403-6db9d04a1970")
+		(uuid "c49dd30c-a9b7-48be-a35d-13d81cb7bdaa")
 		(property "Reference" "C5"
 			(at 369.570 78.590 0)
 			(effects
@@ -11986,7 +12414,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm"
 			(at 369.570 85.090 0)
 			(effects
 				(font
@@ -12004,7 +12432,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "100 nF decoupling for 74AHCT125 VCC"
+		(property "Description" "100 nF decoupling for 7406 VCC"
 			(at 369.570 85.090 0)
 			(effects
 				(font
@@ -12014,14 +12442,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "23ab6011-1cde-46cf-b1e0-295114beb87f")
+			(uuid "909c7015-934b-473d-8c21-845c4f00fa5d")
 		)
 		(pin "2"
-			(uuid "8b1efa80-f50e-4fd2-8bde-1695e09de1a9")
+			(uuid "c0845522-cbc7-4b2c-9830-73b31d31ed08")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "C5")
 					(unit 1)
 				)
@@ -12036,7 +12464,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e8b71f59-97b0-494e-b54d-8a053eba4281")
+		(uuid "ed1d05e1-d02d-4de7-a4c1-936aa8293a11")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -12046,7 +12474,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5bdcb1a3-dd39-4440-873a-97fbb6352b5c")
+		(uuid "f903f3a9-e30f-4502-a613-3d5f8be5f7fc")
 		(property "Reference" "#PWR63"
 			(at 369.570 85.090 0)
 			(effects
@@ -12092,11 +12520,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "8ddbe464-e9ae-45d7-811c-a6e19169d193")
+			(uuid "8a7045e5-cc78-4e44-a6b9-7e7c3000bbc3")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR63")
 					(unit 1)
 				)
@@ -12111,7 +12539,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4bc09b7e-89f3-42c4-aeca-42bc83c2feae")
+		(uuid "3b68d2ca-640b-4fb9-af13-2981cb3c17f8")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -12121,7 +12549,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d385e49e-b165-4da4-b8c2-048f0a88a56b")
+		(uuid "dc8ca40f-17e3-4d5c-904c-87273c983f7c")
 		(property "Reference" "#PWR64"
 			(at 369.570 97.790 0)
 			(effects
@@ -12167,11 +12595,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "d35de60c-a2e1-432b-82d2-ff7f002a4452")
+			(uuid "ca8e0fb3-9f6a-4f6c-8825-4ba491dd334a")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR64")
 					(unit 1)
 				)
@@ -12186,7 +12614,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a95fc127-8a0e-4e9b-8621-a81ec2af4b5f")
+		(uuid "c3128e37-f72f-49d7-82f5-748a196250d5")
 		(property "Reference" "R1"
 			(at 199.390 43.030 0)
 			(effects
@@ -12203,7 +12631,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 199.390 49.530 0)
 			(effects
 				(font
@@ -12231,14 +12659,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "6cd5ea90-3e22-4e99-a4bf-dc26b173ea04")
+			(uuid "e09ba85a-5b39-4086-8426-5b2b3ccbb9a3")
 		)
 		(pin "2"
-			(uuid "bdd04df7-f647-487d-bc1f-2eea3c7f3292")
+			(uuid "273cec29-aa54-41ea-a02a-2a6e29fb9152")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "R1")
 					(unit 1)
 				)
@@ -12253,7 +12681,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "132567ed-90ca-467b-9f18-828e351e5562")
+		(uuid "bc2bdd0b-09b3-49cd-9e39-1156a33d7415")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -12263,7 +12691,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "567e571c-7464-404a-864b-210c59dd1094")
+		(uuid "e08d17db-bb7b-4f6f-8984-4d4d03776e5c")
 		(property "Reference" "#PWR65"
 			(at 199.390 49.530 0)
 			(effects
@@ -12309,11 +12737,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "74502599-1b4e-4d76-80d9-1d97ade17bd7")
+			(uuid "5fb55eaf-ab76-479d-884d-af1860a8a9f1")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR65")
 					(unit 1)
 				)
@@ -12328,7 +12756,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c6d46ed0-1f47-4272-9148-bb5a582e5372")
+		(uuid "27dc604a-d997-4d94-917a-d38f960c4992")
 	)
 	(label "PWR_LED_A"
 		(at 199.390 55.880 270)
@@ -12338,7 +12766,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "400d9a01-a135-4a8d-a9d4-acb5a43dfa33")
+		(uuid "7f208cab-b8bf-4246-8f4c-940d085d2bbe")
 	)
 	(symbol
 		(lib_id "Device:LED")
@@ -12348,7 +12776,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0fd1b0ee-2ecf-4404-a1b6-cb016123d44e")
+		(uuid "4174a76d-3ffc-4d7c-b915-7b3a466eac01")
 		(property "Reference" "D1"
 			(at 170.180 43.030 0)
 			(effects
@@ -12393,14 +12821,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "7fd02437-5a32-499f-91fa-2f8cdffe57f4")
+			(uuid "fd8c3230-f091-456b-83b6-7dfd68c1180d")
 		)
 		(pin "2"
-			(uuid "41c084e1-279c-4f88-a0aa-c7b9c0809bf2")
+			(uuid "7693d8ac-ac88-49c3-b87e-fc2cacc76499")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "D1")
 					(unit 1)
 				)
@@ -12415,7 +12843,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "20e345cd-0099-4567-833b-25c5a4aa6ffc")
+		(uuid "89f2fca1-b96e-4b0b-8586-019b01ef04a4")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -12425,7 +12853,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e5f8466f-ac8a-4d97-905d-3ddf0630b4c3")
+		(uuid "c4898125-fd27-4510-bf35-31a6d21c12d8")
 		(property "Reference" "#PWR66"
 			(at 163.830 55.880 0)
 			(effects
@@ -12471,11 +12899,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "d8c5cea7-a994-4cea-bd73-a6d4f12417ff")
+			(uuid "c4fa79ee-56cc-4389-ba74-ef336c667cf6")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#PWR66")
 					(unit 1)
 				)
@@ -12490,7 +12918,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "18cd6778-5945-4203-890e-368b6fd53ce3")
+		(uuid "192af4c3-46b0-4b9d-9f94-2596db92b390")
 	)
 	(label "PWR_LED_A"
 		(at 176.530 49.530 0)
@@ -12500,7 +12928,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b8064a83-755d-418c-a9f9-dfc3d4db0f2c")
+		(uuid "38ba30d0-f445-411e-afee-08a127e9d8f7")
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
@@ -12510,7 +12938,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "611d9671-0fa8-4a26-a0e6-ad676544806d")
+		(uuid "b07d0c5f-9f51-408c-9158-9e5634648fad")
 		(property "Reference" "H1"
 			(at 389.890 16.480 0)
 			(effects
@@ -12556,7 +12984,7 @@
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "H1")
 					(unit 1)
 				)
@@ -12571,7 +12999,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bc3b5919-a550-4138-aef9-d641c3ff06c5")
+		(uuid "50a5d116-ef3f-4af4-a1f0-e742ae55d30b")
 		(property "Reference" "H2"
 			(at 389.890 45.690 0)
 			(effects
@@ -12617,7 +13045,7 @@
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "H2")
 					(unit 1)
 				)
@@ -12632,7 +13060,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3080d2a9-b2b6-48b6-8056-544748a9157a")
+		(uuid "51775749-679a-4d82-9904-2faf828f7e42")
 		(property "Reference" "H3"
 			(at 389.890 76.170 0)
 			(effects
@@ -12678,7 +13106,7 @@
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "H3")
 					(unit 1)
 				)
@@ -12693,7 +13121,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a80c2891-3e2c-4232-9e1d-dd567aaff450")
+		(uuid "0a727c7a-aacb-4406-a47a-42b9d00c93aa")
 		(property "Reference" "H4"
 			(at 389.890 105.380 0)
 			(effects
@@ -12739,7 +13167,7 @@
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "H4")
 					(unit 1)
 				)
@@ -12754,7 +13182,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "65a7c4a8-5eb4-4d80-816e-4c5b499111f6")
+		(uuid "39ea7f0a-2762-4a3b-8df1-149a88a261b9")
 		(property "Reference" "#FLG01"
 			(at 44.450 254.000 0)
 			(effects
@@ -12800,11 +13228,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "488d9d66-91ff-4d22-bb91-3ccbb49d8796")
+			(uuid "4f3a76ef-8c2f-4cc0-92dd-fbe48c023e80")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#FLG01")
 					(unit 1)
 				)
@@ -12819,7 +13247,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3b1a2eb8-5b95-4f41-bcb6-df33ba5f0004")
+		(uuid "af697936-6604-4da1-be26-053b5da062aa")
 	)
 	(symbol
 		(lib_id "power:+5V")
@@ -12829,7 +13257,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "82b79e69-2f61-4df9-b1ef-d22fbf7811b8")
+		(uuid "1988ce74-1449-4426-888d-17b847160d9f")
 		(property "Reference" "#PWR91"
 			(at 44.450 269.240 0)
 			(effects
@@ -12875,7 +13303,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "9ae59dbf-4a21-4e42-b1a9-8cc5475e6c37")
+			(uuid "9951de30-3e00-4702-87e4-a2486287dabe")
 		)
 	)
 
@@ -12887,7 +13315,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "62bf67d4-5688-4f3c-bf59-27b120cf7ecc")
+		(uuid "8c784f97-0e0a-4dd7-95fe-145cb7e17432")
 		(property "Reference" "#FLG02"
 			(at 59.690 254.000 0)
 			(effects
@@ -12933,11 +13361,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "c65879fc-b817-46f6-9aa6-d2bb27b811d2")
+			(uuid "25237504-21aa-4278-abd8-c67d696e9226")
 		)
 		(instances
 			(project "couch-controller"
-				(path "/d3937da5-341d-4df2-8ff3-4146427b8590"
+				(path "/a39203b3-fe86-493f-8cb1-cabd9d21cf40"
 					(reference "#FLG02")
 					(unit 1)
 				)
@@ -12952,7 +13380,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "89ff5d12-04f9-44bb-b474-34fc25d87e33")
+		(uuid "2964be35-39c3-4166-9c0f-1300cb391d2b")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -12962,7 +13390,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4a6cfd17-dacb-4fb8-a57e-e59de5124dfb")
+		(uuid "c69f2e92-ca23-4e9b-b451-b0c64adcfd1f")
 		(property "Reference" "#PWR92"
 			(at 59.690 269.240 0)
 			(effects
@@ -13008,7 +13436,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "31aaf506-8897-4739-b757-e203935b6b29")
+			(uuid "dd952011-6a61-443c-bca1-0fd27406086a")
 		)
 	)
 

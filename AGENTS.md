@@ -131,7 +131,7 @@ features = ["libm"]`. Do not enable its `std` or `alloc` features: the
   sh hardware/scripts/with_kicad_python.sh hardware/scripts/gen_pcb.py --route
   kicad-cli pcb drc --format report --severity-all -o drc.rpt hardware/kicad/couch-controller.kicad_pcb
   ```
-  Expected: netlist matches `design.py` (22 nets), DRC 0 violations /
+  Expected: netlist matches `design.py` (24 nets), DRC 0 violations /
   0 unconnected pads.
 - Reserved/constraint notes: GPIO44 is UART0 RX (console must stay on USB
   Serial/JTAG via `esp-println` `jtag-serial`), GPIO12/43 are unused module

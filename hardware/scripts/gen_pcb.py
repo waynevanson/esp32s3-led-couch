@@ -6,11 +6,11 @@ Usage (inside `nix shell nixpkgs#kicad nixpkgs#python3 nixpkgs#freerouting`):
     sh hardware/scripts/with_kicad_python.sh hardware/scripts/gen_pcb.py --route
 
 The script places every footprint from `design.py`, assigns nets, pre-routes
-the high-current power paths and the SMD ground-return vias, then (with
---route) lets freerouting complete the remaining nets through a Specctra
-DSN/SES round-trip. The fixed power tracks are protected in the session so
-freerouting routes around them. Finally the +5V and GND copper pours are
-added, refilled and the board is saved.
+the high-current 5V_IN path, then (with --route) lets freerouting complete
+the remaining nets through a Specctra DSN/SES round-trip. The fixed power
+tracks are protected in the session so freerouting routes around them.
+Finally the +5V and GND copper pours are added, refilled and the board is
+saved.
 """
 
 from __future__ import annotations
@@ -46,14 +46,6 @@ SIGNAL_TRACK_WIDTH_UM = 350
 
 # Reference designators whose silkscreen reference stays visible.
 SHOW_REF = {"U1", "U2", "F1", "C1", "D1"}
-
-# Encoder filter capacitor refs, used for the ground-return vias.
-ENCODER_CAPS = {
-    "HUE": ("C7", "C8", "C9"),
-    "SAT": ("C10", "C11", "C12"),
-    "VALUE": ("C13", "C14", "C15"),
-    "BRIGHT": ("C16", "C17", "C18"),
-}
 
 
 def find_footprint_dir() -> Path:
@@ -205,9 +197,9 @@ def build_board():
     # and the fuse body, and out of the USB cable notch.
     for fp in board.GetFootprints():
         if fp.GetReference() == "U1":
-            fp.Reference().SetPosition(V(14.5, 53.4))
+            fp.Reference().SetPosition(V(14.5, design.BOARD_HEIGHT - 7.1))
         elif fp.GetReference() == "C1":
-            fp.Reference().SetPosition(V(70.5, 34.0))
+            fp.Reference().SetPosition(V(70.5, 72.5))
 
     # ---- Silkscreen labels --------------------------------------------
     for shaft_x, label in (
@@ -217,17 +209,18 @@ def build_board():
         (70.25, "BRIGHT"),
     ):
         add_text(board, label, shaft_x, 1.35, size=1.0)
-    add_text(board, "STRIP 1", 32.75, 48.8, size=0.8)
-    add_text(board, "STRIP 2", 49.84, 48.8, size=0.8)
-    add_text(board, "5V AUX", 64.40, 48.8, size=0.8)
-    add_text(board, "5V IN", 76.42, 48.8, size=0.8)
-    add_text(board, "ESP32-S3-ZERO", 14.5, 27.45, size=0.8)
+    terminal_label_y = design.BOARD_HEIGHT - 11.7
+    add_text(board, "STRIP 1", 32.75, terminal_label_y, size=0.8)
+    add_text(board, "STRIP 2", 49.84, terminal_label_y, size=0.8)
+    add_text(board, "5V AUX", 64.40, terminal_label_y, size=0.8)
+    add_text(board, "5V IN", 76.42, terminal_label_y, size=0.8)
+    add_text(board, "ESP32-S3-ZERO", 14.5, design.BOARD_HEIGHT - 33.05, size=0.8)
 
     return board, nets, pads
 
 
 def route_fixed_power(board, nets, pads):
-    """Route the high-current paths and SMD ground return vias."""
+    """Route the high-current 5V_IN path; THT GND pads use the B.Cu plane."""
 
     def pad_xy(ref: str, number: str) -> tuple[float, float]:
         pos = pads[(ref, number)].GetPosition()
@@ -239,18 +232,27 @@ def route_fixed_power(board, nets, pads):
     # Route on B.Cu so the F.Cu +5V pour is not cut; both pads are THT.
     j1_5v = pad_xy("J1", "1")
     f1_in = pad_xy("F1", "1")
+    jog_y = design.BOARD_HEIGHT - 10.0
     add_track(
         board,
         nets["5V_IN"],
         j1_5v,
-        (j1_5v[0], j1_5v[1] - 4.26),
+        (j1_5v[0], jog_y),
         design.TRACK_5V_IN,
         pcbnew.B_Cu,
     )
     add_track(
         board,
         nets["5V_IN"],
-        (j1_5v[0], j1_5v[1] - 4.26),
+        (j1_5v[0], jog_y),
+        (f1_in[0], jog_y),
+        design.TRACK_5V_IN,
+        pcbnew.B_Cu,
+    )
+    add_track(
+        board,
+        nets["5V_IN"],
+        (f1_in[0], jog_y),
         f1_in,
         design.TRACK_5V_IN,
         pcbnew.B_Cu,
@@ -259,60 +261,7 @@ def route_fixed_power(board, nets, pads):
     # ---- +5V feed to the ESP32 module --------------------------------
     # Every other +5V pad sits inside the F.Cu +5V pour.
     u1_5v = pad_xy("U1", "1")
-    add_track(board, v5, u1_5v, (25.5, u1_5v[1]), design.TRACK_5V, pcbnew.F_Cu)
-
-    # ---- Bridge the +5V pour island boundaries -----------------------
-    # Signal routing can split the pour into islands. Tie the C2/C3
-    # cluster, the U2/C5 cluster and the F1/output cluster together with a
-    # short B.Cu chain through THT pads and one via.
-    c2_5v = pad_xy("C2", "1")
-    via5_xy = (c2_5v[0], 33.4)
-    add_track(board, v5, c2_5v, via5_xy, design.TRACK_5V, pcbnew.F_Cu)
-    add_via(board, v5, *via5_xy)
-    u2_vcc = pad_xy("U2", "14")
-    f1_out = pad_xy("F1", "2")
-    # Detour left of mounting hole H3 at (27.4, 34.5), between the ESP32
-    # module and the power LED, then under the SMD parts to the fuse output.
-    add_track(board, v5, via5_xy, (24.1, 33.4), design.TRACK_5V, pcbnew.B_Cu)
-    add_track(board, v5, (24.1, 33.4), (24.1, 47.3), design.TRACK_5V, pcbnew.B_Cu)
-    add_track(board, v5, (24.1, 47.3), (u2_vcc[0], 47.3), design.TRACK_5V, pcbnew.B_Cu)
-    add_track(board, v5, (u2_vcc[0], 47.3), f1_out, design.TRACK_5V, pcbnew.B_Cu)
-    add_track(board, v5, u2_vcc, f1_out, design.TRACK_5V, pcbnew.B_Cu)
-
-    # ---- Ground return ------------------------------------------------
-    gnd = nets["GND"]
-
-    # Encoder filter capacitors: a common F.Cu ground bus below the whole
-    # capacitor row, tied to a via at each capacitor and to U2 pin 7 (GND).
-    bus_y = 25.5
-    cap_gnd_x = []
-    for enc in ("HUE", "SAT", "VALUE", "BRIGHT"):
-        for c_ref in ENCODER_CAPS[enc]:
-            px, py = pad_xy(c_ref, "1")
-            cap_gnd_x.append(px)
-            add_track(board, gnd, (px, py), (px, bus_y), design.TRACK_3V3, pcbnew.F_Cu)
-            add_via(board, gnd, px, py + 2.1)
-    add_track(
-        board,
-        gnd,
-        (min(cap_gnd_x), bus_y),
-        (max(cap_gnd_x), bus_y),
-        design.TRACK_3V3,
-        pcbnew.F_Cu,
-    )
-    u2_gnd = pad_xy("U2", "7")
-    add_track(board, gnd, (u2_gnd[0], bus_y), u2_gnd, design.TRACK_3V3, pcbnew.F_Cu)
-
-    # Small 5 V/3V3 decoupling and pulldown GND pads in the row below the
-    # bus connect straight up to it.
-    for ref in ("C2", "C3", "C4", "C5", "R4"):
-        px, py = pad_xy(ref, "2")
-        add_track(board, gnd, (px, py), (px, bus_y), design.TRACK_3V3, pcbnew.F_Cu)
-
-    # C6 is below the bus: give its GND pad a via to the B.Cu plane.
-    c6x, c6y = pad_xy("C6", "2")
-    add_track(board, gnd, (c6x, c6y), (c6x, c6y + 1.4), design.TRACK_3V3, pcbnew.F_Cu)
-    add_via(board, gnd, c6x, c6y + 1.4)
+    add_track(board, v5, u1_5v, (24.0, u1_5v[1]), design.TRACK_5V, pcbnew.F_Cu)
 
 
 def set_dsn_track_width(dsn_path: Path, width_um: int) -> None:
@@ -339,8 +288,8 @@ def add_zones(board, nets):
     zone_5v.AddPolygon(
         poly(
             [
-                (23.8, 26.5),
-                (design.BOARD_WIDTH - 1.5, 26.5),
+                (23.8, 34.0),
+                (design.BOARD_WIDTH - 1.5, 34.0),
                 (design.BOARD_WIDTH - 1.5, design.BOARD_HEIGHT - 1.5),
                 (23.8, design.BOARD_HEIGHT - 1.5),
             ]

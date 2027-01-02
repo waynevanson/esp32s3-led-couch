@@ -128,14 +128,18 @@ The KiCad project lives in [`hardware/kicad/`](hardware/kicad/) with the full
 description, BOM, pinout and regeneration instructions in
 [`hardware/README.md`](hardware/README.md).
 
-Summary:
+The design uses through-hole parts and a `7406` open-collector level shifter.
+For the solderless-breadboard layout and Jaycar shopping list, see
+[`hardware/breadboard.md`](hardware/breadboard.md).
 
-- 83 × 60.5 mm, 2-layer, 1.6 mm FR4 carrier PCB
+Summary (carrier PCB):
+
+- 83 × 100 mm, 2-layer, 1.6 mm FR4 carrier PCB
 - Waveshare ESP32-S3-Zero module (2 × 9 pads, 2.54 mm pitch, 15.24 mm row
   spacing, USB-C at the bottom-edge notch)
 - 4 × SR1230 rotary encoders with push switches (30 detents / 15 pulses per revolution, 19 mm shaft spacing)
-- 74AHCT125N 3.3 V → 5 V level shifter for SK6812 data (two buffered outputs
-  through 330 Ω series resistors)
+- 7406 open-collector 3.3 V → 5 V level shifter for SK6812 data (two gates
+  per output, 470 Ω pull-ups, two outputs through 330 Ω series resistors)
 - 5 V input terminal → 10 A ATO blade fuse → `+5V` copper pour →
   STRIP 1, STRIP 2 and 5V AUX terminals
 - 1000 µF bulk capacitor, 10 µF + 100 nF decoupling, 5 V power LED
@@ -155,7 +159,7 @@ kicad-cli pcb drc --format report --severity-all \
 kicad hardware/kicad/couch-controller.kicad_pro
 ```
 
-The generated schematic netlist matches `design.py` (22 nets) and the routed
+The generated schematic netlist matches `design.py` (24 nets) and the routed
 PCB passes DRC with 0 violations and 0 unconnected pads. See
 `hardware/README.md` for details.
 
@@ -193,6 +197,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 ├── src/main.rs                       # ESP32-S3 firmware entry point
 └── hardware/
     ├── README.md                     # board description, BOM, pinout
+    ├── breadboard.md                 # breadboard build with Jaycar through-hole parts
     ├── preview-top.png               # rendered board preview
     ├── kicad/                        # KiCad 10 project
     └── scripts/                      # design.py + schematic/PCB generators
