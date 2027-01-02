@@ -235,8 +235,10 @@ Notes on `gen_pcb.py`:
 
 - `gen_sch.py` writes the root `couch-controller.kicad_sch` and the reusable
   hierarchical `encoder.kicad_sch` (SR1230 + 3 pull-ups + 3 RC filters,
-  instantiated four times as HUE/CHROMA/LIGHTNESS/BRIGHT). The exported
-  hierarchical netlist still matches `design.py` (24 nets).
+  instantiated four times as HUE/CHROMA/LIGHTNESS/BRIGHT). Each sheet symbol
+  includes a small generated vector preview of the encoder assembly inside the
+  placeholder. The exported hierarchical netlist still matches `design.py`
+  (24 nets).
 - Placement, the `5V_IN` feed, the `+5V` pour and the GND plane are generated
   deterministically from `design.py`. All GND pads are through-hole and connect
   directly to the B.Cu plane. The `+5V` pour polygon and the fixed `5V_IN`

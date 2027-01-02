@@ -567,6 +567,78 @@ def emit_sheet_symbol(
     body.append("\t)")
 
 
+def emit_polyline(body: list[str], points: list[tuple[float, float]]) -> None:
+    body.append("\t(polyline")
+    body.append("\t\t(pts")
+    for x, y in points:
+        body.append(f"\t\t\t(xy {x:.3f} {y:.3f})")
+    body.append("\t\t)")
+    body.append("\t\t(stroke")
+    body.append("\t\t\t(width 0.1524)")
+    body.append("\t\t\t(type default)")
+    body.append("\t\t)")
+    body.append("\t\t(fill")
+    body.append("\t\t\t(type none)")
+    body.append("\t\t)")
+    body.append(f'\t\t(uuid "{new_uuid()}")')
+    body.append("\t)")
+
+
+def emit_rectangle(body: list[str], x0: float, y0: float, x1: float, y1: float) -> None:
+    body.append("\t(rectangle")
+    body.append(f"\t\t(start {x0:.3f} {y0:.3f})")
+    body.append(f"\t\t(end {x1:.3f} {y1:.3f})")
+    body.append("\t\t(stroke")
+    body.append("\t\t\t(width 0.1524)")
+    body.append("\t\t\t(type default)")
+    body.append("\t\t)")
+    body.append("\t\t(fill")
+    body.append("\t\t\t(type none)")
+    body.append("\t\t)")
+    body.append(f'\t\t(uuid "{new_uuid()}")')
+    body.append("\t)")
+
+
+def circle_points(
+    cx: float, cy: float, radius: float, segments: int = 16
+) -> list[tuple[float, float]]:
+    import math
+
+    points = []
+    for i in range(segments + 1):
+        angle = 2.0 * math.pi * i / segments
+        points.append((cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
+    return points
+
+
+def emit_sheet_preview(body: list[str], left: float, top: float) -> None:
+    """Draw a small vector preview of the encoder sheet inside its rectangle."""
+
+    def xy(dx: float, dy: float) -> tuple[float, float]:
+        return left + dx, top + dy
+
+    # Three pull-up / RC columns on the right.
+    for dx in (30.5, 36.5, 42.5):
+        # +3V3 rail to resistor top, resistor, signal net down to capacitor.
+        emit_polyline(body, [xy(dx, 13.0), xy(dx, 15.2)])
+        emit_rectangle(body, *xy(dx - 0.6, 15.2), *xy(dx + 0.6, 18.8))
+        emit_polyline(body, [xy(dx, 18.8), xy(dx, 29.2)])
+        # Capacitor plates and connection down to the GND rail.
+        emit_polyline(body, [xy(dx - 1.2, 29.2), xy(dx + 1.2, 29.2)])
+        emit_polyline(body, [xy(dx - 1.2, 30.4), xy(dx + 1.2, 30.4)])
+        emit_polyline(body, [xy(dx, 30.4), xy(dx, 37.0)])
+
+    emit_polyline(body, [xy(30.5, 13.0), xy(42.5, 13.0)])
+    emit_polyline(body, [xy(30.5, 37.0), xy(42.5, 37.0)])
+
+    # Miniature rotary encoder on the left.
+    cx, cy = 17.5, 25.0
+    emit_polyline(body, circle_points(left + cx, top + cy, 4.2))
+    emit_polyline(body, circle_points(left + cx, top + cy, 1.2, segments=10))
+    for dy in (20.5, 25.0, 29.5):
+        emit_polyline(body, [xy(21.7, dy), xy(25.0, dy)])
+
+
 def emit_hierarchical_label(
     body: list[str], name: str, shape: str, x: float, y: float
 ) -> None:
@@ -1334,6 +1406,7 @@ def build():
 
     for enc, left, top, sheet_pins in sheet_layouts:
         emit_sheet_symbol(body, root_uuid, enc, left, top, sheet_pins)
+        emit_sheet_preview(body, left, top)
         for sheet_pin in sheet_pins:
             px, py = sheet_pin["x"], sheet_pin["y"]
             dx, dy = sheet_pin["dx"], sheet_pin["dy"]
