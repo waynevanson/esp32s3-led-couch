@@ -20,7 +20,11 @@ use esp_hal::{
     rmt::{Rmt, RmtConfig, TxConfig},
 };
 use esp_println::println;
-use esp32_s3_led_couch::{board, control::LightingState, sk6812::TimingTicks};
+use esp32_s3_led_couch::{
+    board,
+    control::{LightingState, Rgbw},
+    sk6812::TimingTicks,
+};
 use pulse_codes::PulseCodes;
 use pulse_patterns::PulsePatterns;
 use rotary_encoder::setup_encoder;
@@ -95,51 +99,35 @@ fn main() -> ! {
 
     let delay = Delay::new();
     let mut changed = true;
+    let mut last_pixel: Option<Rgbw> = None;
     loop {
-        let hue_steps = hue_encoder.take_detents();
-        if !hue_steps.is_zero() {
-            state.hue.angle.adjust(hue_steps);
-            changed = true;
-        }
-
-        let saturation_steps = saturation_encoder.take_detents();
-        if !saturation_steps.is_zero() {
-            state.saturation.adjust(saturation_steps);
-            changed = true;
-        }
-
-        let value_steps = value_encoder.take_detents();
-        if !value_steps.is_zero() {
-            state.value.adjust(value_steps);
-            changed = true;
-        }
-
-        let brightness_steps = brightness_encoder.take_detents();
-        if !brightness_steps.is_zero() {
-            state.brightness.level.adjust(brightness_steps);
-            changed = true;
-        }
+        changed |= state.hue.angle.adjust(hue_encoder.take_detents());
+        changed |= state.saturation.adjust(saturation_encoder.take_detents());
+        changed |= state.value.adjust(value_encoder.take_detents());
+        changed |= state
+            .brightness
+            .level
+            .adjust(brightness_encoder.take_detents());
 
         if hue_button.pressed() {
-            state.hue.cycle();
-            changed = true;
+            changed |= state.hue.cycle();
         }
         if saturation_button.pressed() {
-            state.saturation.toggle();
-            changed = true;
+            changed |= state.saturation.toggle();
         }
         if value_button.pressed() {
-            state.value.toggle();
-            changed = true;
+            changed |= state.value.toggle();
         }
         if brightness_button.pressed() {
-            state.brightness.toggle();
-            changed = true;
+            changed |= state.brightness.toggle();
         }
 
         if changed {
             let pixel = state.render();
-            pulses.send_frame(&mut tx, pixel, &patterns);
+            if last_pixel != Some(pixel) {
+                pulses.send_frame(&mut tx, pixel, &patterns);
+                last_pixel = Some(pixel);
+            }
             changed = false;
         }
 

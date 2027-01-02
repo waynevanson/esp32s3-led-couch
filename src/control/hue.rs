@@ -23,9 +23,13 @@ impl Hue {
     }
 
     /// Rotate by `detents` encoder steps, wrapping around the hue wheel.
-    pub fn adjust(&mut self, detents: Detents) {
+    /// Returns whether the angle changed.
+    #[must_use]
+    pub fn adjust(&mut self, detents: Detents) -> bool {
+        let previous = self.0;
         let delta = detents.count().saturating_mul(Self::STEP_DEGREES);
         let degrees = (self.0 as i32).saturating_add(delta);
         self.0 = degrees.rem_euclid(Self::RANGE as i32) as u16;
+        self.0 != previous
     }
 }

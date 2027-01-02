@@ -282,17 +282,19 @@ mod tests {
     fn hue_knob_is_endless_and_wraps() {
         let mut s = state();
         s.hue.angle = hue(350);
-        s.hue.angle.adjust(detents(1)); // +18 deg -> 368 -> 8
+        assert!(s.hue.angle.adjust(detents(1))); // +18 deg -> 368 -> 8
         assert_eq!(s.hue.angle.degrees(), 8);
 
         s.hue.angle = hue(0);
-        s.hue.angle.adjust(detents(-1)); // -18 -> 342
+        assert!(s.hue.angle.adjust(detents(-1))); // -18 -> 342
         assert_eq!(s.hue.angle.degrees(), 342);
 
         s.hue.angle = hue(10);
-        s.hue.angle.adjust(detents(-1));
-        s.hue.angle.adjust(detents(1));
+        assert!(s.hue.angle.adjust(detents(-1)));
+        assert!(s.hue.angle.adjust(detents(1)));
         assert_eq!(s.hue.angle.degrees(), 10);
+        assert!(!s.hue.angle.adjust(detents(0)));
+        assert!(!s.hue.angle.adjust(detents(20)));
     }
 
     #[test]
@@ -301,7 +303,7 @@ mod tests {
         let mut s = state();
         s.hue.angle = hue(0);
         for _ in 0..20 {
-            s.hue.angle.adjust(detents(1));
+            assert!(s.hue.angle.adjust(detents(1)));
         }
         assert_eq!(s.hue.angle.degrees(), 0);
     }
@@ -310,24 +312,28 @@ mod tests {
     fn other_knobs_clamp() {
         let mut s = state();
         s.saturation = sat(250);
-        s.saturation.adjust(detents(10));
+        assert!(s.saturation.adjust(detents(10)));
         assert_eq!(s.saturation.level(), 255);
+        assert!(!s.saturation.adjust(detents(10)));
         s.saturation = sat(5);
-        s.saturation.adjust(detents(-10));
+        assert!(s.saturation.adjust(detents(-10)));
         assert_eq!(s.saturation.level(), 0);
+        assert!(!s.saturation.adjust(detents(-10)));
 
         s.value = val(0);
-        s.value.adjust(detents(-1));
+        assert!(!s.value.adjust(detents(-1)));
         assert_eq!(s.value.level(), 0);
+        assert!(s.value.adjust(detents(1)));
         s.value = val(255);
-        s.value.adjust(detents(1));
+        assert!(!s.value.adjust(detents(1)));
         assert_eq!(s.value.level(), 255);
 
         s.brightness = brightness(0);
-        s.brightness.level.adjust(detents(-1));
+        assert!(!s.brightness.level.adjust(detents(-1)));
         assert_eq!(s.brightness.level, bright(0));
+        assert!(s.brightness.level.adjust(detents(1)));
         s.brightness = brightness(255);
-        s.brightness.level.adjust(detents(1));
+        assert!(!s.brightness.level.adjust(detents(1)));
         assert_eq!(s.brightness.level, bright(255));
     }
 
@@ -528,17 +534,17 @@ mod tests {
     fn brightness_push_toggles_and_restores() {
         let mut s = state();
         let initial = s.brightness.level;
-        s.brightness.toggle();
+        assert!(s.brightness.toggle());
         assert!(!s.brightness.level.is_on());
-        s.brightness.toggle();
+        assert!(s.brightness.toggle());
         assert_eq!(s.brightness.level, initial);
 
         s.brightness = brightness(0);
-        s.brightness.level.adjust(detents(2));
+        assert!(s.brightness.level.adjust(detents(2)));
         assert_eq!(s.brightness.level, bright(16));
-        s.brightness.toggle();
+        assert!(s.brightness.toggle());
         assert_eq!(s.brightness.level, bright(0));
-        s.brightness.toggle();
+        assert!(s.brightness.toggle());
         assert_eq!(s.brightness.level, bright(16));
     }
 
@@ -546,21 +552,29 @@ mod tests {
     fn buttons_toggle_and_cycle() {
         let mut s = state();
         s.saturation = sat(255);
-        s.saturation.toggle();
+        assert!(s.saturation.toggle());
         assert_eq!(s.saturation, sat(0));
-        s.saturation.toggle();
+        assert!(s.saturation.toggle());
         assert_eq!(s.saturation, sat(255));
 
         s.value = val(0);
-        s.value.toggle();
+        assert!(s.value.toggle());
         assert_eq!(s.value, val(255));
-        s.value.toggle();
+        assert!(s.value.toggle());
         assert_eq!(s.value, val(0));
 
-        s.hue.cycle();
+        assert!(s.hue.cycle());
         assert_eq!(s.hue.angle, HUE_PRESETS[0]);
-        s.hue.cycle();
+        assert!(s.hue.cycle());
         assert_eq!(s.hue.angle, HUE_PRESETS[1]);
+
+        // Cycling to the currently active preset hue reports no change, but
+        // still advances the preset index for the next press.
+        s.hue.angle = HUE_PRESETS[2];
+        assert!(!s.hue.cycle());
+        assert_eq!(s.hue.angle, HUE_PRESETS[2]);
+        assert!(s.hue.cycle());
+        assert_eq!(s.hue.angle, HUE_PRESETS[3]);
     }
 
     #[test]

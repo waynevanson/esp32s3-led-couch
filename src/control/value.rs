@@ -22,11 +22,17 @@ impl Value {
         self.0 == 0
     }
 
-    pub fn adjust(&mut self, detents: Detents) {
+    #[must_use]
+    pub fn adjust(&mut self, detents: Detents) -> bool {
+        let previous = self.0;
         self.0 = step_u8(self.0, detents, Self::STEP);
+        self.0 != previous
     }
 
-    pub fn toggle(&mut self) {
+    #[must_use]
+    pub fn toggle(&mut self) -> bool {
+        let previous = self.0;
         self.0 = if self.0 == 0 { u8::MAX } else { 0 };
+        self.0 != previous
     }
 }

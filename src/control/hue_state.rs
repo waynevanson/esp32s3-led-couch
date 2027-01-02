@@ -17,9 +17,13 @@ impl HueState {
         }
     }
 
-    /// Hue push: cycle through the preset hues.
-    pub fn cycle(&mut self) {
+    /// Hue push: cycle through the preset hues. Returns whether the hue angle
+    /// changed.
+    #[must_use]
+    pub fn cycle(&mut self) -> bool {
+        let previous = self.angle;
         self.angle = HUE_PRESETS[self.preset_index % HUE_PRESETS.len()];
         self.preset_index = (self.preset_index + 1) % HUE_PRESETS.len();
+        self.angle != previous
     }
 }

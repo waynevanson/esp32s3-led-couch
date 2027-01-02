@@ -102,6 +102,9 @@ python3 hardware/scripts/check_pins.py
   buffer (`static_cell`); the firmware has no heap allocator.
 - Both strip outputs share the same data signal, so one 300-pixel frame is
   sent per update and both 5 m strips show the same colours.
+- Knob mutators report whether the value changed; the main loop tracks a dirty
+  flag and only sends an RMT frame when the rendered RGBW pixel differs from
+  the previous frame.
 - Estimated LED current model (full scale): R 12 mA, G 12 mA, B 18 mA,
   W 18 mA per pixel. The limiter scales all channels proportionally to keep
   `estimated_current_ma <= 8000 mA`. Measure your actual strips and adjust
