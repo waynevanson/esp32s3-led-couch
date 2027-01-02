@@ -1,9 +1,9 @@
 # Breadboard build — ESP32-S3-Zero LED couch controller
 
 This is the solderless-breadboard implementation of the controller using
-through-hole parts available from Jaycar and a `7406` open-collector hex
+through-hole parts available from Jaycar and a `7405` open-collector hex
 inverter, with no SMD parts. The KiCad carrier board in [`kicad/`](kicad/) and
-its BOM in [`README.md`](README.md) use the same through-hole parts and 7406
+its BOM in [`README.md`](README.md) use the same through-hole parts and 7405
 level shifter, with PCB-mount terminal blocks and fuse holder.
 
 ## What you need
@@ -16,27 +16,27 @@ Already owned:
 
 Buy from Jaycar:
 
-|     Qty | Part                                                 | Jaycar link                                                                                                                                                                       | Notes                                                                                                                  |
-| ------: | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-|       4 | SR1230 rotary encoder with pushbutton                | [SR1230](https://www.jaycar.com.au/rotary-encoder-switch-with-pushbutton/p/SR1230)                                                                                                | 30 detents / 15 pulses per revolution. PCB-mount; solder hook-up wires to the A/C/B and S1/S2 pins for the breadboard. |
-|       1 | 7406 hex inverter, open-collector, DIP-14            | [ZS5806](https://www.jaycar.com.au/7406-ttl-hex-inverter-ic-with-30-volt-oc-ouputs/p/ZS5806)                                                                                      | U2 level shifter.                                                                                                      |
-| 2 packs | 470 Ω 1 W resistors, pack of 2                       | [RR2766](https://www.jaycar.com.au/470-ohm-1-watt-carbon-film-resistors-pack-of-2/p/RR2766)                                                                                       | 4 needed: R17–R20 7406 pull-ups.                                                                                       |
-| 2 packs | 10 kΩ 0.5 W metal-film resistors, pack of 8          | [RR0596](https://www.jaycar.com.au/10k-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0596)                                                                                      | 13 needed: 12 encoder pull-ups (R5–R16) + data pulldown R4.                                                            |
-|  1 pack | 330 Ω 0.5 W metal-film resistors, pack of 8          | [RR0560](https://www.jaycar.com.au/330-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0560)                                                                                      | 2 needed: strip data series resistors R2/R3.                                                                           |
-|  1 pack | 1 kΩ 0.5 W metal-film resistors, pack of 8           | [RR0572](https://www.jaycar.com.au/1k-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0572)                                                                                       | 1 needed: power LED resistor R1.                                                                                       |
-| 4 packs | 10 nF 50 V ceramic capacitors, pack of 2             | [RC5348](https://www.jaycar.com.au/10nf-50vdc-ceramic-capacitors-pack-of-2/p/RC5348)                                                                                              | 8 needed: C7–C18 A/B filters (10 nF on A/B, 100 nF on SW).                                                             |
-|       8 | 100 nF 50 V monolithic capacitors (or 1 pack of 100) | [RC5490](https://www.jaycar.com.au/100nf-50vdc-monolithic-capacitor/p/RC5490) / [RC5496](https://www.jaycar.com.au/0-1uf-50v-blue-chip-monolithic-capacitor-pack-of-100/p/RC5496) | 4 encoder switch debounce + 4 decoupling.                                                                              |
-|       1 | 1000 µF 16 V low-ESR electrolytic                    | [RE6316](https://www.jaycar.com.au/1000uf-16vdc-low-esr-electrolytic-capacitor/p/RE6316)                                                                                          | C1 bulk capacitor across the fused LED supply.                                                                         |
-|       1 | 10 µF 25 V electrolytic                              | [RE6070](https://www.jaycar.com.au/10uf-25vdc-electrolytic-rb-capacitor/p/RE6070)                                                                                                 | C3 decoupling near the ESP32-S3-Zero.                                                                                  |
-|       1 | 5 mm red LED                                         | [ZD0150](https://www.jaycar.com.au/red-5mm-led-8mcd-round-diffused/p/ZD0150)                                                                                                      | D1 power indicator.                                                                                                    |
-|       1 | 830 tie-point breadboard                             | [PB8815](https://www.jaycar.com.au/arduino-compatible-breadboard-with-830-tie-points/p/PB8815)                                                                                    | Main prototype board.                                                                                                  |
-|       1 | Breadboard jumper kit                                | [PB8850](https://www.jaycar.com.au/breadboard-jumper-kit/p/PB8850)                                                                                                                | Logic and data jumpers.                                                                                                |
-|       1 | 40-pin header strip                                  | [HM3212](https://www.jaycar.com.au/40-pin-header-terminal-strip/p/HM3212)                                                                                                         | Cut 2 × 9 pins for the ESP32-S3-Zero if it has no headers.                                                             |
-|  1 pack | Hook-up wire pack, 2 m each                          | [WH3025](https://www.jaycar.com.au/hook-up-wire-pack-2-metres-each/p/WH3025)                                                                                                      | Encoder leads and data wires.                                                                                          |
-|       1 | 10 A standard blade fuse                             | [SF5026](https://www.jaycar.com.au/10a-red-standard-blade-fuse-with-led-indicator/p/SF5026)                                                                                       | F1, protects the 5 V strip rail.                                                                                       |
-|       1 | Standard blade fuse holder, screw terminals          | [SZ2044](https://www.jaycar.com.au/30a-32vdc-standard-blade-fuse-holder-with-screw-terminals/p/SZ2044)                                                                            | Inline between PSU and strip distribution.                                                                             |
-|       1 | 30 A 12-way screw terminal strip                     | [HM3198](https://www.jaycar.com.au/30-amp-12-way-screw-terminal-strip/p/HM3198)                                                                                                   | Cut sections for +5V, GND and power injection.                                                                         |
-|       1 | 15 A twin-core power cable                           | [WH3079](https://www.jaycar.com.au/15a-twin-core-power-cable-red-white/p/WH3079)                                                                                                  | PSU, fuse, distribution and strip power wiring.                                                                        |
+|     Qty | Part                                                 | Jaycar link                                                                                                                                                                       | Notes                                                                                                                            |
+| ------: | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+|       4 | SR1230 rotary encoder with pushbutton                | [SR1230](https://www.jaycar.com.au/rotary-encoder-switch-with-pushbutton/p/SR1230)                                                                                                | 30 detents / 15 pulses per revolution. PCB-mount; solder hook-up wires to the A/C/B and S1/S2 pins for the breadboard.           |
+|       1 | 7405 hex inverter, open-collector, DIP-14            | [ZL3405](https://www.jaycar.com.au/7405-hex-inverter-with-oc-inputs-ic/p/ZL3405)                                                                                                  | U2 level shifter. 16 mA sink; 470 Ω pull-ups draw ~10.6 mA. Jaycar title says "oc inputs" — the 7405 has open-collector outputs. |
+| 2 packs | 470 Ω 1 W resistors, pack of 2                       | [RR2766](https://www.jaycar.com.au/470-ohm-1-watt-carbon-film-resistors-pack-of-2/p/RR2766)                                                                                       | 4 needed: R17–R20 7405 pull-ups.                                                                                                 |
+| 2 packs | 10 kΩ 0.5 W metal-film resistors, pack of 8          | [RR0596](https://www.jaycar.com.au/10k-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0596)                                                                                      | 13 needed: 12 encoder pull-ups (R5–R16) + data pulldown R4.                                                                      |
+|  1 pack | 330 Ω 0.5 W metal-film resistors, pack of 8          | [RR0560](https://www.jaycar.com.au/330-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0560)                                                                                      | 2 needed: strip data series resistors R2/R3.                                                                                     |
+|  1 pack | 1 kΩ 0.5 W metal-film resistors, pack of 8           | [RR0572](https://www.jaycar.com.au/1k-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0572)                                                                                       | 1 needed: power LED resistor R1.                                                                                                 |
+| 4 packs | 10 nF 50 V ceramic capacitors, pack of 2             | [RC5348](https://www.jaycar.com.au/10nf-50vdc-ceramic-capacitors-pack-of-2/p/RC5348)                                                                                              | 8 needed: C7–C18 A/B filters (10 nF on A/B, 100 nF on SW).                                                                       |
+|       8 | 100 nF 50 V monolithic capacitors (or 1 pack of 100) | [RC5490](https://www.jaycar.com.au/100nf-50vdc-monolithic-capacitor/p/RC5490) / [RC5496](https://www.jaycar.com.au/0-1uf-50v-blue-chip-monolithic-capacitor-pack-of-100/p/RC5496) | 4 encoder switch debounce + 4 decoupling.                                                                                        |
+|       1 | 1000 µF 16 V low-ESR electrolytic                    | [RE6316](https://www.jaycar.com.au/1000uf-16vdc-low-esr-electrolytic-capacitor/p/RE6316)                                                                                          | C1 bulk capacitor across the fused LED supply.                                                                                   |
+|       1 | 10 µF 25 V electrolytic                              | [RE6070](https://www.jaycar.com.au/10uf-25vdc-electrolytic-rb-capacitor/p/RE6070)                                                                                                 | C3 decoupling near the ESP32-S3-Zero.                                                                                            |
+|       1 | 5 mm red LED                                         | [ZD0150](https://www.jaycar.com.au/red-5mm-led-8mcd-round-diffused/p/ZD0150)                                                                                                      | D1 power indicator.                                                                                                              |
+|       1 | 830 tie-point breadboard                             | [PB8815](https://www.jaycar.com.au/arduino-compatible-breadboard-with-830-tie-points/p/PB8815)                                                                                    | Main prototype board.                                                                                                            |
+|       1 | Breadboard jumper kit                                | [PB8850](https://www.jaycar.com.au/breadboard-jumper-kit/p/PB8850)                                                                                                                | Logic and data jumpers.                                                                                                          |
+|       1 | 40-pin header strip                                  | [HM3212](https://www.jaycar.com.au/40-pin-header-terminal-strip/p/HM3212)                                                                                                         | Cut 2 × 9 pins for the ESP32-S3-Zero if it has no headers.                                                                       |
+|  1 pack | Hook-up wire pack, 2 m each                          | [WH3025](https://www.jaycar.com.au/hook-up-wire-pack-2-metres-each/p/WH3025)                                                                                                      | Encoder leads and data wires.                                                                                                    |
+|       1 | 10 A standard blade fuse                             | [SF5026](https://www.jaycar.com.au/10a-red-standard-blade-fuse-with-led-indicator/p/SF5026)                                                                                       | F1, protects the 5 V strip rail.                                                                                                 |
+|       1 | Standard blade fuse holder, screw terminals          | [SZ2044](https://www.jaycar.com.au/30a-32vdc-standard-blade-fuse-holder-with-screw-terminals/p/SZ2044)                                                                            | Inline between PSU and strip distribution.                                                                                       |
+|       1 | 30 A 12-way screw terminal strip                     | [HM3198](https://www.jaycar.com.au/30-amp-12-way-screw-terminal-strip/p/HM3198)                                                                                                   | Cut sections for +5V, GND and power injection.                                                                                   |
+|       1 | 15 A twin-core power cable                           | [WH3079](https://www.jaycar.com.au/15a-twin-core-power-cable-red-white/p/WH3079)                                                                                                  | PSU, fuse, distribution and strip power wiring.                                                                                  |
 
 Optional knobs:
 
@@ -58,7 +58,7 @@ and `GND`. Bridge the two `GND` rails together. Keep the 8 A strip power
    10k pull-ups   10k pull-ups    10k pull-ups   10k pull-ups
    10n/10n/100n   10n/10n/100n    10n/10n/100n   10n/10n/100n
 
-  [ESP32-S3-Zero, 2 × 9 header]        [7406 DIP-14]
+  [ESP32-S3-Zero, 2 × 9 header]        [7405 DIP-14]
   [R4 10k pulldown]                    [R17–R20 470 Ω pull-ups]
   [C2 100n, C3 10 µF, C4 100n]         [R2/R3 330 Ω, C5 100n]
 
@@ -73,7 +73,7 @@ and `GND`. Bridge the two `GND` rails together. Keep the 8 A strip power
 - The ESP32-S3-Zero has 15.24 mm between its two pad rows. Solder the 2 × 9
   headers and plug it across the centre channel, or connect it off-board with
   female-to-male jumpers if the rows do not line up with the holes you want.
-- The 7406 is a DIP-14 part and straddles the centre channel like a normal DIP
+- The 7405 is a DIP-14 part and straddles the centre channel like a normal DIP
   IC. Its unused inputs (pins 11 and 13) go to `GND`; outputs 10 and 12 are
   left unconnected.
 
@@ -107,7 +107,7 @@ signal node to `GND`.
 |   9 | IO6        |    6 | VALUE_A      | SW3 A node                                        |
 |  10 | IO43       |   43 | —            | Unconnected (UART0 TX; keep UART0 disabled)       |
 |  11 | IO44       |   44 | HUE_A        | SW1 A node (UART0 RX; keep UART0 disabled)        |
-|  12 | IO13       |   13 | LED_DATA_3V3 | R4 and 7406 pins 1 and 5                          |
+|  12 | IO13       |   13 | LED_DATA_3V3 | R4 and 7405 pins 1 and 5                          |
 |  13 | IO12       |   12 | —            | Unconnected                                       |
 |  14 | IO11       |   11 | HUE_B        | SW1 B node                                        |
 |  15 | IO10       |   10 | HUE_SW       | SW1 SW node                                       |
@@ -118,12 +118,12 @@ signal node to `GND`.
 `LED_DATA_3V3` also has R4 (10 kΩ) to `GND` so the data line is low while the
 ESP32-S3 boots.
 
-## 7406 level shifter wiring
+## 7405 level shifter wiring
 
 Use two inverting gates in series per strip so the overall data path is
 non-inverting. Each open-collector gate output needs a 470 Ω pull-up to `+5V`.
 
-| 7406 pin | Name | Connect to              | Notes                                       |
+| 7405 pin | Name | Connect to              | Notes                                       |
 | -------: | ---- | ----------------------- | ------------------------------------------- |
 |        1 | 1A   | `LED_DATA_3V3` (GPIO13) | Input from ESP32                            |
 |        2 | 1Y   | `LED1_PRE`              | R17 470 Ω to `+5V`                          |
@@ -150,8 +150,8 @@ ESP32 GPIO13 ──┬─> gate 1 (pins 1–2) ──> gate 2 (pins 3–4) ─�
                        R19 470Ω↥+5V          R20 470Ω↥+5V
 ```
 
-Keep the wires from the 7406 outputs through R2/R3 to the strip DIN pins
-short. The 7406 is powered from the breadboard +5V rail.
+Keep the wires from the 7405 outputs through R2/R3 to the strip DIN pins
+short. The 7405 is powered from the breadboard +5V rail.
 
 ## Power wiring
 
@@ -174,13 +174,13 @@ PSU GND ────────────────────────
   power indicator.
 - Put C6 (100 nF) across distribution `+5V` and `GND` near the fuse/input.
 - On the breadboard, C2 (100 nF) and C3 (10 µF) decouple the ESP32 +5V rail;
-  C4 (100 nF) decouples the +3V3 rail; C5 (100 nF) sits at the 7406 VCC pin.
+  C4 (100 nF) decouples the +3V3 rail; C5 (100 nF) sits at the 7405 VCC pin.
 - The strip data inputs are the two DIN pins on the strip input connectors:
   strip 1 DIN comes from R2, strip 2 DIN from R3. Both strips share the same
   controller output pattern.
 - **Do not connect the PSU 5 V rail and the ESP32 USB 5 V together.** For bench
   testing, power the ESP32 over USB and run the breadboard +5V rail from the
-  ESP32's 5V pin (7406 current is small). The strip PSU only shares `GND` with
+  ESP32's 5V pin (7405 current is small). The strip PSU only shares `GND` with
   the breadboard. For a standalone build, remove USB and feed the breadboard
   +5V rail from the fused 5 V distribution through a small inline fuse.
 
@@ -193,7 +193,7 @@ PSU GND ────────────────────────
    up over USB Serial/JTAG.
 3. With USB power only, verify 3.3 V on the `+3V3` rail and that each encoder
    signal idles at 3.3 V and drops to 0 V when its A/B/SW contact closes.
-4. Check the 7406 output levels: with `LED_DATA_3V3` idle low, `LED1_PRE` and
+4. Check the 7405 output levels: with `LED_DATA_3V3` idle low, `LED1_PRE` and
    `LED2_PRE` should sit near 5 V, and `LED_DATA_OUT1` / `LED_DATA_OUT2` near
    0 V.
 5. Insert the 10 A fuse and connect the 5 V PSU (verify it is set/fixed at

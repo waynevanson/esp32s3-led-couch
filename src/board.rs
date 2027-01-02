@@ -28,7 +28,7 @@ pub const SATURATION_ENCODER: EncoderPins = EncoderPins { a: 9, b: 8, sw: 7 };
 pub const VALUE_ENCODER: EncoderPins = EncoderPins { a: 6, b: 5, sw: 4 };
 pub const BRIGHTNESS_ENCODER: EncoderPins = EncoderPins { a: 3, b: 2, sw: 1 };
 
-/// RMT output pin driving the SK6812 data line (through the 7406 level shifter).
+/// RMT output pin driving the SK6812 data line (through the 7405 level shifter).
 pub const LED_DATA_GPIO: u8 = 13;
 
 /// Pins reserved by the ESP32-S3-Zero module itself.

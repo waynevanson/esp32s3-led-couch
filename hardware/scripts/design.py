@@ -5,7 +5,7 @@ netlist, BOM and board stay in sync.
 
 Board: 83 x 100 mm, 2-layer, ESP32-S3-Zero + four SR1230 encoders + SK6812 RGBW
 level-shifted outputs rated for an 8 A firmware current budget (10 A PSU).
-All parts are through-hole for breadboard/bench assembly with a 7406
+All parts are through-hole for breadboard/bench assembly with a 7405
 open-collector level shifter.
 """
 
@@ -119,14 +119,14 @@ add(
 add(
     Component(
         ref="U2",
-        value="7406",
-        symbol="couch-controller:7406",
+        value="7405",
+        symbol="couch-controller:7405",
         footprint="Package_DIP:DIP-14_W7.62mm",
         description=(
-            "Hex inverter buffer/driver with open-collector outputs, TTL inputs, "
+            "Hex inverter with open-collector outputs, TTL inputs, 16 mA sink; "
             "two-gate 3.3 V to 5 V level shifter per SK6812 data output"
         ),
-        mpn="7406",
+        mpn="7405",
         pins={
             "1": "LED_DATA_3V3",  # 1A
             "2": "LED1_PRE",  # 1Y
@@ -350,7 +350,7 @@ add(
 )
 
 # ---------------------------------------------------------------------------
-# LED data level shifter support (7406 open-collector pull-ups)
+# LED data level shifter support (7405 open-collector pull-ups)
 # ---------------------------------------------------------------------------
 
 add(
@@ -401,7 +401,7 @@ add(
     )
 )
 
-# 7406 open-collector pull-ups: one 470 ohm to +5V per gate output.
+# 7405 open-collector pull-ups: one 470 ohm to +5V per gate output.
 R_470_FOOTPRINT_THT = "Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal"
 for ref, signal, sch_y in (
     ("R17", "LED1_PRE", 100.0),
@@ -416,7 +416,7 @@ for ref, signal, sch_y in (
             value="470R",
             symbol="Device:R",
             footprint=R_470_FOOTPRINT_THT,
-            description=f"7406 open-collector pull-up to +5V for {signal}",
+            description=f"7405 open-collector pull-up to +5V for {signal}",
             pins={"1": "+5V", "2": signal},
             sch_x=170.0 + idx * 30.0,
             sch_y=sch_y,
@@ -516,7 +516,7 @@ add(
         value="100nF",
         symbol="Device:C",
         footprint=CAP_100N_FOOTPRINT,
-        description="100 nF decoupling for 7406 VCC",
+        description="100 nF decoupling for 7405 VCC",
         pins={"1": "+5V", "2": "GND"},
         sch_x=370.0,
         sch_y=85.0,

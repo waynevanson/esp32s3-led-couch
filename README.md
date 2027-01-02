@@ -128,7 +128,7 @@ The KiCad project lives in [`hardware/kicad/`](hardware/kicad/) with the full
 description, BOM, pinout and regeneration instructions in
 [`hardware/README.md`](hardware/README.md).
 
-The design uses through-hole parts and a `7406` open-collector level shifter.
+The design uses through-hole parts and a `7405` open-collector level shifter.
 For the solderless-breadboard layout and Jaycar shopping list, see
 [`hardware/breadboard.md`](hardware/breadboard.md).
 
@@ -138,7 +138,7 @@ Summary (carrier PCB):
 - Waveshare ESP32-S3-Zero module (2 × 9 pads, 2.54 mm pitch, 15.24 mm row
   spacing, USB-C at the bottom-edge notch)
 - 4 × SR1230 rotary encoders with push switches (30 detents / 15 pulses per revolution, 19 mm shaft spacing)
-- 7406 open-collector 3.3 V → 5 V level shifter for SK6812 data (two gates
+- 7405 open-collector 3.3 V → 5 V level shifter for SK6812 data (two gates
   per output, 470 Ω pull-ups, two outputs through 330 Ω series resistors)
 - 5 V input terminal → 10 A ATO blade fuse → `+5V` copper pour →
   STRIP 1, STRIP 2 and 5V AUX terminals

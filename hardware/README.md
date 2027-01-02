@@ -3,7 +3,7 @@
 Carrier board, schematic and PCB for the step 1 ESP32-S3 LED couch controller.
 
 Both the carrier board and the breadboard build use through-hole parts and a
-7406 open-collector level shifter (no SMD parts). For the breadboard layout and
+7405 open-collector level shifter (no SMD parts). For the breadboard layout and
 Jaycar shopping list, see [`breadboard.md`](breadboard.md). The carrier board
 below uses PCB-mount terminal blocks and fuse holder; the breadboard build uses
 off-board fuse/distribution hardware.
@@ -17,7 +17,7 @@ hardware/kicad/
 ├── couch-controller.kicad_pro         # project settings
 ├── couch-controller.kicad_sch         # schematic (generated from design.py)
 ├── couch-controller.kicad_pcb         # routed 2-layer board (generated)
-├── couch-controller.kicad_sym         # custom symbols (ESP32-S3-Zero, 7406)
+├── couch-controller.kicad_sym         # custom symbols (ESP32-S3-Zero, 7405)
 ├── couch-controller.pretty/           # custom ESP32-S3-Zero + SR1230 footprints
 ├── sym-lib-table / fp-lib-table       # project-local libraries
 └── ...
@@ -56,7 +56,7 @@ hardware/scripts/
   pour (x = 23.8..81.5 mm, y = 34.0..98.5 mm) → J2/J3/J4 pin 1. Return path is
   the full B.Cu GND plane; all GND pads are through-hole and connect directly
   to the plane.
-- **Level shifter:** U2 7406 (DIP-14, open-collector hex inverter). Gates 1–2
+- **Level shifter:** U2 7405 (DIP-14, open-collector hex inverter, 16 mA sink; the 470 Ω pull-ups draw ~10.6 mA per gate). Gates 1–2
   level-shift strip 1 and gates 3–4 level-shift strip 2 from `LED_DATA_3V3`
   (with 10 kΩ pulldown R4). R17–R20 are 470 Ω pull-ups to +5V on the four gate
   outputs (`LED1_PRE`, `LED_DATA_OUT1`, `LED2_PRE`, `LED_DATA_OUT2`); R2/R3 are
@@ -169,13 +169,13 @@ For a breadboard build, see the Jaycar through-hole BOM and wiring in
 | Refs           | Value                             | Footprint                                                                 | Notes                                                                            |
 | -------------- | --------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | U1             | ESP32-S3-Zero                     | custom 2×9 THT pads, 2.54 mm pitch, 15.24 mm rows                         | Waveshare ESP32-S3-Zero (ESP32-S3FH4R2)                                          |
-| U2             | 7406                              | Package_DIP:DIP-14_W7.62mm                                                | Open-collector hex inverter, 3.3 V → 5 V level shifter                           |
+| U2             | 7405                              | Package_DIP:DIP-14_W7.62mm                                                | Open-collector hex inverter, 3.3 V → 5 V level shifter                           |
 | SW1–SW4        | SR1230                            | couch-controller:SR1230 (custom)                                          | Jaycar SR1230, 30 detents / 15 pulses, with push switch                          |
 | R5–R16         | 10 kΩ                             | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | Encoder A/B/SW pull-ups (mounted vertically)                                     |
 | R2, R3         | 330 Ω                             | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | Strip data series resistors                                                      |
 | R4             | 10 kΩ                             | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | LED data pulldown                                                                |
 | R1             | 1 kΩ                              | Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal             | Power LED series resistor                                                        |
-| R17–R20        | 470 Ω                             | Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal            | 7406 open-collector pull-ups (4 ×)                                               |
+| R17–R20        | 470 Ω                             | Resistor_THT:R_Axial_DIN0411_L9.9mm_D3.6mm_P12.70mm_Horizontal            | 7405 open-collector pull-ups (4 ×)                                               |
 | C7–C18         | 10 nF (A/B), 100 nF (SW)          | Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm / C_Disc_D5.0mm_W2.5mm_P2.50mm | Encoder filter capacitors (8 × 10 nF, 4 × 100 nF)                                |
 | C1             | 1000 µF 16 V                      | Capacitor_THT:CP_Radial_D12.5mm_P5.00mm                                   | Bulk 5 V reservoir                                                               |
 | C2, C4, C5, C6 | 100 nF                            | Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm                                | 5 V / 3V3 / U2 decoupling                                                        |
@@ -246,7 +246,7 @@ Notes on `gen_pcb.py`:
 
 1. Confirm the LED transformer is switched to **5 V** (never 12 V/24 V).
 2. Check for shorts between `5V_IN`/`+5V` and `GND` before inserting the fuse.
-3. Solder the connectors, 7406, encoders, through-hole passives and the 2×9
+3. Solder the connectors, 7405, encoders, through-hole passives and the 2×9
    headers for the ESP32-S3-Zero; verify C1, C3 and D1 polarity.
 4. Flash the firmware with the strip outputs disconnected and confirm the
    Wi-Fi/ESP32 module boots and prints over USB Serial/JTAG.
