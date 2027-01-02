@@ -273,6 +273,69 @@ def label_angle(dx: float, dy: float) -> tuple[int, str]:
     return 270, "right bottom"
 
 
+def power_symbol_rotation(net: str, dx: float, dy: float) -> int:
+    """Rotation so the power symbol graphic points away from its pin."""
+    if net == "GND":
+        # GND points down at rotation 0.
+        if dy > 0:
+            return 0
+        if dx > 0:
+            return 90
+        if dy < 0:
+            return 180
+        return 270
+    # +5V/+3V3 arrows point up at rotation 0.
+    if dy < 0:
+        return 0
+    if dx < 0:
+        return 90
+    if dy > 0:
+        return 180
+    return 270
+
+
+POWER_TEXT_OFFSET = 5.08
+VERTICAL_PASSIVE_SYMBOLS = {
+    "Device:R",
+    "Device:C",
+    "Device:C_Polarized",
+    "Device:Fuse",
+}
+
+
+def component_property_layout(comp) -> list[tuple[str, str, float, float, str | None]]:
+    """Return (property, value, dx, dy, justify) offsets in schematic mm."""
+    if (
+        comp.symbol in VERTICAL_PASSIVE_SYMBOLS
+        or comp.symbol == "Mechanical:MountingHole"
+    ):
+        return [
+            ("Reference", comp.ref, 3.81, -1.27, "left"),
+            ("Value", comp.value, 3.81, 1.27, "left"),
+        ]
+    if comp.symbol == "couch-controller:7405":
+        # Keep ref/value inside the empty centre of the body, clear of the
+        # VCC/GND power symbols on the top and bottom pins.
+        return [
+            ("Reference", comp.ref, 0.0, -1.27, None),
+            ("Value", comp.value, 0.0, 1.27, None),
+        ]
+    if comp.symbol == "Device:RotaryEncoder_Switch":
+        return [
+            ("Reference", comp.ref, 0.0, -8.0, None),
+            ("Value", comp.value, 0.0, 8.0, None),
+        ]
+    if comp.symbol == "Device:LED":
+        return [
+            ("Reference", comp.ref, 0.0, -6.5, None),
+            ("Value", comp.value, 0.0, 6.5, None),
+        ]
+    return [
+        ("Reference", comp.ref, 0.0, -14.0, None),
+        ("Value", comp.value, 0.0, 14.0, None),
+    ]
+
+
 def to_grid(value: float) -> int:
     return int(round(value / GRID))
 
@@ -464,6 +527,83 @@ def build():
     def snap(value: float) -> float:
         return round(value / 1.27) * 1.27
 
+    def append_power_symbol(
+        net: str, ex: float, ey: float, dx: float, dy: float
+    ) -> None:
+        nonlocal power_ref_counter
+        power_ref_counter += 1
+        pref = f"#PWR{power_ref_counter:02d}"
+        lib_id = f"power:{net}"
+        rot = power_symbol_rotation(net, dx, dy)
+        prop_angle = (-rot) % 360
+        tx = ex + dx * POWER_TEXT_OFFSET
+        ty = ey + dy * POWER_TEXT_OFFSET
+        body.append("\t(symbol")
+        body.append(f'\t\t(lib_id "{lib_id}")')
+        body.append(f"\t\t(at {ex:.3f} {ey:.3f} {rot})")
+        body.append("\t\t(unit 1)")
+        body.append("\t\t(exclude_from_sim no)")
+        body.append("\t\t(in_bom yes)")
+        body.append("\t\t(on_board yes)")
+        body.append("\t\t(dnp no)")
+        body.append(f'\t\t(uuid "{new_uuid()}")')
+        body.append(f'\t\t(property "Reference" "{pref}"')
+        body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        body.append("\t\t\t\t(hide yes)")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+        body.append(f'\t\t(property "Value" "{net}"')
+        body.append(f"\t\t\t(at {tx:.3f} {ty:.3f} {prop_angle})")
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+        body.append('\t\t(property "Footprint" ""')
+        body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        body.append("\t\t\t\t(hide yes)")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+        body.append('\t\t(property "Datasheet" ""')
+        body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        body.append("\t\t\t\t(hide yes)")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+        body.append('\t\t(property "Description" "Power symbol"')
+        body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
+        body.append("\t\t\t(effects")
+        body.append("\t\t\t\t(font")
+        body.append("\t\t\t\t\t(size 1.27 1.27)")
+        body.append("\t\t\t\t)")
+        body.append("\t\t\t\t(hide yes)")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+        body.append('\t\t(pin "1"')
+        body.append(f'\t\t\t(uuid "{new_uuid()}")')
+        body.append("\t\t)")
+        body.append("\t\t(instances")
+        body.append(f'\t\t\t(project "{PROJECT_NAME}"')
+        body.append(f'\t\t\t\t(path "/{root_uuid}"')
+        body.append(f'\t\t\t\t\t(reference "{pref}")')
+        body.append("\t\t\t\t\t(unit 1)")
+        body.append("\t\t\t\t)")
+        body.append("\t\t\t)")
+        body.append("\t\t)")
+        body.append("\t)")
+
     # Routing bookkeeping: existing stubs and symbol bodies are obstacles.
     pin_records: dict[str, list[dict]] = {}
     stub_cells: set[tuple[int, int]] = set()
@@ -520,17 +660,6 @@ def build():
         pins = symbol_pins[comp.symbol]
         pin_by_number = {p["number"]: p for p in pins}
 
-        # Reference / value property offsets.
-        small = comp.symbol in {
-            "Device:R",
-            "Device:C",
-            "Device:C_Polarized",
-            "Device:Fuse",
-            "Device:LED",
-        }
-        ref_dy = -6.5 if small else -14.0
-        val_dy = 6.5 if small else 14.0
-
         body.append("\t(symbol")
         body.append(f'\t\t(lib_id "{comp.symbol}")')
         body.append(f"\t\t(at {sx:.3f} {sy:.3f} 0)")
@@ -540,22 +669,17 @@ def build():
         body.append("\t\t(on_board yes)")
         body.append("\t\t(dnp no)")
         body.append(f'\t\t(uuid "{new_uuid()}")')
-        body.append(f'\t\t(property "Reference" "{escape(comp.ref)}"')
-        body.append(f"\t\t\t(at {sx:.3f} {sy + ref_dy:.3f} 0)")
-        body.append("\t\t\t(effects")
-        body.append("\t\t\t\t(font")
-        body.append("\t\t\t\t\t(size 1.27 1.27)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
-        body.append(f'\t\t(property "Value" "{escape(comp.value)}"')
-        body.append(f"\t\t\t(at {sx:.3f} {sy + val_dy:.3f} 0)")
-        body.append("\t\t\t(effects")
-        body.append("\t\t\t\t(font")
-        body.append("\t\t\t\t\t(size 1.27 1.27)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
+        for prop_name, prop_value, dx, dy, justify in component_property_layout(comp):
+            body.append(f'\t\t(property "{prop_name}" "{escape(prop_value)}"')
+            body.append(f"\t\t\t(at {sx + dx:.3f} {sy + dy:.3f} 0)")
+            body.append("\t\t\t(effects")
+            body.append("\t\t\t\t(font")
+            body.append("\t\t\t\t\t(size 1.27 1.27)")
+            body.append("\t\t\t\t)")
+            if justify is not None:
+                body.append(f"\t\t\t\t(justify {justify})")
+            body.append("\t\t\t)")
+            body.append("\t\t)")
         for prop_name, prop_value in (
             ("Footprint", comp.footprint),
             ("Datasheet", "~"),
@@ -611,77 +735,15 @@ def build():
             body.append(f'\t\t(uuid "{new_uuid()}")')
             body.append("\t)")
 
-            if net in ("GND", "+5V", "+3V3"):
-                power_ref_counter += 1
-                pref = f"#PWR{power_ref_counter:02d}"
-                lib_id = f"power:{net}"
-                body.append("\t(symbol")
-                body.append(f'\t\t(lib_id "{lib_id}")')
-                body.append(f"\t\t(at {ex:.3f} {ey:.3f} 0)")
-                body.append("\t\t(unit 1)")
-                body.append("\t\t(exclude_from_sim no)")
-                body.append("\t\t(in_bom yes)")
-                body.append("\t\t(on_board yes)")
-                body.append("\t\t(dnp no)")
-                body.append(f'\t\t(uuid "{new_uuid()}")')
-                body.append(f'\t\t(property "Reference" "{pref}"')
-                body.append(f"\t\t\t(at {ex:.3f} {ey + 6.35:.3f} 0)")
-                body.append("\t\t\t(effects")
-                body.append("\t\t\t\t(font")
-                body.append("\t\t\t\t\t(size 1.27 1.27)")
-                body.append("\t\t\t\t)")
-                body.append("\t\t\t\t(hide yes)")
-                body.append("\t\t\t)")
-                body.append("\t\t)")
-                body.append(f'\t\t(property "Value" "{net}"')
-                body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
-                body.append("\t\t\t(effects")
-                body.append("\t\t\t\t(font")
-                body.append("\t\t\t\t\t(size 1.27 1.27)")
-                body.append("\t\t\t\t)")
-                body.append("\t\t\t)")
-                body.append("\t\t)")
-                body.append('\t\t(property "Footprint" ""')
-                body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
-                body.append("\t\t\t(effects")
-                body.append("\t\t\t\t(font")
-                body.append("\t\t\t\t\t(size 1.27 1.27)")
-                body.append("\t\t\t\t)")
-                body.append("\t\t\t\t(hide yes)")
-                body.append("\t\t\t)")
-                body.append("\t\t)")
-                body.append('\t\t(property "Datasheet" ""')
-                body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
-                body.append("\t\t\t(effects")
-                body.append("\t\t\t\t(font")
-                body.append("\t\t\t\t\t(size 1.27 1.27)")
-                body.append("\t\t\t\t)")
-                body.append("\t\t\t\t(hide yes)")
-                body.append("\t\t\t)")
-                body.append("\t\t)")
-                body.append('\t\t(property "Description" "Power symbol"')
-                body.append(f"\t\t\t(at {ex:.3f} {ey:.3f} 0)")
-                body.append("\t\t\t(effects")
-                body.append("\t\t\t\t(font")
-                body.append("\t\t\t\t\t(size 1.27 1.27)")
-                body.append("\t\t\t\t)")
-                body.append("\t\t\t\t(hide yes)")
-                body.append("\t\t\t)")
-                body.append("\t\t)")
-                body.append('\t\t(pin "1"')
-                body.append(f'\t\t\t(uuid "{new_uuid()}")')
-                body.append("\t\t)")
-                body.append("\t\t(instances")
-                body.append(f'\t\t\t(project "{PROJECT_NAME}"')
-                body.append(f'\t\t\t\t(path "/{root_uuid}"')
-                body.append(f'\t\t\t\t\t(reference "{pref}")')
-                body.append("\t\t\t\t\t(unit 1)")
-                body.append("\t\t\t\t)")
-                body.append("\t\t\t)")
-                body.append("\t\t)")
-                body.append("\t)")
+            if net in POWER_SYMBOL_NETS:
+                append_power_symbol(net, ex, ey, dx, dy)
             else:
-                angle, justify = label_angle(dx, dy)
+                if dy != 0:
+                    # Horizontal text on a vertical stub stays clear of the
+                    # stacked labels and passives in the same column.
+                    angle, justify = 180, "right bottom"
+                else:
+                    angle, justify = label_angle(dx, dy)
                 body.append(f'\t(label "{escape(net)}"')
                 body.append(f"\t\t(at {ex:.3f} {ey:.3f} {angle})")
                 body.append("\t\t(effects")
@@ -702,7 +764,7 @@ def build():
     # Power flags at the bottom of the sheet are fixed obstacles too.
     for flag_counter in (1, 2):
         fx = snap(30.0 + flag_counter * 15.0)
-        fy = snap(260.0)
+        fy = snap(264.0)
         mark_line(
             hard_blocked,
             (to_grid(fx), to_grid(fy)),
@@ -832,7 +894,7 @@ def build():
     flag_counter = 0
     for net in ("+5V", "GND"):
         flag_counter += 1
-        fx, fy = snap(30.0 + flag_counter * 15.0), snap(260.0)
+        fx, fy = snap(30.0 + flag_counter * 15.0), snap(264.0)
         body.append("\t(symbol")
         body.append('\t\t(lib_id "power:PWR_FLAG")')
         body.append(f"\t\t(at {fx:.3f} {fy:.3f} 0)")
@@ -910,63 +972,7 @@ def build():
         body.append("\t\t)")
         body.append(f'\t\t(uuid "{new_uuid()}")')
         body.append("\t)")
-        body.append("\t(symbol")
-        body.append(f'\t\t(lib_id "power:{net}")')
-        body.append(f"\t\t(at {fx:.3f} {py:.3f} 0)")
-        body.append("\t\t(unit 1)")
-        body.append("\t\t(exclude_from_sim no)")
-        body.append("\t\t(in_bom yes)")
-        body.append("\t\t(on_board yes)")
-        body.append("\t\t(dnp no)")
-        body.append(f'\t\t(uuid "{new_uuid()}")')
-        body.append(f'\t\t(property "Reference" "#PWR{90 + flag_counter:02d}"')
-        body.append(f"\t\t\t(at {fx:.3f} {py + 6.35:.3f} 0)")
-        body.append("\t\t\t(effects")
-        body.append("\t\t\t\t(font")
-        body.append("\t\t\t\t\t(size 1.27 1.27)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t\t(hide yes)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
-        body.append(f'\t\t(property "Value" "{net}"')
-        body.append(f"\t\t\t(at {fx:.3f} {py:.3f} 0)")
-        body.append("\t\t\t(effects")
-        body.append("\t\t\t\t(font")
-        body.append("\t\t\t\t\t(size 1.27 1.27)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
-        body.append('\t\t(property "Footprint" ""')
-        body.append(f"\t\t\t(at {fx:.3f} {py:.3f} 0)")
-        body.append("\t\t\t(effects")
-        body.append("\t\t\t\t(font")
-        body.append("\t\t\t\t\t(size 1.27 1.27)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t\t(hide yes)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
-        body.append('\t\t(property "Datasheet" ""')
-        body.append(f"\t\t\t(at {fx:.3f} {py:.3f} 0)")
-        body.append("\t\t\t(effects")
-        body.append("\t\t\t\t(font")
-        body.append("\t\t\t\t\t(size 1.27 1.27)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t\t(hide yes)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
-        body.append('\t\t(property "Description" "Power symbol"')
-        body.append(f"\t\t\t(at {fx:.3f} {py:.3f} 0)")
-        body.append("\t\t\t(effects")
-        body.append("\t\t\t\t(font")
-        body.append("\t\t\t\t\t(size 1.27 1.27)")
-        body.append("\t\t\t\t)")
-        body.append("\t\t\t\t(hide yes)")
-        body.append("\t\t\t)")
-        body.append("\t\t)")
-        body.append('\t\t(pin "1"')
-        body.append(f'\t\t\t(uuid "{new_uuid()}")')
-        body.append("\t\t)")
-        body.append("\t)\n")
+        append_power_symbol(net, fx, py, 0.0, 1.0)
 
     out.extend(body)
     out.append("\t(sheet_instances")
