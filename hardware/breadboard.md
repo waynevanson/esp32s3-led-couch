@@ -19,7 +19,7 @@ Buy from Jaycar:
 |     Qty | Part                                                 | Jaycar link                                                                                                                                                                       | Notes                                                                                                                  |
 | ------: | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 |       4 | SR1230 rotary encoder with pushbutton                | [SR1230](https://www.jaycar.com.au/rotary-encoder-switch-with-pushbutton/p/SR1230)                                                                                                | 30 detents / 15 pulses per revolution. PCB-mount; solder hook-up wires to the A/C/B and S1/S2 pins for the breadboard. |
-|       1 | 7406 hex inverter, open-collector, DIP-14            | [ZS5806](https://www.jaycar.com.au/7406-ttl-hex-inverter-ic-with-30-volt-oc-ouputs/p/ZS5806)                                                                                      | U2 level shifter.                                                                                      |
+|       1 | 7406 hex inverter, open-collector, DIP-14            | [ZS5806](https://www.jaycar.com.au/7406-ttl-hex-inverter-ic-with-30-volt-oc-ouputs/p/ZS5806)                                                                                      | U2 level shifter.                                                                                                      |
 | 2 packs | 470 Ω 1 W resistors, pack of 2                       | [RR2766](https://www.jaycar.com.au/470-ohm-1-watt-carbon-film-resistors-pack-of-2/p/RR2766)                                                                                       | 4 needed: R17–R20 7406 pull-ups.                                                                                       |
 | 2 packs | 10 kΩ 0.5 W metal-film resistors, pack of 8          | [RR0596](https://www.jaycar.com.au/10k-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0596)                                                                                      | 13 needed: 12 encoder pull-ups (R5–R16) + data pulldown R4.                                                            |
 |  1 pack | 330 Ω 0.5 W metal-film resistors, pack of 8          | [RR0560](https://www.jaycar.com.au/330-ohm-0-5-watt-metal-film-resistors-pack-of-8/p/RR0560)                                                                                      | 2 needed: strip data series resistors R2/R3.                                                                           |
@@ -128,11 +128,11 @@ non-inverting. Each open-collector gate output needs a 470 Ω pull-up to `+5V`.
 |        1 | 1A   | `LED_DATA_3V3` (GPIO13) | Input from ESP32                            |
 |        2 | 1Y   | `LED1_PRE`              | R17 470 Ω to `+5V`                          |
 |        3 | 2A   | `LED1_PRE`              | Jumper to pin 2                             |
-|        4 | 2Y   | `LED1_OUT`              | R18 470 Ω to `+5V`; R2 330 Ω to strip 1 DIN |
+|        4 | 2Y   | `LED_DATA_OUT1`         | R18 470 Ω to `+5V`; R2 330 Ω to strip 1 DIN |
 |        5 | 3A   | `LED_DATA_3V3` (GPIO13) | Second strip channel input                  |
 |        6 | 3Y   | `LED2_PRE`              | R19 470 Ω to `+5V`                          |
 |        7 | GND  | `GND`                   |                                             |
-|        8 | 4Y   | `LED2_OUT`              | R20 470 Ω to `+5V`; R3 330 Ω to strip 2 DIN |
+|        8 | 4Y   | `LED_DATA_OUT2`         | R20 470 Ω to `+5V`; R3 330 Ω to strip 2 DIN |
 |        9 | 4A   | `LED2_PRE`              | Jumper to pin 6                             |
 |       10 | 5Y   | —                       | Unused, leave open                          |
 |       11 | 5A   | `GND`                   | Unused input tied low                       |
@@ -194,7 +194,8 @@ PSU GND ────────────────────────
 3. With USB power only, verify 3.3 V on the `+3V3` rail and that each encoder
    signal idles at 3.3 V and drops to 0 V when its A/B/SW contact closes.
 4. Check the 7406 output levels: with `LED_DATA_3V3` idle low, `LED1_PRE` and
-   `LED2_PRE` should sit near 5 V, and `LED1_OUT` / `LED2_OUT` near 0 V.
+   `LED2_PRE` should sit near 5 V, and `LED_DATA_OUT1` / `LED_DATA_OUT2` near
+   0 V.
 5. Insert the 10 A fuse and connect the 5 V PSU (verify it is set/fixed at
    **5 V**, never 12 V or 24 V). Confirm D1 lights and the distribution rail
    reads about 5 V.

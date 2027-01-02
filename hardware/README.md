@@ -52,7 +52,7 @@ hardware/scripts/
   - F1: 10 A ATO blade fuse holder at (61.5, 85.0) mm; pin 1 = 5V_IN at
     (61.5, 85.0), pin 2 = +5V at (52.3, 85.0)
 
-- **Power path:** J1 → 3.0 mm B.Cu 5V_IN trace → F1 (10 A) → `+5V` F.Cu copper
+- **Power path:** J1 → 4.0 mm B.Cu 5V_IN trace → F1 (10 A) → `+5V` F.Cu copper
   pour (x = 23.8..81.5 mm, y = 34.0..98.5 mm) → J2/J3/J4 pin 1. Return path is
   the full B.Cu GND plane; all GND pads are through-hole and connect directly
   to the plane.
@@ -67,7 +67,7 @@ hardware/scripts/
   C5 100 nF at (54.5, 48.0) mm near U2 VCC, C6 100 nF near the fuse at
   (40.0, 82.0) mm; R1 1 kΩ + D1 5 mm power LED at (39.0, 64.0) /
   (31.0, 64.0) mm.
-- **Routing:** signal traces nominal 0.35 mm, +5V feed 0.8 mm, 5V_IN 3.0 mm;
+- **Routing:** signal traces nominal 0.35 mm, +5V feed 0.8 mm, 5V_IN 4.0 mm;
   vias 0.6 mm drill 0.3 mm. DRC: **0 violations, 0 unconnected pads**.
 
 ## ESP32-S3-Zero pin map

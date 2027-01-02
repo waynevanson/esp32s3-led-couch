@@ -49,7 +49,7 @@ TRACK_SIGNAL = 0.30
 TRACK_3V3 = 0.50
 TRACK_5V = 0.80
 TRACK_5V_BUS = 4.00
-TRACK_5V_IN = 3.00
+TRACK_5V_IN = 4.00
 
 COMPONENTS: list[Component] = []
 
@@ -482,7 +482,7 @@ add(
     Component(
         ref="C3",
         value="10uF",
-        symbol="Device:C",
+        symbol="Device:C_Polarized",
         footprint=CAP_10U_FOOTPRINT,
         description="10 uF 5 V decoupling near ESP32-S3-Zero",
         pins={"1": "+5V", "2": "GND"},
