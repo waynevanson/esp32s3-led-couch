@@ -338,6 +338,13 @@ mod tests {
     }
 
     #[test]
+    fn detents_report_zero() {
+        assert!(Detents::new(0).is_zero());
+        assert!(!Detents::new(1).is_zero());
+        assert!(!Detents::new(-1).is_zero());
+    }
+
+    #[test]
     fn hue_wraps_in_constructor() {
         assert_eq!(hue(360).degrees(), 0);
         assert_eq!(hue(725).degrees(), 5);

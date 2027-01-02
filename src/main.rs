@@ -101,13 +101,25 @@ fn main() -> ! {
     let mut changed = true;
     let mut last_pixel: Option<Rgbw> = None;
     loop {
-        changed |= state.hue.angle.adjust(hue_encoder.take_detents());
-        changed |= state.saturation.adjust(saturation_encoder.take_detents());
-        changed |= state.value.adjust(value_encoder.take_detents());
-        changed |= state
-            .brightness
-            .level
-            .adjust(brightness_encoder.take_detents());
+        let hue_steps = hue_encoder.take_detents();
+        if !hue_steps.is_zero() {
+            changed |= state.hue.angle.adjust(hue_steps);
+        }
+
+        let saturation_steps = saturation_encoder.take_detents();
+        if !saturation_steps.is_zero() {
+            changed |= state.saturation.adjust(saturation_steps);
+        }
+
+        let value_steps = value_encoder.take_detents();
+        if !value_steps.is_zero() {
+            changed |= state.value.adjust(value_steps);
+        }
+
+        let brightness_steps = brightness_encoder.take_detents();
+        if !brightness_steps.is_zero() {
+            changed |= state.brightness.level.adjust(brightness_steps);
+        }
 
         if hue_button.pressed() {
             changed |= state.hue.cycle();

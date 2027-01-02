@@ -12,4 +12,8 @@ impl Detents {
     pub const fn count(self) -> i32 {
         self.0
     }
+
+    pub const fn is_zero(self) -> bool {
+        self.0 == 0
+    }
 }
