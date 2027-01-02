@@ -176,6 +176,7 @@ PCB passes DRC with 0 violations and 0 unconnected pads. See
 │   └── timing_ticks.rs               # TimingTicks struct
 ├── src/rotary_encoder.rs             # RotaryEncoder + PCNT setup
 ├── src/debounced_button.rs           # DebouncedButton
+├── src/input_binding.rs              # InputBinding + PhysicalInput
 ├── src/pulse_codes.rs                # PulseCodes RMT frame buffer
 ├── src/pulse_patterns.rs             # PulsePatterns RMT bit and reset pulse codes
 ├── src/main.rs                       # ESP32-S3 firmware entry point

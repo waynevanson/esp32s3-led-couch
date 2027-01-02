@@ -10,8 +10,8 @@ controller:
 - `src/lib.rs` + `src/control/`, `src/sk6812.rs`, `src/board.rs`,
   `src/encoder_pins.rs`: `no_std` library, unit tested on the host.
 - `src/main.rs`, `src/pulse_codes.rs`, `src/pulse_patterns.rs`,
-  `src/rotary_encoder.rs`, `src/debounced_button.rs`: firmware binary for
-  `xtensa-esp32s3-none-elf`.
+  `src/input_binding.rs`, `src/rotary_encoder.rs`, `src/debounced_button.rs`:
+  firmware binary for `xtensa-esp32s3-none-elf`.
 - `hardware/`: KiCad project and Python generators; `hardware/scripts/design.py`
   is the single source of truth for pins, nets and the board layout.
 

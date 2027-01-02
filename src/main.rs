@@ -7,6 +7,7 @@
 )]
 
 mod debounced_button;
+mod input_binding;
 mod pulse_codes;
 mod pulse_patterns;
 mod rotary_encoder;
@@ -25,6 +26,7 @@ use esp32_s3_led_couch::{
     control::{LightingState, Rgbw},
     sk6812::TimingTicks,
 };
+use input_binding::{InputBinding, apply_all};
 use pulse_codes::PulseCodes;
 use pulse_patterns::PulsePatterns;
 use rotary_encoder::setup_encoder;
@@ -69,31 +71,59 @@ fn main() -> ! {
 
     // --- Knobs ----------------------------------------------------------
     // A/B/SW GPIOs mirror board::{HUE,SATURATION,VALUE,BRIGHTNESS}_ENCODER.
-    let mut hue_encoder = setup_encoder(
-        Unit::new(peripherals.PCNT0_UNIT0),
-        peripherals.GPIO44, // HUE_A
-        peripherals.GPIO11, // HUE_B
-    );
-    let mut saturation_encoder = setup_encoder(
-        Unit::new(peripherals.PCNT0_UNIT1),
-        peripherals.GPIO9, // SAT_A
-        peripherals.GPIO8, // SAT_B
-    );
-    let mut value_encoder = setup_encoder(
-        Unit::new(peripherals.PCNT0_UNIT2),
-        peripherals.GPIO6, // VALUE_A
-        peripherals.GPIO5, // VALUE_B
-    );
-    let mut brightness_encoder = setup_encoder(
-        Unit::new(peripherals.PCNT0_UNIT3),
-        peripherals.GPIO3, // BRIGHT_A
-        peripherals.GPIO2, // BRIGHT_B
-    );
+    let mut encoders = [
+        InputBinding::new(
+            setup_encoder(
+                Unit::new(peripherals.PCNT0_UNIT0),
+                peripherals.GPIO44, // HUE_A
+                peripherals.GPIO11, // HUE_B
+            ),
+            |state, detents| state.hue.angle.adjust(detents),
+        ),
+        InputBinding::new(
+            setup_encoder(
+                Unit::new(peripherals.PCNT0_UNIT1),
+                peripherals.GPIO9, // SAT_A
+                peripherals.GPIO8, // SAT_B
+            ),
+            |state, detents| state.saturation.adjust(detents),
+        ),
+        InputBinding::new(
+            setup_encoder(
+                Unit::new(peripherals.PCNT0_UNIT2),
+                peripherals.GPIO6, // VALUE_A
+                peripherals.GPIO5, // VALUE_B
+            ),
+            |state, detents| state.value.adjust(detents),
+        ),
+        InputBinding::new(
+            setup_encoder(
+                Unit::new(peripherals.PCNT0_UNIT3),
+                peripherals.GPIO3, // BRIGHT_A
+                peripherals.GPIO2, // BRIGHT_B
+            ),
+            |state, detents| state.brightness.level.adjust(detents),
+        ),
+    ];
 
-    let mut hue_button = DebouncedButton::new(peripherals.GPIO10); // HUE_SW
-    let mut saturation_button = DebouncedButton::new(peripherals.GPIO7); // SAT_SW
-    let mut value_button = DebouncedButton::new(peripherals.GPIO4); // VALUE_SW
-    let mut brightness_button = DebouncedButton::new(peripherals.GPIO1); // BRIGHT_SW
+    let mut buttons = [
+        InputBinding::new(
+            DebouncedButton::new(peripherals.GPIO10), // HUE_SW
+            |state, _| state.hue.cycle(),
+        ),
+        InputBinding::new(
+            DebouncedButton::new(peripherals.GPIO7), // SAT_SW
+            |state, _| state.saturation.toggle(),
+        ),
+        InputBinding::new(
+            DebouncedButton::new(peripherals.GPIO4), // VALUE_SW
+            |state, _| state.value.toggle(),
+        ),
+        InputBinding::new(
+            DebouncedButton::new(peripherals.GPIO1), // BRIGHT_SW
+            |state, _| state.brightness.toggle(),
+        ),
+    ];
 
     let mut state = LightingState::new();
 
@@ -101,38 +131,8 @@ fn main() -> ! {
     let mut changed = true;
     let mut last_pixel: Option<Rgbw> = None;
     loop {
-        let hue_steps = hue_encoder.take_detents();
-        if !hue_steps.is_zero() {
-            changed |= state.hue.angle.adjust(hue_steps);
-        }
-
-        let saturation_steps = saturation_encoder.take_detents();
-        if !saturation_steps.is_zero() {
-            changed |= state.saturation.adjust(saturation_steps);
-        }
-
-        let value_steps = value_encoder.take_detents();
-        if !value_steps.is_zero() {
-            changed |= state.value.adjust(value_steps);
-        }
-
-        let brightness_steps = brightness_encoder.take_detents();
-        if !brightness_steps.is_zero() {
-            changed |= state.brightness.level.adjust(brightness_steps);
-        }
-
-        if hue_button.pressed() {
-            changed |= state.hue.cycle();
-        }
-        if saturation_button.pressed() {
-            changed |= state.saturation.toggle();
-        }
-        if value_button.pressed() {
-            changed |= state.value.toggle();
-        }
-        if brightness_button.pressed() {
-            changed |= state.brightness.toggle();
-        }
+        changed |= apply_all(&mut encoders, &mut state);
+        changed |= apply_all(&mut buttons, &mut state);
 
         if changed {
             let pixel = state.render();

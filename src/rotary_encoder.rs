@@ -9,6 +9,8 @@ use esp_hal::{
 };
 use esp32_s3_led_couch::{board, control::Detents};
 
+use crate::input_binding::PhysicalInput;
+
 /// A hardware-counted EC11 rotary encoder using one ESP32-S3 PCNT unit.
 pub(crate) struct RotaryEncoder<'d> {
     unit: Unit<'d>,
@@ -37,6 +39,19 @@ impl<'d> RotaryEncoder<'d> {
         let detents = total / board::ENCODER_COUNTS_PER_DETENT;
         self.remainder = total - detents * board::ENCODER_COUNTS_PER_DETENT;
         Detents::new(detents)
+    }
+}
+
+impl<'d> PhysicalInput for RotaryEncoder<'d> {
+    type Change = Detents;
+
+    fn take_change(&mut self) -> Option<Detents> {
+        let detents = self.take_detents();
+        if detents.is_zero() {
+            None
+        } else {
+            Some(detents)
+        }
     }
 }
 

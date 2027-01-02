@@ -2,6 +2,8 @@
 
 use esp_hal::gpio::{Input, InputConfig, InputPin, Pull};
 
+use crate::input_binding::PhysicalInput;
+
 /// How many 1 ms loop samples a button must stay in a new state before it is
 /// accepted (~20 ms debounce).
 const DEBOUNCE_SAMPLES: u8 = 20;
@@ -39,5 +41,13 @@ impl<'d> DebouncedButton<'d> {
         self.stable_pressed = raw_pressed;
         self.counter = 0;
         raw_pressed
+    }
+}
+
+impl<'d> PhysicalInput for DebouncedButton<'d> {
+    type Change = ();
+
+    fn take_change(&mut self) -> Option<()> {
+        if self.pressed() { Some(()) } else { None }
     }
 }
