@@ -311,7 +311,7 @@ def build():
     out.append('\t\t(date "2027-01-01")')
     out.append('\t\t(rev "A")')
     out.append('\t\t(company "waynevanson")')
-    out.append('\t\t(comment 1 "4x EC11 knobs -> ESP32-S3-Zero -> SK6812 RGBW")')
+    out.append('\t\t(comment 1 "4x SR1230 knobs -> ESP32-S3-Zero -> SK6812 RGBW")')
     out.append(
         '\t\t(comment 2 "5 V 10 A PSU, 8 A firmware current budget, 90 x 66 mm carrier board")'
     )

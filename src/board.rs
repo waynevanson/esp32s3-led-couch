@@ -54,8 +54,9 @@ pub const PSU_MAX_CURRENT_MA: u32 = 10_000;
 /// the level shifter and wiring losses.
 pub const FIRMWARE_CURRENT_BUDGET_MA: u32 = 8_000;
 
-/// Encoder counts generated per detent (one full quadrature cycle).
-pub const ENCODER_COUNTS_PER_DETENT: i32 = 4;
+/// Encoder counts generated per detent. The SR1230 has 15 quadrature pulses
+/// (30 detents) per revolution, so one detent is half a pulse cycle.
+pub const ENCODER_COUNTS_PER_DETENT: i32 = 2;
 
 /// Polling period of the main loop (encoder buttons are debounced over this).
 pub const LOOP_PERIOD_MS: u32 = 1;

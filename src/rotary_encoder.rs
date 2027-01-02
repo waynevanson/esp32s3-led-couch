@@ -1,4 +1,4 @@
-//! Hardware-counted EC11 rotary encoder using one ESP32-S3 PCNT unit.
+//! Hardware-counted SR1230 rotary encoder using one ESP32-S3 PCNT unit.
 
 use esp_hal::{
     gpio::{Input, InputConfig, InputPin, Pull},
@@ -11,7 +11,7 @@ use esp32_s3_led_couch::{board, control::Detents};
 
 use crate::input_binding::PhysicalInput;
 
-/// A hardware-counted EC11 rotary encoder using one ESP32-S3 PCNT unit.
+/// A hardware-counted SR1230 rotary encoder using one ESP32-S3 PCNT unit.
 pub(crate) struct RotaryEncoder<'d> {
     unit: Unit<'d>,
     last_count: i16,

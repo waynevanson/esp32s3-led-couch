@@ -3,7 +3,7 @@
 Both the schematic generator and the PCB generator import this module so the
 netlist, BOM and board stay in sync.
 
-Board: 83 x 60.5 mm, 2-layer, ESP32-S3-Zero + four EC11 encoders + SK6812 RGBW
+Board: 83 x 60.5 mm, 2-layer, ESP32-S3-Zero + four SR1230 encoders + SK6812 RGBW
 level-shifted outputs rated for an 8 A firmware current budget (10 A PSU).
 """
 
@@ -176,11 +176,11 @@ ENCODER_DEFS = [
     ),
 ]
 
-# PCB origin for an EC11 footprint so the shaft sits at (shaft_x, 10.0 mm).
-# Footprint origin is the A pad; shaft is at (7.5, 2.5) local. The RC parts
+# PCB origin for an SR1230 footprint so the shaft sits at (shaft_x, 10.0 mm).
+# Footprint origin is the A pad; shaft is at (7.6, 2.5) local. The RC parts
 # sit in a tight 5 mm column pitch directly below each encoder.
 for sw_ref, prefix, label, shaft_x, sch_x, r_refs, c_refs in ENCODER_DEFS:
-    origin_x = shaft_x - 7.5
+    origin_x = shaft_x - 7.6
     origin_y = 10.0 - 2.5
 
     add(
@@ -188,9 +188,12 @@ for sw_ref, prefix, label, shaft_x, sch_x, r_refs, c_refs in ENCODER_DEFS:
             ref=sw_ref,
             value=label,
             symbol="Device:RotaryEncoder_Switch",
-            footprint="Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm",
-            description=f"EC11E rotary encoder with push switch, {label.lower()} knob",
-            mpn="EC11E15244G1",
+            footprint="couch-controller:SR1230",
+            description=(
+                "SR1230 rotary encoder with push switch (30 detents / 15 pulses "
+                f"per revolution), {label.lower()} knob"
+            ),
+            mpn="SR1230",
             pins={
                 "A": f"{prefix}_A",
                 "B": f"{prefix}_B",

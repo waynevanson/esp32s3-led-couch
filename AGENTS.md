@@ -15,8 +15,9 @@ controller:
 - `hardware/`: KiCad project and Python generators; `hardware/scripts/design.py`
   is the single source of truth for pins, nets and the board layout.
 
-Four knobs: `HUE`, `SAT`, `VALUE`, `BRIGHT`. RGBW output goes to two 300-LED
-SK6812 strips (600 LEDs total) with an 8 A firmware current budget.
+Four SR1230 rotary encoder knobs (30 detents / 15 pulses per revolution, with
+push switches): `HUE`, `SAT`, `VALUE`, `BRIGHT`. RGBW output goes to two
+300-LED SK6812 strips (600 LEDs total) with an 8 A firmware current budget.
 
 ## Toolchain and commands
 
@@ -116,7 +117,9 @@ features = ["libm"]`. Do not enable its `std` or `alloc` features: the
 ## Hardware rules
 
 - `hardware/scripts/design.py` is the source of truth for pin assignments,
-  nets and board geometry. `src/board.rs` constants must mirror it; the
+  nets and board geometry. The encoders use the project-local custom footprint
+  `couch-controller:SR1230` in `hardware/kicad/couch-controller.pretty`.
+  `src/board.rs` constants must mirror it; the
   `check_pins.py` regex expects:
   `pub const (HUE|SATURATION|VALUE|BRIGHTNESS)_ENCODER: EncoderPins = EncoderPins { a: N, b: N, sw: N };`
 - Do not edit generated KiCad files by hand. After changing hardware scripts,

@@ -272,27 +272,27 @@ mod tests {
     fn hue_knob_is_endless_and_wraps() {
         let mut s = state();
         s.hue.angle = hue(350);
-        assert!(s.hue.angle.adjust(detents(1))); // +18 deg -> 368 -> 8
-        assert_eq!(s.hue.angle.degrees(), 8);
+        assert!(s.hue.angle.adjust(detents(1))); // +12 deg -> 362 -> 2
+        assert_eq!(s.hue.angle.degrees(), 2);
 
         s.hue.angle = hue(0);
-        assert!(s.hue.angle.adjust(detents(-1))); // -18 -> 342
-        assert_eq!(s.hue.angle.degrees(), 342);
+        assert!(s.hue.angle.adjust(detents(-1))); // -12 -> 348
+        assert_eq!(s.hue.angle.degrees(), 348);
 
         s.hue.angle = hue(10);
         assert!(s.hue.angle.adjust(detents(-1)));
         assert!(s.hue.angle.adjust(detents(1)));
         assert_eq!(s.hue.angle.degrees(), 10);
         assert!(!s.hue.angle.adjust(detents(0)));
-        assert!(!s.hue.angle.adjust(detents(20)));
+        assert!(!s.hue.angle.adjust(detents(30)));
     }
 
     #[test]
     fn hue_one_revolution_is_one_spectrum() {
-        // EC11: 20 detents per revolution.
+        // SR1230: 30 detents per revolution.
         let mut s = state();
         s.hue.angle = hue(0);
-        for _ in 0..20 {
+        for _ in 0..30 {
             assert!(s.hue.angle.adjust(detents(1)));
         }
         assert_eq!(s.hue.angle.degrees(), 0);

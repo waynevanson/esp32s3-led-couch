@@ -12,7 +12,7 @@ hardware/kicad/
 ├── couch-controller.kicad_sch         # schematic (generated from design.py)
 ├── couch-controller.kicad_pcb         # routed 2-layer board (generated)
 ├── couch-controller.kicad_sym         # custom symbols (ESP32-S3-Zero, 74AHCT125)
-├── couch-controller.pretty/           # custom ESP32-S3-Zero footprint
+├── couch-controller.pretty/           # custom ESP32-S3-Zero + SR1230 footprints
 ├── sym-lib-table / fp-lib-table       # project-local libraries
 └── ...
 hardware/scripts/
@@ -32,8 +32,9 @@ hardware/scripts/
   and (75.0, 44.5) mm.
 - **USB access:** 14 × 6 mm notch in the bottom edge (x = 7.5..21.5 mm,
   y = 54.5..60.5 mm) in front of the ESP32-S3-Zero USB-C connector.
-- **Knob row:** 4 × EC11E rotary encoders with push switches, shaft centres at
-  x = 13.25, 32.25, 51.25, 70.25 mm and y = 10.0 mm (19 mm spacing).
+- **Knob row:** 4 × SR1230 rotary encoders (30 detents / 15 pulses per
+  revolution) with push switches, shaft centres at x = 13.25, 32.25, 51.25,
+  70.25 mm and y = 10.0 mm (19 mm spacing).
 - **Connectors (bottom edge, 5.08 mm pitch Phoenix MKDS 1.5, wire entries
   facing the bottom edge):**
   - J2 `STRIP 1`: 1 = +5V (37.835, 54.765), 2 = DATA 1 (32.755, 54.765),
@@ -101,15 +102,20 @@ no USB-UART bridge.
 
 ## Knobs and encoders
 
-Each EC11E has A/B quadrature contacts with common C to GND and a push switch
-S1/S2 with S2 to GND. Each signal has a 10 kΩ pull-up to +3V3, a 10 nF
+Each SR1230 has A/B quadrature contacts with common C to GND and a push
+switch S1/S2 with S2 to GND. Each signal has a 10 kΩ pull-up to +3V3, a 10 nF
 capacitor for A/B and a 100 nF capacitor for the push switch. The ESP32-S3
 PCNT peripheral decodes quadrature in hardware (with a 10 µs glitch filter);
 the firmware also debounces push buttons over 20 ms.
 
+The SR1230 has 30 detents / 15 quadrature pulses per revolution (two PCNT
+counts per detent). Its custom `couch-controller:SR1230` footprint uses five
+Ø1 mm signal holes (A/C/B row and S1/S2 row 14.6 mm apart, A–B and S1–S2
+5 mm apart) and two rectangular mechanical-lug slots.
+
 | Encoder      | Net prefix |      A |      B |     SW | Firmware behaviour                   |
 | ------------ | ---------- | -----: | -----: | -----: | ------------------------------------ |
-| SW1 `HUE`    | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless OKLCH hue scroll, 18°/detent |
+| SW1 `HUE`    | HUE        | GPIO44 | GPIO11 | GPIO10 | Endless OKLCH hue scroll, 12°/detent |
 | SW2 `SAT`    | SAT        |  GPIO9 |  GPIO8 |  GPIO7 | OKLCH chroma 0..255, step 8          |
 | SW3 `VALUE`  | VALUE      |  GPIO6 |  GPIO5 |  GPIO4 | OKLCH lightness 0..255, step 8       |
 | SW4 `BRIGHT` | BRIGHT     |  GPIO3 |  GPIO2 |  GPIO1 | Brightness 0..255, step 8            |
@@ -152,14 +158,14 @@ level shifter and wiring.
 
 ## BOM
 
-| Refs    | Value         | Footprint                                                     | Notes                                   |
-| ------- | ------------- | ------------------------------------------------------------- | --------------------------------------- |
-| U1      | ESP32-S3-Zero | custom 2×9 THT pads, 2.54 mm pitch, 15.24 mm rows             | Waveshare ESP32-S3-Zero (ESP32-S3FH4R2) |
-| U2      | SN74AHCT125N  | Package_DIP:DIP-14_W7.62mm                                    | 3.3 V → 5 V level shifter               |
-| SW1–SW4 | EC11E         | Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm | EC11E15244G1, with push switch          |
-| R5–R16  | 10 kΩ         | R_0805_2012Metric                                             | Encoder A/B/SW pull-ups                 |
-| R2, R3  | 330 Ω         | R_0805_2012Metric                                             | Strip data series resistors             |
-| R4      | 10 kΩ         | R_0805_2012Metric                                             | LED data pulldown                       |
+| Refs    | Value         | Footprint                                         | Notes                                                   |
+| ------- | ------------- | ------------------------------------------------- | ------------------------------------------------------- |
+| U1      | ESP32-S3-Zero | custom 2×9 THT pads, 2.54 mm pitch, 15.24 mm rows | Waveshare ESP32-S3-Zero (ESP32-S3FH4R2)                 |
+| U2      | SN74AHCT125N  | Package_DIP:DIP-14_W7.62mm                        | 3.3 V → 5 V level shifter                               |
+| SW1–SW4 | SR1230        | couch-controller:SR1230 (custom)                  | Jaycar SR1230, 30 detents / 15 pulses, with push switch |
+| R5–R16  | 10 kΩ         | R_0805_2012Metric                                 | Encoder A/B/SW pull-ups                                 |
+| R2, R3  | 330 Ω         | R_0805_2012Metric                                 | Strip data series resistors                             |
+| R4      | 10 kΩ         | R_0805_2012Metric                                 | LED data pulldown                                       |
 
 | R1 | 1 kΩ | R_0805_2012Metric | Power LED series resistor |
 | C7–C18 | 10 nF (A/B), 100 nF (SW) | C_0805_2012Metric | Encoder filter capacitors (8 × 10 nF, 4 × 100 nF) |

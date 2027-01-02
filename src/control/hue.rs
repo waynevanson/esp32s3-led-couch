@@ -9,8 +9,8 @@ pub struct Hue(u16);
 impl Hue {
     /// Number of discrete hue positions (degrees).
     pub const RANGE: u16 = 360;
-    /// Degrees per encoder detent: an EC11 has 20 detents per revolution.
-    pub const STEP_DEGREES: i32 = 18;
+    /// Degrees per encoder detent: the SR1230 has 30 detents per revolution.
+    pub const STEP_DEGREES: i32 = 12;
     /// Degrees per encoder detent in sniper mode.
     pub const FINE_STEP_DEGREES: i32 = 1;
 

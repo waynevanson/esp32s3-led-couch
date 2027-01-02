@@ -11,14 +11,15 @@ four-knob control deck that drives two 5 m / 300-LED SK6812 RGBW strips from a
 
 | Knob | Silkscreen | Turn                                                                            | Push                    |
 | ---- | ---------- | ------------------------------------------------------------------------------- | ----------------------- |
-| SW1  | `HUE`      | Endless OKLCH hue scroll; 18° per detent (20 detents = 360°; 1° in sniper mode) | Single: arm sniper mode |
+| SW1  | `HUE`      | Endless OKLCH hue scroll; 12° per detent (30 detents = 360°; 1° in sniper mode) | Single: arm sniper mode |
 | SW2  | `SAT`      | Chroma 0..255, step 8 (1 in sniper mode)                                        | Single: arm sniper mode |
 | SW3  | `VALUE`    | OKLCH lightness 0..255, step 8 (1 in sniper mode)                               | Single: arm sniper mode |
 | SW4  | `BRIGHT`   | Master brightness 0..255, step 8 (1 in sniper mode; applies to RGB and W)       | Single: arm sniper mode |
 
-All four knobs have push switches, RC filtering and 10 kΩ pull-ups on the
-board. The encoder quadrature signals are decoded in hardware with the
-ESP32-S3 PCNT peripheral; button presses are debounced in firmware.
+All four knobs are SR1230 encoders (30 detents / 15 pulses per revolution)
+with push switches, RC filtering and 10 kΩ pull-ups on the board. The encoder
+quadrature signals are decoded in hardware with the ESP32-S3 PCNT peripheral;
+button presses are debounced in firmware.
 
 Pressing a knob's button once arms sniper mode for that knob, making each
 detent adjust by the smallest step. Sniper mode exits after 3 seconds without
@@ -107,6 +108,8 @@ python3 hardware/scripts/check_pins.py
   peripheral and converted to `PulseCode` ticks at runtime (80 MHz default).
 - Frame buffer is 300 pixels × 32 bits + reset = 38.4 KiB in a static `.bss`
   buffer (`static_cell`); the firmware has no heap allocator.
+- SR1230 encoders produce 15 quadrature pulses (30 detents) per revolution;
+  `ENCODER_COUNTS_PER_DETENT` is therefore 2 PCNT counts per detent.
 - Both strip outputs share the same data signal, so one 300-pixel frame is
   sent per update and both 5 m strips show the same colours.
 - Knob mutators report whether the value changed; the main loop tracks a dirty
@@ -130,7 +133,7 @@ Summary:
 - 83 × 60.5 mm, 2-layer, 1.6 mm FR4 carrier PCB
 - Waveshare ESP32-S3-Zero module (2 × 9 pads, 2.54 mm pitch, 15.24 mm row
   spacing, USB-C at the bottom-edge notch)
-- 4 × EC11E rotary encoders with push switches (19 mm shaft spacing)
+- 4 × SR1230 rotary encoders with push switches (30 detents / 15 pulses per revolution, 19 mm shaft spacing)
 - 74AHCT125N 3.3 V → 5 V level shifter for SK6812 data (two buffered outputs
   through 330 Ω series resistors)
 - 5 V input terminal → 10 A ATO blade fuse → `+5V` copper pour →
